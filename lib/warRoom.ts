@@ -1,4 +1,5 @@
 "use client";
+import type { AnalyzeTextResult } from "@/app/api/analyze-text/route";
 import { useEffect } from "react";
 import { create } from "zustand";
 import type { Account, Platform } from "@/engine/contracts";
@@ -44,6 +45,8 @@ interface WarRoomState {
   uploadError: string | null;
   /** Your latest upload in each story, shown on the story it landed in. */
   uploadsByStory: Record<string, UploadResult>;
+  /** What /api/analyze-text read in each text upload, by upload id. */
+  readings: Record<string, AnalyzeTextResult>;
   restoredUploads: number;
 
   openStory(id: string, opts?: { tab?: StoryTab; replay?: boolean; record?: VerificationRecord }): Promise<void>;
@@ -91,6 +94,7 @@ export const useWarRoom = create<WarRoomState>((set, get) => ({
   modelProgress: null,
   uploadError: null,
   uploadsByStory: {},
+  readings: {},
   restoredUploads: 0,
 
   async openStory(id, opts = {}) {
@@ -153,22 +157,26 @@ export const useWarRoom = create<WarRoomState>((set, get) => ({
     const { draft, analysis } = get();
     if (!analysis || get().uploadBusy) return;
     const id = `U-${Date.now().toString(36)}`;
+    const isVideo = !!draft.file?.type.startsWith("video/");
     const stored: StoredUpload = {
       id,
       text: draft.text,
       platform: draft.platform,
       createdAt: new Date().toISOString(),
-      image: draft.file ? { blob: draft.file, name: draft.file.name, type: draft.file.type, size: draft.file.size } : undefined,
+      image: draft.file && !isVideo ? { blob: draft.file, name: draft.file.name, type: draft.file.type, size: draft.file.size } : undefined,
       embedding: null,
     };
     set({ uploadBusy: true, uploadLines: [], modelProgress: null, uploadError: null });
+    const line = (l: string) => set({ uploadLines: [...get().uploadLines, l] });
     try {
+      if (isVideo && draft.file) stored.video = await prepareVideo(draft.file, line, (l) => set({ uploadLines: [...get().uploadLines.filter((x) => !x.startsWith("Reading keyframes")), l] }));
       const r = await runUpload(stored, (s) => {
         if (s.stage === "agent") return;
         if (s.stage === "model") return set({ modelProgress: s.progress, uploadLines: [...get().uploadLines.filter((l) => !l.startsWith("Downloading") && !l.startsWith("Loading the meaning")), s.line] });
         set({ uploadLines: [...get().uploadLines, s.line] });
       });
       await saveUpload({ ...stored, embedding: r.embedding ? Array.from(r.embedding) : null });
+      if (stored.text.trim()) void readText(stored.id, stored.text);
       set({
         analysis: upsertStory(get().analysis!, r.story),
         uploadsByStory: { ...get().uploadsByStory, [r.storyId]: r },
@@ -184,8 +192,46 @@ export const useWarRoom = create<WarRoomState>((set, get) => ({
   },
 }));
 
+/** Keyframes and speech from a video, made here in the browser. Only the audio goes to our transcribe route. */
+async function prepareVideo(file: File, line: (l: string) => void, progress: (l: string) => void): Promise<NonNullable<StoredUpload["video"]>> {
+  const { readVideo, videoDuration, VIDEO_LIMITS } = await import("@/lib/forensics/video");
+  const seconds = await videoDuration(file);
+  if (seconds > VIDEO_LIMITS.seconds) throw new Error(`the video is ${Math.round(seconds)} seconds long; the limit is 60`);
+  line(`Reading a ${Math.round(seconds)}-second video`);
+  const v = await readVideo(file, (d, n) => progress(`Reading keyframes: ${d} of ${n}`));
+  let transcript: string | null = null;
+  let transcriptNote: string | null = v.audio ? null : "The video has no sound track this browser could read, so there was no speech to transcribe.";
+  if (v.audio) {
+    line("Sending the sound track to be transcribed");
+    try {
+      const form = new FormData();
+      form.append("audio", v.audio, "clip.wav");
+      const res = await fetch("/api/transcribe", { method: "POST", body: form, signal: AbortSignal.timeout(15_000) });
+      const r = (await res.json()) as { text?: string | null; note?: string | null; error?: string };
+      transcript = r.text ?? null;
+      transcriptNote = r.note ?? r.error ?? null;
+    } catch (e) {
+      transcriptNote = `Transcription could not be reached (${(e as Error).message}).`;
+    }
+    line(transcript ? "Transcribed the speech" : "Speech not transcribed");
+  }
+  return { name: file.name, size: file.size, type: file.type, duration: v.duration, frames: v.frames, transcript, transcriptNote };
+}
+
+/** Claims and a translation for your text, from /api/analyze-text: context for you, never input to the verdict. */
+async function readText(uploadId: string, text: string) {
+  try {
+    const res = await fetch("/api/analyze-text", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12_000) });
+    if (!res.ok) return;
+    const r = (await res.json()) as AnalyzeTextResult;
+    useWarRoom.setState({ readings: { ...useWarRoom.getState().readings, [uploadId]: r } });
+  } catch {
+    /* Reading is optional context; the check stands without it. */
+  }
+}
+
 function runUpload(u: StoredUpload, onStage: (s: UploadStage) => void): Promise<UploadResult> {
-  const src = u.image ? URL.createObjectURL(u.image.blob) : "";
+  const src = u.image ? URL.createObjectURL(u.image.blob) : u.video ? URL.createObjectURL(u.video.frames[0]) : "";
   return getEngine().upload(
     {
       id: u.id,
@@ -193,6 +239,7 @@ function runUpload(u: StoredUpload, onStage: (s: UploadStage) => void): Promise<
       platform: u.platform,
       createdAt: u.createdAt,
       image: u.image ? { ...u.image, src } : undefined,
+      video: u.video ? { frames: u.video.frames, name: u.video.name, size: u.video.size, duration: u.video.duration, src, transcript: u.video.transcript, transcriptNote: u.video.transcriptNote } : undefined,
       embedding: u.embedding ? Float32Array.from(u.embedding) : null,
     },
     proxy(onStage),

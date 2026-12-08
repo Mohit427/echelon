@@ -8,12 +8,14 @@ export const COORDINATION_WEIGHTS = W;
 export interface CoordinationResult {
   score: number;
   signals: (CoordinationSignal & { weight: number | null; fired: boolean })[];
+  /** Accounts that look like part of the coordinated group. */
+  suspects: string[];
   placeholder: boolean;
 }
 
 /** Logistic score over the computed signals. Signals that were not computed contribute nothing. */
 export function coordinationScore(posts: EnginePost[], accounts: Map<string, Account>, simStart: number): CoordinationResult {
-  const sig = coordinationSignals(posts, accounts, simStart);
+  const { signals: sig, suspects } = coordinationSignals(posts, accounts, simStart);
   const weights = W.weights as Record<string, number>;
   let z = W.bias;
   const signals = sig.map((s) => {
@@ -21,5 +23,5 @@ export function coordinationScore(posts: EnginePost[], accounts: Map<string, Acc
     if (s.value !== null && w !== null) z += w * s.value;
     return { ...s, weight: w, fired: s.value !== null && w !== null && w * s.value >= 1 };
   });
-  return { score: 1 / (1 + Math.exp(-z)), signals, placeholder: W.placeholder };
+  return { score: 1 / (1 + Math.exp(-z)), signals, suspects, placeholder: W.placeholder };
 }

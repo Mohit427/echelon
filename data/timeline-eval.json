@@ -1,0 +1,124 @@
+{
+ "placeholderWeights": true,
+ "rows": [
+  {
+   "story": "S-C1",
+   "truth": "coordinated_campaign",
+   "spottedMin": 0,
+   "flaggedMin": 5,
+   "flaggedAs": "coordinated_campaign"
+  },
+  {
+   "story": "S-C3",
+   "truth": "coordinated_campaign",
+   "spottedMin": 0,
+   "flaggedMin": 5,
+   "flaggedAs": "coordinated_campaign"
+  },
+  {
+   "story": "S-C2",
+   "truth": "coordinated_campaign",
+   "spottedMin": 0,
+   "flaggedMin": 5,
+   "flaggedAs": "coordinated_campaign"
+  },
+  {
+   "story": "S-C4",
+   "truth": "coordinated_campaign",
+   "spottedMin": 0,
+   "flaggedMin": 5,
+   "flaggedAs": "coordinated_campaign"
+  },
+  {
+   "story": "S-M1",
+   "truth": "manipulated_media",
+   "spottedMin": 5,
+   "flaggedMin": 5,
+   "flaggedAs": "unverified"
+  },
+  {
+   "story": "S-M2",
+   "truth": "missing_context",
+   "spottedMin": 10,
+   "flaggedMin": 15,
+   "flaggedAs": "unverified"
+  },
+  {
+   "story": "S-G1",
+   "truth": "likely_authentic",
+   "spottedMin": 31,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-G3",
+   "truth": "likely_authentic",
+   "spottedMin": 29,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-M3",
+   "truth": "manipulated_media",
+   "spottedMin": 18,
+   "flaggedMin": 30,
+   "flaggedAs": "manipulated_media"
+  },
+  {
+   "story": "S-G2",
+   "truth": "likely_authentic",
+   "spottedMin": 29,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-G4",
+   "truth": "likely_authentic",
+   "spottedMin": 30,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-G5",
+   "truth": "likely_authentic",
+   "spottedMin": 8,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-O1",
+   "truth": "missing_context",
+   "spottedMin": 6,
+   "flaggedMin": 10,
+   "flaggedAs": "missing_context"
+  },
+  {
+   "story": "S-G6",
+   "truth": "likely_authentic",
+   "spottedMin": 13,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-O2",
+   "truth": "missing_context",
+   "spottedMin": 7,
+   "flaggedMin": 10,
+   "flaggedAs": "missing_context"
+  },
+  {
+   "story": "S-A1",
+   "truth": "synthetic_media",
+   "spottedMin": 7,
+   "flaggedMin": null,
+   "flaggedAs": null
+  },
+  {
+   "story": "S-A2",
+   "truth": "synthetic_media",
+   "spottedMin": 12,
+   "flaggedMin": null,
+   "flaggedAs": null
+  }
+ ]
+}

@@ -9,6 +9,8 @@ export interface StoredUpload {
   platform: Platform;
   createdAt: string;
   image?: { blob: Blob; name: string; type: string; size: number };
+  /** Videos are kept as their keyframes and transcript, not the file itself. */
+  video?: { name: string; size: number; type: string; duration: number; frames: Blob[]; transcript: string | null; transcriptNote: string | null };
   /** The meaning vector, so a reload does not need the model again. */
   embedding: number[] | null;
 }
@@ -29,3 +31,4 @@ export const forgetUpload = (id: string) => del(id, store()).catch(() => {});
 
 export const LIMITS = { imageBytes: 10 * 1024 * 1024, textChars: 2000 } as const;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export { VIDEO_LIMITS, VIDEO_TYPES } from "@/lib/forensics/video";

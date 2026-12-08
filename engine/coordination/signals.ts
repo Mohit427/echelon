@@ -2,6 +2,8 @@
  * Coordination signals for one story: does it look like many accounts acting
  * together, or like people independently sharing something?
  */
+import Graph from "graphology";
+import louvain from "graphology-communities-louvain";
 import type { Account } from "../contracts";
 import { hamming64 } from "../fingerprint/hamming";
 import type { EnginePost } from "../narratives/features";
@@ -20,7 +22,11 @@ const DAY = 86_400_000;
 /** Posts written rather than passed on: reposts and forwards copy text by design. */
 const originals = (posts: EnginePost[]) => posts.filter((p) => p.post.relation === "none" || p.post.relation === "quote");
 
-export function coordinationSignals(posts: EnginePost[], accounts: Map<string, Account>, simStart: number): CoordinationSignal[] {
+export function coordinationSignals(
+  posts: EnginePost[],
+  accounts: Map<string, Account>,
+  simStart: number,
+): { signals: CoordinationSignal[]; suspects: string[] } {
   const orig = originals(posts);
   const sorted = posts.slice().sort((a, b) => a.t - b.t);
 
@@ -55,8 +61,56 @@ export function coordinationSignals(posts: EnginePost[], accounts: Map<string, A
   const spanMin = firstOn.size > 1 ? (Math.max(...firstOn.values()) - sorted[0].t) / MIN : Infinity;
   const hop = firstOn.size > 1 ? Math.exp(-spanMin / 15) : 0;
 
+  // Posting-time regularity: how concentrated posting is in time (5-minute bins).
+  const BIN = 5 * MIN;
+  const span = sorted.length ? sorted[sorted.length - 1].t - sorted[0].t : 0;
+  const bins = Math.max(1, Math.ceil(span / BIN));
+  let regular: number | null = null;
+  if (sorted.length >= 8 && bins >= 4) {
+    const counts = new Array(bins).fill(0);
+    for (const p of sorted) counts[Math.min(bins - 1, Math.floor((p.t - sorted[0].t) / BIN))]++;
+    let h = 0;
+    for (const c of counts) if (c) h -= (c / sorted.length) * Math.log(c / sorted.length);
+    regular = 1 - h / Math.log(Math.min(bins, sorted.length));
+  }
+
+  // Co-sharing communities: accounts that post near-identical text within minutes of each other, repeatedly.
+  const g = new Graph({ type: "undirected" });
+  for (let i = 0; i < sorted.length; i++)
+    for (let j = i + 1; j < sorted.length && sorted[j].t - sorted[i].t <= WINDOW; j++) {
+      const a = sorted[i];
+      const b = sorted[j];
+      if (a.post.authorId === b.post.authorId || a.post.lang !== b.post.lang || hamming64(a.f.simhash, b.f.simhash) > 10) continue;
+      for (const id of [a.post.authorId, b.post.authorId]) if (!g.hasNode(id)) g.addNode(id);
+      if (g.hasEdge(a.post.authorId, b.post.authorId)) g.updateEdgeAttribute(a.post.authorId, b.post.authorId, "weight", (w: number) => w + 1);
+      else g.addEdge(a.post.authorId, b.post.authorId, { weight: 1 });
+    }
+  const communityOf: Record<string, number> = g.order ? louvain(g, { getEdgeWeight: "weight", rng: seeded(7) }) : {};
+  const groups = new Map<number, string[]>();
+  for (const [acct, c] of Object.entries(communityOf)) groups.set(c, [...(groups.get(c) ?? []), acct]);
+  // A community counts when it is large and its members are tied by repeated co-posting.
+  const strong = [...groups.values()].filter((m) => {
+    if (m.length < 4) return false;
+    let w = 0;
+    g.forEachEdge((_e, attr, s1, t1) => {
+      if (m.includes(s1) && m.includes(t1)) w += attr.weight as number;
+    });
+    return w / m.length >= 2;
+  });
+  const inStrong = new Set(strong.flat());
+  const coShare = authors.length ? inStrong.size / authors.length : 0;
+
+  // Suspected coordinated accounts: in a co-posting group, or a young account inside a burst.
+  const suspects = new Set(inStrong);
+  for (const p of orig) {
+    const a = accounts.get(p.post.authorId);
+    const young = a && simStart - Date.parse(a.createdAt) < 90 * DAY;
+    const inBurst = orig.some((q) => q !== p && q.post.authorId !== p.post.authorId && Math.abs(q.t - p.t) <= WINDOW);
+    if (young && inBurst) suspects.add(p.post.authorId);
+  }
+
   const pct = (x: number) => `${Math.round(x * 100)}%`;
-  return [
+  const signals: CoordinationSignal[] = [
     {
       name: "burst_synchrony",
       label: "Synchronised bursts",
@@ -81,7 +135,27 @@ export function coordinationSignals(posts: EnginePost[], accounts: Map<string, A
       value: hop,
       detail: firstOn.size > 1 ? `reached all ${firstOn.size} apps within ${Math.round(spanMin)} minutes` : "stayed on one app",
     },
-    { name: "posting_time_entropy", label: "Posting-time regularity", value: null, detail: "not computed in this build" },
-    { name: "co_sharing_communities", label: "Co-sharing communities", value: null, detail: "not computed in this build" },
+    {
+      name: "posting_time_entropy",
+      label: "Posting-time regularity",
+      value: regular,
+      detail: regular === null ? "too few posts or too short a span to measure" : `posting is ${pct(regular)} more concentrated in time than an even spread`,
+    },
+    {
+      name: "co_sharing_communities",
+      label: "Co-sharing communities",
+      value: coShare,
+      detail: `${inStrong.size} of ${authors.length} accounts sit in ${strong.length === 1 ? "a group" : `${strong.length} groups`} that repeatedly post the same wording together`,
+    },
   ];
+  return { signals, suspects: [...suspects] };
+}
+
+/** Small deterministic RNG so community detection gives the same answer every run. */
+function seeded(seed: number) {
+  let x = seed >>> 0;
+  return () => {
+    x = (x * 1664525 + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
 }

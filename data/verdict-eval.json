@@ -18,7 +18,7 @@
    "narrative": "N-069",
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
-   "probability": 0.998,
+   "probability": 0.999,
    "abstained": false
   },
   {
@@ -34,7 +34,7 @@
    "narrative": "N-074",
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
-   "probability": 0.998,
+   "probability": 0.999,
    "abstained": false
   },
   {

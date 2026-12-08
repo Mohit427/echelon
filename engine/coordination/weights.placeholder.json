@@ -2,5 +2,12 @@
   "placeholder": true,
   "note": "Hand-set placeholder weights. The trained logistic-regression weights replace these when notebooks/train_judge.ipynb exists.",
   "bias": -4,
-  "weights": { "burst_synchrony": 2.5, "account_age_cluster": 5, "templated_text": 0.5, "hop_speed": 1 }
+  "weights": {
+    "burst_synchrony": 2.5,
+    "account_age_cluster": 5,
+    "templated_text": 0.5,
+    "hop_speed": 1,
+    "posting_time_entropy": 1.5,
+    "co_sharing_communities": 3
+  }
 }

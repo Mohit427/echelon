@@ -119,6 +119,28 @@ export const mediaForensics: AgentRun = {
       }
     }
 
+    // Speech in uploaded videos: transcribed through our API, or recorded as not checked.
+    for (const p of ctx.posts.filter((x) => x.post.fromJudge))
+      for (const m of p.post.media.filter((x) => x.type === "video")) {
+        const words = m.transcript ? m.transcript.trim().split(/\s+/).length : 0;
+        log(words ? `video speech transcribed: ${words} words` : "video speech: not transcribed");
+        out.push(
+          words
+            ? evidence({
+                id: `media_forensics:transcript:${p.post.id}`,
+                agent: "media_forensics",
+                signal: "audio_transcript",
+                value: words,
+                direction: "neutral",
+                strength: 0,
+                status: "ok",
+                reason: `The video’s speech was transcribed (${words} words) and compared with the stories by meaning and place names.`,
+                postIds: [p.post.id],
+              })
+            : notChecked("media_forensics", "audio_transcript", m.transcriptNote ?? "The video’s speech was not transcribed."),
+        );
+      }
+
     log("AI-image detector: model not trained yet");
     out.push(notChecked("media_forensics", "ai_image_detector", "The AI-image detector model is not trained yet, so nothing was checked for AI generation."));
     out.push(notChecked("media_forensics", "face_swap", "Face-swap detection is not part of this prototype."));
@@ -370,6 +392,7 @@ export const coordination: AgentRun = {
                 .map((s) => s.label.toLowerCase())
                 .join(", ")}.`
             : `No sign of coordination (${pct(r.score)}).`,
+        artifacts: r.score >= 0.5 ? { graphNodeIds: r.suspects } : {},
         postIds: [],
       }),
     );

@@ -4,7 +4,7 @@ import { ImagePlus, Loader, X } from "lucide-react";
 import type { Platform } from "@/engine/contracts";
 import { PlatformMark, PLATFORM_TEXT } from "@/components/platform/PlatformMark";
 import { PLATFORM_NAME } from "@/lib/format";
-import { IMAGE_TYPES, LIMITS } from "@/lib/uploads";
+import { IMAGE_TYPES, LIMITS, VIDEO_LIMITS, VIDEO_TYPES } from "@/lib/uploads";
 import { useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
 
@@ -12,8 +12,12 @@ const MB = 1024 * 1024;
 
 /** Checks a file before it goes anywhere; returns the problem in plain words, or null. */
 export function fileProblem(f: File): string | null {
-  if (f.type.startsWith("video/")) return "Video checks arrive in the next build. For now, upload an image or text.";
-  if (!IMAGE_TYPES.includes(f.type)) return "That file is not a JPEG, PNG or WebP image.";
+  if (f.type.startsWith("video/")) {
+    if (!VIDEO_TYPES.includes(f.type)) return "That video is not MP4, WebM or MOV.";
+    if (f.size > VIDEO_LIMITS.bytes) return `That video is ${(f.size / MB).toFixed(0)} MB; the limit is 50 MB.`;
+    return null;
+  }
+  if (!IMAGE_TYPES.includes(f.type)) return "That file is not a JPEG, PNG or WebP image, or an MP4, WebM or MOV video.";
   if (f.size > LIMITS.imageBytes) return `That image is ${(f.size / MB).toFixed(1)} MB; the limit is 10 MB.`;
   return null;
 }
@@ -69,8 +73,8 @@ export function CheckView() {
           </button>
         </div>
         <p className="mt-3 max-w-[64ch] text-[15px] leading-relaxed text-dim">
-          Add an image, some text, or both. Echelon runs it through the same engine as the morning feed: it joins the story it belongs to or starts a new one, and the
-          agents check it. Everything runs in this browser and stays here. Your first text check downloads a 135 MB meaning model, once; after that it works offline.
+          Add an image or a video, some text, or both. Echelon runs it through the same engine as the morning feed: it joins the story it belongs to or starts a new one, and the
+          agents check it. Images and text are checked in this browser and stay here; your first text check downloads a 135 MB meaning model, once. A video is read here too, one keyframe a second, but its sound track goes to our server to be transcribed.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2 text-[13px]">
@@ -90,16 +94,20 @@ export function CheckView() {
           }}
         >
           <div>
-            <p className="mb-2 text-[14px] font-medium text-text">Image</p>
+            <p className="mb-2 text-[14px] font-medium text-text">Image or video</p>
             {draft.file && preview ? (
               <div className="flex items-center gap-4 rounded-lg bg-ink-800 p-3 ring-1 ring-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Your image" className="size-20 rounded object-cover" />
+                {draft.file.type.startsWith("video/") ? (
+                  <video src={preview} muted preload="metadata" className="size-20 rounded bg-void object-cover" aria-label="Your video" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={preview} alt="Your image" className="size-20 rounded object-cover" />
+                )}
                 <div className="min-w-0 flex-1 text-[13px]">
                   <p className="truncate text-text">{draft.file.name}</p>
                   <p className="text-dim tabular">{(draft.file.size / MB).toFixed(2)} MB</p>
                 </div>
-                <button type="button" disabled={busy} onClick={() => setDraft({ file: null })} className="rounded-md p-1.5 text-dim hover:text-text" aria-label="Remove the image">
+                <button type="button" disabled={busy} onClick={() => setDraft({ file: null })} className="rounded-md p-1.5 text-dim hover:text-text" aria-label="Remove the file">
                   <X className="size-4" aria-hidden />
                 </button>
               </div>
@@ -109,9 +117,9 @@ export function CheckView() {
                 className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong px-6 py-8 text-center hover:border-acid/60 has-[input:focus-visible]:border-acid"
               >
                 <ImagePlus className="size-6 text-dim" aria-hidden />
-                <span className="text-[14px] text-text">Drop an image anywhere, or choose one</span>
-                <span className="text-[12px] text-faint">JPEG, PNG or WebP, up to 10 MB</span>
-                <input id={ids.file} type="file" accept={IMAGE_TYPES.join(",")} className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+                <span className="text-[14px] text-text">Drop an image or video anywhere, or choose one</span>
+                <span className="text-[12px] text-faint">Images: JPEG, PNG or WebP, up to 10 MB. Videos: MP4, WebM or MOV, up to 60 seconds and 50 MB.</span>
+                <input id={ids.file} type="file" accept={[...IMAGE_TYPES, ...VIDEO_TYPES].join(",")} className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
               </label>
             )}
             {fileError && <p className="mt-2 text-[13px] text-blood-text">{fileError}</p>}
@@ -165,7 +173,6 @@ export function CheckView() {
               {busy && <Loader className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
               {busy ? "Checking" : "Check it"}
             </button>
-            <p className="text-[12px] text-faint">Video checks arrive in the next build.</p>
           </div>
         </form>
 

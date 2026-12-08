@@ -1,5 +1,5 @@
 /** Shapes that cross the worker boundary. Plain, structured-cloneable data only. */
-import type { Account, Lang, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
+import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
 
@@ -61,6 +61,18 @@ export interface StoryDetail {
   id: string;
   journey: Journey;
   posts: Post[];
+  lineage: Lineage;
+}
+
+/** The story replayed: what the judge would have said with the posts that existed at each moment. */
+export interface StoryTimeline {
+  /** When the story's cluster first became active: Echelon had spotted it. */
+  spottedT: number | null;
+  /** First moment the judge reached a decided verdict other than likely authentic. */
+  flaggedT: number | null;
+  flaggedLabel: VerdictLabel | null;
+  points: { t: number; posts: number; misleading: number; label: VerdictLabel; abstained: boolean }[];
+  stepMs: number;
 }
 
 /** One run of the agents over a story, with every event it emitted, for the theatre. */
@@ -85,6 +97,8 @@ export interface UploadInput {
   /** ISO time the upload was made (kept stable across reloads). */
   createdAt: string;
   image?: { blob: Blob; name: string; type: string; size: number; src: string };
+  /** A video arrives as keyframes (one a second) plus its transcript, both made in the browser. */
+  video?: { frames: Blob[]; name: string; size: number; duration: number; src: string; transcript: string | null; transcriptNote: string | null };
   /** Cached from an earlier session so a reload does not need the model again. */
   embedding?: Float32Array | null;
 }
@@ -120,5 +134,6 @@ export interface EngineApi {
   analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis>;
   story(id: string): StoryDetail | null;
   verification(id: string): VerificationRecord | null;
+  timeline(id: string): Promise<StoryTimeline | null>;
   upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult>;
 }

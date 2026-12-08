@@ -6,6 +6,8 @@ import type { Journey } from "@/engine/lineage/journey";
 import { clockIST, PLATFORM_NAME } from "@/lib/format";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { PLATFORM_VAR } from "@/lib/story";
+import { pct, VERDICT } from "@/lib/verdict";
+import type { StoryTimeline } from "@/workers/protocol";
 
 const W = 600;
 const H = 120;
@@ -21,11 +23,14 @@ export function SpreadChart({
   playhead,
   onPlayhead,
   height = 120,
+  timeline,
 }: {
   journey: Journey;
   playhead: number | null;
   onPlayhead: (t: number | null) => void;
   height?: number;
+  /** The judge replayed through time; draws the verdict line and the spotted and flagged marks. */
+  timeline?: StoryTimeline | null;
 }) {
   const reduced = useReducedMotion();
   const [playing, setPlaying] = useState(false);
@@ -67,6 +72,11 @@ export function SpreadChart({
   const nowPoint = series.reduce((acc, p) => (p.t <= at ? p : acc), series[0]);
   const total = nowPoint.chirp + nowPoint.relay + nowPoint.reel;
   const apps = ORDER.filter((p) => nowPoint[p] > 0);
+  const pts = timeline?.points ?? [];
+  const judged = pts.reduce<(typeof pts)[number] | null>((acc, p) => (p.t <= at ? p : acc), null);
+  const verdictLine = pts.length > 1 ? `M${pts.map((p) => `${px(p.t).toFixed(1)},${(H - p.misleading * (H - 6)).toFixed(1)}`).join(" L")}` : null;
+  const mins = (t: number) => `T+${Math.round((t - firstT) / 60_000)} min`;
+  const flagColor = timeline?.flaggedLabel ? VERDICT[timeline.flaggedLabel].color : "var(--text)";
 
   const scrub = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -154,6 +164,13 @@ export function SpreadChart({
               <path d={b.line} fill="none" stroke={PLATFORM_VAR[b.platform]} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
             </g>
           ))}
+          {verdictLine && <path d={verdictLine} fill="none" stroke="var(--text)" strokeWidth={1.25} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />}
+          {timeline?.spottedT != null && (
+            <line x1={px(timeline.spottedT)} x2={px(timeline.spottedT)} y1={0} y2={H} stroke="var(--text-dim)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          )}
+          {timeline?.flaggedT != null && (
+            <line x1={px(timeline.flaggedT)} x2={px(timeline.flaggedT)} y1={0} y2={H} stroke={flagColor} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          )}
           {playhead != null && (
             <rect x={px(playhead)} y={0} width={Math.max(0, W - px(playhead))} height={H} fill="var(--void)" fillOpacity={0.72} />
           )}
@@ -175,6 +192,35 @@ export function SpreadChart({
         </span>
         <span>{clockIST(lastT)}</span>
       </figcaption>
+      {timeline && (
+        <div className="mt-3 grid gap-1 text-[13px] text-dim sm:grid-cols-[1fr_auto] sm:gap-4">
+          <p>
+            <span className="mr-1.5 inline-block w-4 border-t border-dashed border-text align-middle" aria-hidden />
+            Chance it misleads, judged with only the posts that existed then.{" "}
+            {timeline.spottedT != null && <>Spotted as a story at <span className="text-text tabular">{mins(timeline.spottedT)}</span>. </>}
+            {timeline.flaggedT != null && timeline.flaggedLabel ? (
+              <>
+                First flagged at{" "}
+                <span className="font-medium tabular" style={{ color: flagColor }}>
+                  {mins(timeline.flaggedT)}
+                </span>{" "}
+                as {VERDICT[timeline.flaggedLabel].en.toLowerCase()}.
+              </>
+            ) : (
+              "Never flagged: the judge did not call it misleading at any point."
+            )}
+          </p>
+          <p className="tabular" aria-live="polite">
+            {judged ? (
+              <>
+                At this moment: <span style={{ color: judged.abstained ? "var(--v-unverified)" : VERDICT[judged.label].color }}>{judged.abstained ? "abstains" : VERDICT[judged.label].en}</span>, {pct(judged.misleading)}
+              </>
+            ) : (
+              "Too few posts to judge yet"
+            )}
+          </p>
+        </div>
+      )}
     </figure>
   );
 }

@@ -6,11 +6,11 @@ An agentic system for the Shaastra 2027 x CyberPeace Foundation hackathon (Track
 
 Everything in the feed is fictional: the platforms, places, organisations and accounts. See `data/LICENSES.md` for every asset's source and licence.
 
-## Status: Milestone 2 (the core experience)
+## Status: Milestone 3 (depth)
 
 | Done | Not yet |
 | --- | --- |
-| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, story journeys, engine worker, landing page, **five agents, router, judge (placeholder weights), bilingual explanations, Agent Theatre, Evidence Board, image and text uploads (IndexedDB)** | Spread map, coordination view and timeline, video uploads, API routes (M3), landing experience, Action Layer, Red Team (M4), trained judge and AI-image model, Metrics page (M5) |
+| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, story journeys, engine worker, landing page, **five agents, router, judge (placeholder weights), bilingual explanations, Agent Theatre, Evidence Board, image and text uploads (IndexedDB), spread map, coordination panel (all six signals), timeline scrubber with spotted and first-flagged marks, video uploads, API routes with template fallbacks** | Landing experience, Action Layer, Red Team (M4), trained judge and AI-image model, Metrics page (M5) |
 
 The judge runs on **hand-set placeholder weights**, labelled as such in the UI, until `notebooks/train_judge.ipynb` exists. The AI-image detector is not trained yet, so that check always reads **Not checked**.
 
@@ -51,6 +51,15 @@ Known limits, stated plainly:
 - Agents: Media Forensics (edit lineage, error level analysis, EXIF on uploads), Provenance (pHash against a 4-photo archive), Claim Check (BM25 plus e5 meaning over 12 fictional fact-checks), Source Reputation, Coordination (4 of 6 signals computed; the other 2 read Not checked).
 - An upload that copies a checked version inherits its verdict. An upload that changes a story is checked **on its own**, so a new claim cannot borrow a genuine story's credibility.
 - Uploads: images (JPEG, PNG, WebP, up to 10 MB) and text (up to 2,000 characters) run in the browser. The first text upload downloads the 135 MB multilingual-e5-small model from Hugging Face, once; it is the same model the seed was embedded with, so uploads and stories share one meaning space.
+
+## Depth (M3)
+
+`npm run eval:timeline` replays every story through the agents and judge in 5-minute steps, seeing only the posts that existed at each moment (written to `data/timeline-eval.json`):
+
+- **All 4 coordinated campaigns are flagged as campaigns by T+5 min.** Manipulated and out-of-context stories are flagged between T+5 and T+30. **No genuine story is ever flagged** at any step.
+- Coordination now computes all six signals: posting-time regularity (entropy over 5-minute bins) and co-sharing communities (Louvain over accounts that post near-identical wording within minutes, via graphology). Weights are still placeholders.
+- **Video:** the browser takes one keyframe a second (canvas) and decodes the sound track to 16 kHz mono WAV with the Web Audio API (lighter than ffmpeg.wasm, which the spec suggested). Keyframes are fingerprinted like images; only the audio goes to `/api/transcribe`.
+- **API routes** (`/api/analyze-text`, `/api/explain`, `/api/transcribe`): Zod input, SHA-256 cache, per-IP and cookie rate limit, 8-second timeout, Gemini then Groq, then a template that says why. `/api/explain` recomputes the verdict with our judge and rejects any rewording that adds a number not in the evidence. Nothing in the seed demo calls them; they run only on an upload or a click. Keys go in `.env.local` (see `.env.example`); **this build was tested without keys**, so only the fallbacks have been exercised.
 
 ## Layout
 

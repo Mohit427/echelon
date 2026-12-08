@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import type { ExplainResult } from "@/app/api/explain/route";
 import { JUDGE } from "@/engine/judge/judge";
 import { useWarRoom } from "@/lib/warRoom";
 import { VERDICT, pct } from "@/lib/verdict";
@@ -8,6 +10,7 @@ export function VerdictSummary() {
   const replaying = useWarRoom((s) => s.replaying);
   const storyVerdict = useWarRoom((s) => s.analysis?.stories.find((x) => x.id === s.storyId)?.verdict);
   const showStoryVerdict = useWarRoom((s) => s.showStoryVerdict);
+  const [plain, setPlain] = useState<{ key: number; state: "busy" | "error" | ExplainResult } | null>(null);
   if (!record) return null;
   if (replaying)
     return (
@@ -17,6 +20,18 @@ export function VerdictSummary() {
     );
   const v = record.result.verdict;
   const m = VERDICT[v.label];
+  const mine = plain?.key === record.ranAt ? plain.state : null;
+  const reword = async () => {
+    const key = record.ranAt;
+    setPlain({ key, state: "busy" });
+    try {
+      const res = await fetch("/api/explain", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evidence: record.result.evidence }), signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) throw new Error(String(res.status));
+      setPlain({ key, state: (await res.json()) as ExplainResult });
+    } catch {
+      setPlain({ key, state: "error" });
+    }
+  };
   return (
     <section aria-labelledby="verdict-h" className="mt-8">
       {record.branchPostId && (
@@ -48,10 +63,36 @@ export function VerdictSummary() {
           <p className="mt-1.5 font-hindi text-[15px] leading-relaxed text-text">{v.explanationHi}</p>
         </div>
       </div>
+      <div className="mt-4">
+        {mine === null && (
+          <button type="button" onClick={() => void reword()} className="text-[13px] text-acid underline underline-offset-2">
+            Say it more simply
+          </button>
+        )}
+        {mine === "busy" && <p className="text-[13px] text-dim" aria-live="polite">Rewording from the evidence…</p>}
+        {mine === "error" && <p className="text-[13px] text-dim">Rewording is not available right now. The explanation above stands.</p>}
+        {mine && typeof mine === "object" && (
+          mine.source === "template" ? (
+            <p className="text-[13px] text-dim">
+              {mine.note?.includes("no key set") && !/answer|timed out|(Gemini|Groq) \d/.test(mine.note) ? "No language model key is set on this server, so there is no rewording." : "Rewording did not pass its checks this time."} The explanation above stands.
+            </p>
+          ) : (
+            <div className="rounded-lg bg-ink-800 p-4 ring-1 ring-line" aria-live="polite">
+              <p className="text-[12px] text-faint">
+                Reworded by {mine.source === "gemini" ? "Gemini" : "Groq"} from the evidence only. The verdict is Echelon&apos;s and does not change.
+              </p>
+              <div className="mt-2 grid gap-4 md:grid-cols-2">
+                <p className="text-[14px] leading-relaxed text-text">{mine.en}</p>
+                <p lang="hi" className="font-hindi text-[14px] leading-relaxed text-text">{mine.hi}</p>
+              </div>
+            </div>
+          )
+        )}
+      </div>
       {JUDGE.placeholder && (
         <p className="mt-4 max-w-[72ch] text-[12px] leading-relaxed text-faint">
           Judge {v.modelVersion}: hand-set placeholder weights, not yet trained. The training notebook replaces them with calibrated weights. Explanations come from fixed
-          templates filled with the evidence, never from a language model.
+          templates filled with the evidence. &ldquo;Say it more simply&rdquo; asks a language model for plainer words; any number it adds that is not in the evidence gets it rejected.
         </p>
       )}
     </section>

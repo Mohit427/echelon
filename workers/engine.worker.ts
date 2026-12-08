@@ -15,6 +15,7 @@ import { DEFAULT_CLUSTER_CONFIG } from "@/engine/narratives/cluster";
 import { EntityLinker, type GazetteerEntry } from "@/engine/narratives/entities";
 import type { ImageFeature } from "@/engine/narratives/features";
 import { verifyStory, type RouterEvent } from "@/engine/router/router";
+import { replayVerdicts } from "@/engine/router/timeline";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
 import { errorLevel, imageFeatures } from "@/lib/forensics/image";
 import { embed } from "./embed";
@@ -23,6 +24,7 @@ import type {
   EngineApi,
   LoadProgress,
   StoryDetail,
+  StoryTimeline,
   StorySummary,
   UploadInput,
   UploadResult,
@@ -42,6 +44,9 @@ const records = new Map<string, VerificationRecord>();
 const summaries = new Map<string, StorySummary>();
 /** Upload bytes by their object URL, so forensics can read them again. */
 const uploadBlobs = new Map<string, Blob>();
+/** When each narrative became active, from the engine's own events. */
+const promotedAt = new Map<string, number>();
+const timelines = new Map<string, StoryTimeline>();
 const elaCache = new Map<string, ReturnType<typeof errorLevel>>();
 let uploads = 0;
 
@@ -65,7 +70,7 @@ function detail(id: string, fresh = false): StoryDetail | null {
   if (!n?.lineage) return null;
   const want = new Set(n.memberIds);
   const posts = engine.posts.filter((p) => want.has(p.id));
-  const d: StoryDetail = { id: n.id, journey: buildJourney(n.lineage, posts), posts };
+  const d: StoryDetail = { id: n.id, journey: buildJourney(n.lineage, posts), posts, lineage: n.lineage };
   details.set(id, d);
   return d;
 }
@@ -103,7 +108,8 @@ async function blobOf(src: string): Promise<Blob> {
 
 async function readExif(post: Post): Promise<ExifResult | null> {
   const m = post.media[0];
-  const blob = m && uploadBlobs.get(m.src);
+  // Keyframes are re-encoded by the browser, so they carry no camera metadata to read.
+  const blob = m?.type === "image" ? uploadBlobs.get(m.src) : undefined;
   if (!blob) return null;
   const exifr = (await import("exifr")).default;
   const x = (await exifr.parse(blob, ["Make", "Model", "Software", "DateTimeOriginal"]).catch(() => null)) as Record<string, unknown> | null;
@@ -203,13 +209,15 @@ const api: EngineApi = {
     details.clear();
     records.clear();
     summaries.clear();
+    promotedAt.clear();
+    timelines.clear();
 
     // Read the morning in slices of simulated time so progress is real and the worker stays responsive.
     simStart = Date.parse(seed.simStart);
     simEnd = Date.parse(seed.simEnd);
     const step = 10 * 60_000;
     for (let t = simStart + step; ; t += step) {
-      engine.advanceTo(Math.min(t, simEnd));
+      for (const ev of engine.advanceTo(Math.min(t, simEnd))) if (ev.type === "promoted") promotedAt.set(ev.narrativeId, ev.t);
       onProgress({
         progress: 0.34 + (0.4 * engine.ingestedCount) / engine.posts.length,
         line: `Reading posts: ${engine.ingestedCount.toLocaleString("en-IN")} of ${engine.posts.length.toLocaleString("en-IN")}`,
@@ -271,6 +279,23 @@ const api: EngineApi = {
     return records.get(id) ?? null;
   },
 
+  async timeline(id: string) {
+    const hit = timelines.get(id);
+    if (hit) return hit;
+    if (!engine) return null;
+    const d = detail(id);
+    if (!d) return null;
+    const all = engine.enginePostsOf(d.posts.map((p) => p.id)).sort((a, b) => a.t - b.t);
+    // Spotted: earliest activation among the narratives that make up this story (merges included).
+    let spottedT: number | null = null;
+    for (const [nid, t] of promotedAt) if (engine.clusterer.resolve(nid) === id && (spottedT === null || t < spottedT)) spottedT = t;
+    const STEP = 5 * 60_000;
+    const { points, flagged } = await replayVerdicts(all, context(id), STEP);
+    const tl: StoryTimeline = { spottedT, flaggedT: flagged?.t ?? null, flaggedLabel: flagged?.label ?? null, points, stepMs: STEP };
+    timelines.set(id, tl);
+    return tl;
+  },
+
   async upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult> {
     if (!engine || !linker) throw new Error("The engine is not ready yet");
     const text = input.text.trim().slice(0, 2000);
@@ -286,13 +311,27 @@ const api: EngineApi = {
       media.push({ id: f.mediaId, type: "image", src: input.image.src, sha256: f.sha256, width: f.width, height: f.height, alt: input.image.name });
     }
 
+    if (input.video) {
+      const v = input.video;
+      onStage({ stage: "fingerprint", line: `Fingerprinting ${v.frames.length} keyframes` });
+      uploadBlobs.set(v.src, v.frames[0]);
+      const mediaId = `${input.id}-m`;
+      const first = await imageFeatures(v.frames[0], mediaId);
+      images.push(first);
+      for (const frame of v.frames.slice(1)) images.push(await imageFeatures(frame, mediaId));
+      media.push({ id: mediaId, type: "video", src: v.src, poster: v.src, sha256: first.sha256, width: first.width, height: first.height, alt: v.name, duration: v.duration, transcript: v.transcript, transcriptNote: v.transcriptNote });
+    }
+    // Speech counts towards meaning and place names, as it would for a viewer.
+    const heard = input.video?.transcript ? `${text}
+${input.video.transcript}`.trim() : text;
+
     // Meaning: the same model the seed was embedded with, so the spaces match.
     let embedding: Float32Array | null = input.embedding ?? null;
     let embedNote: string | null = null;
-    if (!embedding && text) {
+    if (!embedding && heard) {
       onStage({ stage: "model", line: "Loading the meaning model", progress: 0 });
       try {
-        embedding = await embed(text, (p) =>
+        embedding = await embed(heard, (p) =>
           onStage({
             stage: "model",
             line: p.totalMB ? `Downloading the meaning model, once: ${p.loadedMB.toFixed(0)} of ${p.totalMB.toFixed(0)} MB` : "Loading the meaning model",
@@ -304,7 +343,7 @@ const api: EngineApi = {
         embedNote = `The meaning model could not load (${(e as Error).message}), so only fingerprints and place names were compared.`;
       }
     }
-    if (!text) embedNote = "No text to compare by meaning; matched by image fingerprint only.";
+    if (!heard) embedNote = `No text${input.video ? " or speech" : ""} to compare by meaning; matched by ${input.video ? "keyframe" : "image"} fingerprints only.`;
 
     const post: Post = {
       id: input.id,
@@ -322,7 +361,7 @@ const api: EngineApi = {
     };
 
     onStage({ stage: "cluster", line: "Comparing with every story" });
-    const pf = { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images, entities: linker.link(text) };
+    const pf = { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images, entities: linker.link(heard) };
     // Closest story before this post changes anything, for the explanation.
     let closest: UploadResult["closest"] = null;
     for (const s of summaries.values()) {
@@ -334,6 +373,7 @@ const api: EngineApi = {
     const { assignment } = engine.ingestExternal(post, pf);
     const storyId = engine.clusterer.resolve(assignment.narrativeId);
     const d = detail(storyId, true)!;
+    timelines.delete(storyId);
     const step = d.journey.steps.find((s) => s.postIds.includes(post.id));
     const change = assignment.kind === "joined" && step?.firstPostId === post.id && step.via.kind === "change" ? step.via.labels : null;
 

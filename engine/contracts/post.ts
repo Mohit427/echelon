@@ -22,6 +22,11 @@ export const Media = z.object({
   /** Poster frame for video. */
   poster: z.string().optional(),
   alt: z.string().optional(),
+  /** Speech in a video, transcribed; null when it could not be (see transcriptNote). */
+  transcript: z.string().nullable().optional(),
+  transcriptNote: z.string().nullable().optional(),
+  /** Seconds, for video. */
+  duration: z.number().positive().optional(),
 });
 export type Media = z.infer<typeof Media>;
 

@@ -59,3 +59,10 @@ None yet. The seed feed is fully synthetic (`simulator/`). The AI-image detector
 | idb-keyval (uploads kept in IndexedDB) | npm `idb-keyval` | Apache-2.0 |
 | Fact-check archive (12 articles, `simulator/factchecks.ts`) | Written for this project; the "Velmora Fact Desk" is fictional | Project's own |
 | multilingual-e5-small, loaded in the browser for text uploads | Hugging Face `Xenova/multilingual-e5-small` (same model as the seed embeddings) | MIT |
+
+## Added in M3
+
+| Item | Source | Licence |
+| --- | --- | --- |
+| graphology (account graph) | npm `graphology` | MIT |
+| graphology-communities-louvain (co-sharing communities) | npm `graphology-communities-louvain` | MIT |
