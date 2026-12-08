@@ -10,7 +10,7 @@ Everything in the feed is fictional: the platforms, places, organisations and ac
 
 | Done | Not yet |
 | --- | --- |
-| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, engine worker, bare War Room | Agents, judge and verdicts (M2), uploads (M2), spread map, coordination and timeline (M3), landing experience (M4), trained models and Metrics page (M5) |
+| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, story journeys, engine worker, War Room (guided investigation), landing page | Agents, judge and verdicts (M2), uploads (M2), spread map, coordination and timeline (M3), landing experience (M4), trained models and Metrics page (M5) |
 
 Until the judge exists, the UI shows **"Verdict not checked yet"** rather than any verdict colour.
 

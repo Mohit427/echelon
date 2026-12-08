@@ -5,22 +5,26 @@
 :root {
   color-scheme: dark;
 
-  /* Ground and surfaces */
-  --void: #07070c;
-  --ink-900: #0e0f17;
-  --ink-800: #151726;
-  --ink-700: #1c1f33; /* raised controls, hover */
-  --line: #262a40;
-  --line-strong: #363b5a;
+  /* Ground and surfaces: black with a green cast, like a night terrain. */
+  --void: #040604;
+  --ink-900: #090d0a;
+  --ink-800: #0e140f;
+  --ink-700: #152018; /* raised controls, hover */
+  --line: #1d2a20;
+  --line-strong: #2c3e30;
 
-  /* Text on --void / --ink-800: text 17.6 / 15.5, dim 7.8 / 6.9, faint 5.2 / 4.6.
-     Keep --text-faint off --ink-700 (4.2). --pending is for graphics, not text. */
-  --text: #edeffb;
-  --text-dim: #9aa0bf;
-  --text-faint: #7a80a3;
+  /* Text. Keep --text-faint for 12px+ only; it holds 4.6:1 on --ink-800. */
+  --text: #eef4ec;
+  --text-dim: #a3b1a5;
+  --text-faint: #7f8e82;
+
+  /* The one accent: acid green. Text on it is --void. */
+  --acid: #b4ff39;
+  --acid-dim: #7fbf1f;
+  --acid-glow: color-mix(in oklab, var(--acid) 22%, transparent);
 
   /* Neon roles */
-  --neon-cyan: #00e5ff; /* live data, primary, links */
+  --neon-cyan: #b4ff39; /* legacy alias of --acid */
   --neon-magenta: #ff2e88; /* alerts, coordinated campaigns */
   --acid-lime: #c6ff00; /* authentic, success */
   --electric-violet: #8b5cf6; /* agents, AI activity */
@@ -30,7 +34,7 @@
   --blood-text: #ff6b6b; /* red raised to 7.2:1 for small text */
 
   /* Pending: a narrative that exists but has no verdict yet. Not a verdict colour. */
-  --pending: #6f7699;
+  --pending: #6c7a6f;
 
   /* Verdict mapping: one colour per label, used everywhere (chips, nodes, cards). */
   --v-likely-authentic: var(--acid-lime);
@@ -42,7 +46,7 @@
 
   /* Platforms: shape carries identity; colour stays quiet. */
   --p-chirp: #7cc8ff;
-  --p-relay: #9ee6c4;
+  --p-relay: #c4b2ff;
   --p-reel: #ffa3c9;
 
   /* Type */

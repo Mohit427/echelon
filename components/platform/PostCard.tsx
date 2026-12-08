@@ -1,20 +1,15 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- seed media are static files of known size; next/image adds nothing here */
-import { ArrowRight, BadgeCheck, Forward, Play, Quote, Repeat2 } from "lucide-react";
+import { BadgeCheck, Forward, Play, Quote, Repeat2 } from "lucide-react";
 import type { Account, Media, Post } from "@/engine/contracts";
-import { age } from "@/lib/format";
+import { clockIST } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PlatformMark, PLATFORM_TEXT } from "./PlatformMark";
 
 export interface PostCardProps {
   post: Post;
   author?: Account;
-  now: number;
-  narrativeId?: string;
-  joined?: "joined" | "created";
-  active?: boolean;
   placeholderSrcs?: Set<string>;
-  onNarrative?: (id: string) => void;
 }
 
 function Avatar({ name }: { name: string }) {
@@ -67,55 +62,18 @@ function MediaThumb({ media, placeholder, tall }: { media: Media; placeholder: b
   );
 }
 
-export function NarrativeChip({
-  id,
-  joined,
-  active,
-  onClick,
-}: {
-  id: string;
-  joined?: "joined" | "created";
-  active?: boolean;
-  onClick?: (id: string) => void;
-}) {
-  const label = joined === "created" ? `started ${id}` : `joined ${id}`;
-  return (
-    <button
-      type="button"
-      onClick={() => onClick?.(id)}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] tabular transition-colors",
-        active
-          ? "bg-cyan/10 text-cyan ring-1 ring-cyan/35 hover:bg-cyan/20"
-          : "text-faint ring-1 ring-line hover:text-dim",
-      )}
-      aria-label={`${label}${active ? "" : " (candidate)"}`}
-    >
-      <ArrowRight className="size-3" aria-hidden />
-      {id}
-      {!active && <span className="text-faint">· candidate</span>}
-    </button>
-  );
-}
-
-function Meta({ post, now }: { post: Post; now: number }) {
+function Meta({ post }: { post: Post }) {
   return (
     <time dateTime={post.createdAt} className="font-mono text-[11px] text-faint tabular">
-      {age(Date.parse(post.createdAt), now)}
+      {clockIST(Date.parse(post.createdAt))}
     </time>
   );
 }
 
-export function PostCard({ post, author, now, narrativeId, joined, active, placeholderSrcs, onNarrative }: PostCardProps) {
+export function PostCard({ post, author, placeholderSrcs }: PostCardProps) {
   const name = author?.displayName ?? post.authorId;
   const handle = author?.handle ?? "";
   const isPlaceholder = (m: Media) => Boolean(placeholderSrcs?.has(m.type === "video" ? (m.poster ?? m.src) : m.src));
-  const footer = narrativeId && (
-    <div className="mt-2 flex items-center justify-between gap-2">
-      <NarrativeChip id={narrativeId} joined={joined} active={active} onClick={onNarrative} />
-      {post.fromJudge && <span className="font-mono text-[10px] text-magenta">Judge upload</span>}
-    </div>
-  );
 
   if (post.platform === "relay") {
     const many = post.forwardCount >= 5;
@@ -136,11 +94,10 @@ export function PostCard({ post, author, now, narrativeId, joined, active, place
             </p>
             {post.media[0] && <MediaThumb media={post.media[0]} placeholder={isPlaceholder(post.media[0])} />}
             <div className="mt-1 text-right">
-              <Meta post={post} now={now} />
+              <Meta post={post} />
             </div>
           </div>
         </div>
-        {footer && <div className="pl-[22px]">{footer}</div>}
       </article>
     );
   }
@@ -159,13 +116,12 @@ export function PostCard({ post, author, now, narrativeId, joined, active, place
             <PlatformMark platform="reel" size={14} className={PLATFORM_TEXT.reel} />
             <span className="truncate text-[12px] font-medium text-text">@{handle}</span>
             <span className="text-faint">·</span>
-            <Meta post={post} now={now} />
+            <Meta post={post} />
           </div>
           <p lang={post.lang} className="mt-1 line-clamp-3 text-[13px] leading-snug text-text">
             {post.text}
           </p>
           {m && isPlaceholder(m) && <p className="mt-1 font-mono text-[10px] text-amber">Placeholder image</p>}
-          {footer}
         </div>
       </article>
     );
@@ -190,14 +146,13 @@ export function PostCard({ post, author, now, narrativeId, joined, active, place
             )}
             <span className="truncate text-[12px] text-faint">@{handle}</span>
             <span className="text-faint">·</span>
-            <Meta post={post} now={now} />
+            <Meta post={post} />
             <PlatformMark platform="chirp" size={14} className={cn("ml-auto shrink-0", PLATFORM_TEXT.chirp)} />
           </div>
           <p lang={post.lang} className="mt-0.5 text-[13.5px] leading-snug text-text">
             {post.text}
           </p>
           {post.media[0] && <MediaThumb media={post.media[0]} placeholder={isPlaceholder(post.media[0])} />}
-          {footer}
         </div>
       </div>
     </article>

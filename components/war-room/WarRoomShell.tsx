@@ -1,88 +1,77 @@
 "use client";
-import { useSimulation } from "@/lib/useSimulation";
-import { useWarRoom } from "@/lib/store";
-import { AlertTicker } from "./AlertTicker";
-import { Constellation } from "./Constellation";
-import { FeedStream } from "./FeedStream";
-import { NarrativePanel } from "./NarrativePanel";
-import { TopBar } from "./TopBar";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { clockIST, nf } from "@/lib/format";
+import { useBootWarRoom, useWarRoom } from "@/lib/warRoom";
+import { StepDetail } from "./StepDetail";
+import { StoryList } from "./StoryList";
+import { StoryView } from "./StoryView";
 
 function Boot() {
-  const boot = useWarRoom((s) => s.boot);
+  const progress = useWarRoom((s) => s.progress);
   const error = useWarRoom((s) => s.error);
-  const last = boot[boot.length - 1];
-  const pct = Math.round((last?.progress ?? 0) * 100);
   return (
-    <div className="grid h-full place-items-center">
-      <div className="w-[min(420px,90vw)]">
-        <p className="font-display text-2xl font-semibold tracking-[0.06em]">ECHELON</p>
-        <div className="mt-4 h-px w-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Loading engine">
-          <div className="h-px bg-cyan transition-[width] duration-200" style={{ width: `${pct}%` }} />
+    <div className="grid min-h-0 flex-1 place-items-center px-6">
+      <div className="w-full max-w-sm">
+        <p className="font-display text-[22px] font-medium text-text">Reading this morning&apos;s posts</p>
+        <div
+          className="mt-5 h-[3px] overflow-hidden rounded-full bg-ink-700"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress.progress * 100)}
+          aria-label="Loading the engine"
+        >
+          <div className="h-full bg-acid transition-[width] duration-200" style={{ width: `${progress.progress * 100}%` }} />
         </div>
-        <ol className="mt-3 space-y-0.5 font-mono text-[12px] text-dim" aria-live="polite">
-          {boot.map((b, i) => (
-            <li key={i} className={i === boot.length - 1 ? "text-text" : undefined}>
-              <span className="text-faint tabular">{String(Math.round(b.progress * 100)).padStart(3, " ")}% </span>
-              {b.line}
-            </li>
-          ))}
-        </ol>
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-blood-text">
-            The engine could not start: {error}. Reload the page to try again.
-          </p>
-        )}
+        <p className="mt-3 text-[13px] text-dim" aria-live="polite">
+          {error ? <span className="text-blood-text">Could not start the engine: {error}. Reload the page to try again.</span> : progress.line}
+        </p>
       </div>
     </div>
   );
 }
 
 export function WarRoomShell() {
-  useSimulation();
+  useBootWarRoom();
   const phase = useWarRoom((s) => s.phase);
-
-  if (phase !== "ready") return <Boot />;
+  const analysis = useWarRoom((s) => s.analysis);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <TopBar />
-      <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(320px,1fr)_auto] lg:grid-cols-[minmax(300px,24rem)_1fr_minmax(280px,22rem)] lg:grid-rows-1">
-        <div className="order-2 hidden min-h-0 border-r border-line lg:order-none lg:flex lg:flex-col">
-          <FeedStream />
-        </div>
-        <div className="relative min-h-0">
-          <h1 className="sr-only">Echelon War Room: live narratives</h1>
-          <Constellation />
-          <Legend />
-        </div>
-        <div className="grid min-h-0 grid-rows-[minmax(0,1.5fr)_minmax(0,1fr)] border-t border-line lg:border-l lg:border-t-0">
-          <div className="min-h-0 border-b border-line">
-            <NarrativePanel />
-          </div>
-          <AlertTicker />
-        </div>
-      </main>
-    </div>
-  );
-}
+      <header className="flex h-14 shrink-0 items-center gap-5 border-b border-line px-5">
+        <Link href="/" className="font-display text-[18px] font-semibold tracking-[0.04em] text-text">
+          ECHELON
+        </Link>
+        <span className="h-5 w-px bg-line" aria-hidden />
+        <span className="text-[14px] font-medium text-text">War Room</span>
+        {analysis && (
+          <span className="hidden text-[13px] text-dim md:inline">
+            Simulated morning, {clockIST(analysis.simStart)} to {clockIST(analysis.simEnd)} IST · {nf.format(analysis.totalPosts)} posts on three
+            fictional apps
+          </span>
+        )}
+        <Link href="/#how" className="ml-auto inline-flex items-center gap-1 text-[13px] text-dim hover:text-text">
+          How Echelon works
+          <ArrowUpRight className="size-3.5" aria-hidden />
+        </Link>
+      </header>
 
-function Legend() {
-  return (
-    <div className="pointer-events-none absolute bottom-3 left-4 flex items-center gap-4 text-[11px] text-dim">
-      <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full border border-pending bg-pending/25" aria-hidden />
-        narrative, sized by posts
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-0.5 w-4 rounded bg-chirp" aria-hidden />
-        <span className="h-0.5 w-4 rounded bg-relay" aria-hidden />
-        <span className="h-0.5 w-4 rounded bg-reel" aria-hidden />
-        ring: Chirp · Relay · Reel share
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full border border-cyan shadow-[0_0_8px_var(--neon-cyan)]" aria-hidden />
-        receiving posts
-      </span>
+      {phase !== "ready" ? (
+        <Boot />
+      ) : (
+        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_380px]">
+          <div className="hidden min-h-0 border-r border-line lg:block">
+            <StoryList />
+          </div>
+          <div className="min-h-0">
+            <StoryView />
+          </div>
+          <div className="min-h-0 border-t border-line bg-ink-900/40 lg:border-l lg:border-t-0">
+            <StepDetail />
+          </div>
+        </main>
+      )}
     </div>
   );
 }

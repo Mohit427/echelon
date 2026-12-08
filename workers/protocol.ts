@@ -1,6 +1,6 @@
 /** Shapes that cross the worker boundary. Plain, structured-cloneable data only. */
-import type { Account, Narrative, Platform, Post } from "@/engine/contracts";
-import type { NarrativeSummary } from "@/engine/runtime/engine";
+import type { Account, Lang, Platform, Post } from "@/engine/contracts";
+import type { Journey } from "@/engine/lineage/journey";
 
 export interface LoadProgress {
   /** 0..1, computed from bytes actually received and work actually done. */
@@ -8,52 +8,45 @@ export interface LoadProgress {
   line: string;
 }
 
-export interface LoadResult {
+/** One story in the War Room's list. */
+export interface StorySummary {
+  id: string;
+  claim: string;
+  claimLang: Lang;
+  posts: number;
+  accounts: number;
+  /** Platforms in the order the story reached them. */
+  platforms: Platform[];
+  langs: Lang[];
+  firstT: number;
+  lastT: number;
+  /** Distinct versions of the story (1 = never changed). */
+  versions: number;
+  hasMedia: boolean;
+}
+
+export interface Analysis {
   simStart: number;
   simEnd: number;
   totalPosts: number;
+  stories: StorySummary[];
+  /** Small clusters of everyday chatter: no named place or organisation. */
+  chatter: { clusters: number; posts: number };
+  /** Posts that never joined anything. */
+  unclustered: number;
   accounts: Account[];
   /** Media srcs that are labelled placeholders (pending real assets). */
   placeholderSrcs: string[];
   model: string;
 }
 
-export interface FeedItem {
-  post: Post;
-  narrativeId: string;
-  /** Joined an existing narrative or started a new candidate. */
-  kind: "joined" | "created";
-  score: number;
-  /** Narrative was active (not a candidate) right after this post. */
-  active: boolean;
-}
-
-export type AlertKind = "new_narrative" | "merge" | "hop" | "surge";
-
-export interface Alert {
+export interface StoryDetail {
   id: string;
-  kind: AlertKind;
-  t: number;
-  narrativeId: string;
-  title: string;
-  detail: string;
-  platforms?: Platform[];
-}
-
-export interface TickResult {
-  now: number;
-  ingested: number;
-  done: boolean;
-  feed: FeedItem[];
-  alerts: Alert[];
-  narratives: NarrativeSummary[];
-  candidates: number;
+  journey: Journey;
+  posts: Post[];
 }
 
 export interface EngineApi {
-  load(onProgress: (p: LoadProgress) => void): Promise<LoadResult>;
-  tick(t: number): TickResult;
-  narrative(id: string): Narrative | null;
-  posts(ids: string[]): Post[];
-  reset(): void;
+  analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis>;
+  story(id: string): StoryDetail | null;
 }
