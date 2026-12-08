@@ -22,6 +22,8 @@ interface WarRoomState {
   phase: "idle" | "loading" | "ready" | "error";
   error: string | null;
   progress: LoadProgress;
+  /** Every distinct step the engine reported while booting, for the boot log. */
+  bootLog: { line: string; at: number }[];
   analysis: Analysis | null;
   accounts: Map<string, Account>;
   placeholderSrcs: Set<string>;
@@ -76,6 +78,7 @@ export const useWarRoom = create<WarRoomState>((set, get) => ({
   phase: "idle",
   error: null,
   progress: { progress: 0, line: "Starting the engine" },
+  bootLog: [{ line: "Starting the engine", at: 0 }],
   analysis: null,
   accounts: new Map(),
   placeholderSrcs: new Set(),
@@ -246,6 +249,17 @@ function runUpload(u: StoredUpload, onStage: (s: UploadStage) => void): Promise<
   );
 }
 
+/** Progress from the engine. A new kind of step opens a log line; counting within a step updates it. */
+const bootStart = typeof performance !== "undefined" ? performance.now() : 0;
+function reportBoot(progress: LoadProgress) {
+  const log = useWarRoom.getState().bootLog;
+  const kind = (l: string) => l.replace(/[\d,.]+/g, "#");
+  const last = log[log.length - 1];
+  const entry = { line: progress.line, at: Math.round(performance.now() - bootStart) };
+  const bootLog = last && kind(last.line) === kind(progress.line) ? [...log.slice(0, -1), { ...entry, at: last.at }] : [...log, entry];
+  useWarRoom.setState({ progress, bootLog });
+}
+
 /** Boots the engine once per tab, restores your earlier uploads, and opens the requested (or top) story. */
 export function useBootWarRoom() {
   useEffect(() => {
@@ -254,13 +268,13 @@ export function useBootWarRoom() {
     if (s.phase !== "idle") return;
     useWarRoom.setState({ phase: "loading" });
     getEngine()
-      .analyse(proxy((progress: LoadProgress) => useWarRoom.setState({ progress })))
+      .analyse(proxy((progress: LoadProgress) => reportBoot(progress)))
       .then(async (analysis) => {
         // Earlier uploads go back through the same pipeline, quietly, before the room opens.
         const saved = await listUploads();
         const uploadsByStory: Record<string, UploadResult> = {};
         for (const u of saved) {
-          useWarRoom.setState({ progress: { progress: 1, line: `Restoring your uploads: ${saved.indexOf(u) + 1} of ${saved.length}` } });
+          reportBoot({ progress: 1, line: `Restoring your uploads: ${saved.indexOf(u) + 1} of ${saved.length}` });
           try {
             const r = await runUpload(u, () => {});
             analysis = upsertStory(analysis, r.story);

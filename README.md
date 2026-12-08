@@ -6,7 +6,7 @@ An agentic system for the Shaastra 2027 x CyberPeace Foundation hackathon (Track
 
 Everything in the feed is fictional: the platforms, places, organisations and accounts. See `data/LICENSES.md` for every asset's source and licence.
 
-## Status: Milestone 3 (depth)
+## Status: Milestone 4 visuals (in progress)
 
 | Done | Not yet |
 | --- | --- |

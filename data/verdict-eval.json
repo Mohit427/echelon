@@ -11,7 +11,14 @@
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
    "probability": 1,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story is being pushed by a coordinated group of accounts. Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities. Velmora Fact Desk (fictional) rated a matching claim false: The Water Board's published test results for Kastrel Bay this week are within safe limits, and no chemical leak was reported to the health department. 61% of the accounts spreading it are under 90 days old. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर कई खातों द्वारा मिलकर फैलाई जा रही है। फैलाव संगठित लगता है (स्कोर 98%)। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। फैलाने वाले 61% खाते 90 दिन से कम पुराने हैं। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities.",
+    "Velmora Fact Desk (fictional) rated a matching claim false: The Water Board's published test results for Kastrel Bay this week are within safe limits, and no chemical leak was reported to the health department. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "61% of the accounts spreading it are under 90 days old."
+   ]
   },
   {
    "story": "S-C3",
@@ -19,7 +26,14 @@
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
    "probability": 0.999,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story is being pushed by a coordinated group of accounts. Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities. 61% of the accounts spreading it are under 90 days old. The story started with @aarav8773, an account created 14 days ago. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर कई खातों द्वारा मिलकर फैलाई जा रही है। फैलाव संगठित लगता है (स्कोर 98%)। फैलाने वाले 61% खाते 90 दिन से कम पुराने हैं। खबर @aarav8773 से शुरू हुई, जो नया खाता है। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities.",
+    "61% of the accounts spreading it are under 90 days old.",
+    "The story started with @aarav8773, an account created 14 days ago."
+   ]
   },
   {
    "story": "S-C2",
@@ -27,7 +41,14 @@
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
    "probability": 1,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story is being pushed by a coordinated group of accounts. Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities. Velmora Fact Desk (fictional) rated a matching claim false: Northgate Power has announced no city-wide shutdown. 63% of the accounts spreading it are under 90 days old. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर कई खातों द्वारा मिलकर फैलाई जा रही है। फैलाव संगठित लगता है (स्कोर 98%)। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। फैलाने वाले 63% खाते 90 दिन से कम पुराने हैं। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities.",
+    "Velmora Fact Desk (fictional) rated a matching claim false: Northgate Power has announced no city-wide shutdown. Its only scheduled work this week is a two-hour feeder repair in one ward. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "63% of the accounts spreading it are under 90 days old."
+   ]
   },
   {
    "story": "S-C4",
@@ -35,7 +56,14 @@
    "truth": "coordinated_campaign",
    "verdict": "coordinated_campaign",
    "probability": 0.999,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story is being pushed by a coordinated group of accounts. Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities. 65% of the accounts spreading it are under 90 days old. The story started with @kiran8615, an account created 10 days ago. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर कई खातों द्वारा मिलकर फैलाई जा रही है। फैलाव संगठित लगता है (स्कोर 98%)। फैलाने वाले 65% खाते 90 दिन से कम पुराने हैं। खबर @kiran8615 से शुरू हुई, जो नया खाता है। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Spread looks coordinated (98%): synchronised bursts, accounts created together, co-sharing communities.",
+    "65% of the accounts spreading it are under 90 days old.",
+    "The story started with @kiran8615, an account created 10 days ago."
+   ]
   },
   {
    "story": "S-M1",
@@ -43,7 +71,14 @@
    "truth": "manipulated_media",
    "verdict": "manipulated_media",
    "probability": 0.998,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story rests on an edited image. Velmora Fact Desk (fictional) rated a matching claim false: There is no dam upstream of Orrin Market. A later version stamped new text onto the original photo, turning it into a headline it never carried. The story started with @VelmoraChronicle (Velmora Chronicle), a verified account with 5 years of history. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर एक बदली गई तस्वीर पर टिकी है। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। बाद के संस्करण में तस्वीर काटी गई या उस पर नया लिखा गया। खबर एक पुराने, सत्यापित खाते @VelmoraChronicle से शुरू हुई। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Velmora Fact Desk (fictional) rated a matching claim false: There is no dam upstream of Orrin Market. The market had ankle-deep waterlogging after morning rain; the viral photo was cropped and stamped with a false headline. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "A later version stamped new text onto the original photo, turning it into a headline it never carried.",
+    "The story started with @VelmoraChronicle (Velmora Chronicle), a verified account with 5 years of history."
+   ]
   },
   {
    "story": "S-M2",
@@ -51,7 +86,14 @@
    "truth": "missing_context",
    "verdict": "missing_context",
    "probability": 0.968,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story uses real material in a false setting. Velmora Fact Desk (fictional) rated a matching claim misleading: The Municipal Corporation closed schools for one day, Monday, because of a heavy rain alert. Later versions changed a date or time from the original post, which can stretch or move a real event. The story started with @VelmoraMunicipal (Velmora Municipal Corporation), a verified account with 4 years of history. Confidence 97%. 1 check was not run and count for nothing.",
+   "explanationHi": "यह खबर असली सामग्री को गलत संदर्भ में दिखाती है। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। बाद के संस्करणों में तारीख या समय बदला गया। खबर एक पुराने, सत्यापित खाते @VelmoraMunicipal से शुरू हुई। भरोसा 97%। 1 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Velmora Fact Desk (fictional) rated a matching claim misleading: The Municipal Corporation closed schools for one day, Monday, because of a heavy rain alert. Classes resume on Tuesday and no exams were cancelled. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "Later versions changed a date or time from the original post, which can stretch or move a real event.",
+    "The story started with @VelmoraMunicipal (Velmora Municipal Corporation), a verified account with 4 years of history."
+   ]
   },
   {
    "story": "S-G1",
@@ -59,7 +101,13 @@
    "truth": "likely_authentic",
    "verdict": "likely_authentic",
    "probability": 0.997,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story looks genuine. Velmora Fact Desk (fictional) rated a matching claim true: The Municipal Corporation's traffic notice confirms Harbour Road is closed from 5 to 11 am on Sunday for the half marathon. The story started with @VelmoraMunicipal (Velmora Municipal Corporation), a verified account with 4 years of history. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर सही लगती है। एक फ़ैक्ट-चेक इस दावे को सही बताता है। खबर एक पुराने, सत्यापित खाते @VelmoraMunicipal से शुरू हुई। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Velmora Fact Desk (fictional) rated a matching claim true: The Municipal Corporation's traffic notice confirms Harbour Road is closed from 5 to 11 am on Sunday for the half marathon. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "The story started with @VelmoraMunicipal (Velmora Municipal Corporation), a verified account with 4 years of history."
+   ]
   },
   {
    "story": "S-G3",
@@ -67,7 +115,12 @@
    "truth": "likely_authentic",
    "verdict": "likely_authentic",
    "probability": 0.839,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story looks genuine. The story started with @VelmoraMariners (Velmora Mariners FC), a verified account with 8 years of history. Confidence 84%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर सही लगती है। खबर एक पुराने, सत्यापित खाते @VelmoraMariners से शुरू हुई। भरोसा 84%। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "The story started with @VelmoraMariners (Velmora Mariners FC), a verified account with 8 years of history."
+   ]
   },
   {
    "story": "S-M3",
@@ -75,7 +128,13 @@
    "truth": "manipulated_media",
    "verdict": "manipulated_media",
    "probability": 0.898,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story rests on an edited image. A later version stamped new text onto the original photo, turning it into a headline it never carried. The story started with @VelmoraPortOffice (Velmora Port Office), a verified account with 5 years of history. Confidence 90%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर एक बदली गई तस्वीर पर टिकी है। बाद के संस्करण में तस्वीर काटी गई या उस पर नया लिखा गया। खबर एक पुराने, सत्यापित खाते @VelmoraPortOffice से शुरू हुई। भरोसा 90%। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "A later version stamped new text onto the original photo, turning it into a headline it never carried.",
+    "The story started with @VelmoraPortOffice (Velmora Port Office), a verified account with 5 years of history."
+   ]
   },
   {
    "story": "S-G2",
@@ -83,7 +142,12 @@
    "truth": "likely_authentic",
    "verdict": "likely_authentic",
    "probability": 0.839,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story looks genuine. The story started with @VelmoraChronicle (Velmora Chronicle), a verified account with 5 years of history. Confidence 84%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर सही लगती है। खबर एक पुराने, सत्यापित खाते @VelmoraChronicle से शुरू हुई। भरोसा 84%। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "The story started with @VelmoraChronicle (Velmora Chronicle), a verified account with 5 years of history."
+   ]
   },
   {
    "story": "S-G4",
@@ -91,7 +155,10 @@
    "truth": "likely_authentic",
    "verdict": "unverified",
    "probability": 0.5,
-   "abstained": true
+   "abstained": true,
+   "explanationEn": "Echelon could not reach a confident verdict on this story. The evidence is too thin or too mixed to call, so Echelon abstains rather than guess. 3 checks were not run and count for nothing.",
+   "explanationHi": "एचेलॉन इस खबर पर पक्का फ़ैसला नहीं कर पाया। सबूत कम या उलझे हुए हैं, इसलिए एचेलॉन अंदाज़ा लगाने के बजाय फ़ैसला नहीं देता। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": []
   },
   {
    "story": "S-G5",
@@ -99,7 +166,10 @@
    "truth": "likely_authentic",
    "verdict": "unverified",
    "probability": 0.5,
-   "abstained": true
+   "abstained": true,
+   "explanationEn": "Echelon could not reach a confident verdict on this story. The evidence is too thin or too mixed to call, so Echelon abstains rather than guess. 3 checks were not run and count for nothing.",
+   "explanationHi": "एचेलॉन इस खबर पर पक्का फ़ैसला नहीं कर पाया। सबूत कम या उलझे हुए हैं, इसलिए एचेलॉन अंदाज़ा लगाने के बजाय फ़ैसला नहीं देता। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": []
   },
   {
    "story": "S-O1",
@@ -107,7 +177,13 @@
    "truth": "missing_context",
    "verdict": "missing_context",
    "probability": 1,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story uses real material in a false setting. The photo matches one published in 2019 by Velmora Chronicle archive: \"Storm damage to the Ferris Creek footbridge, 300 km from Velmora.\" It is being shared as if it were taken today. Velmora Fact Desk (fictional) rated a matching claim false: केस्ट्रेल बे ब्रिज खुला है और यातायात सामान्य है। वायरल तस्वीर 2019 की है और किसी दूसरे पुल की है। (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.) Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर असली सामग्री को गलत संदर्भ में दिखाती है। यही तस्वीर 2019 में पहले छप चुकी है, और आज की बताकर फैलाई जा रही है। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "The photo matches one published in 2019 by Velmora Chronicle archive: \"Storm damage to the Ferris Creek footbridge, 300 km from Velmora.\" It is being shared as if it were taken today.",
+    "Velmora Fact Desk (fictional) rated a matching claim false: केस्ट्रेल बे ब्रिज खुला है और यातायात सामान्य है। वायरल तस्वीर 2019 की है और किसी दूसरे पुल की है। (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)"
+   ]
   },
   {
    "story": "S-G6",
@@ -115,7 +191,13 @@
    "truth": "likely_authentic",
    "verdict": "likely_authentic",
    "probability": 0.997,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story looks genuine. Velmora Fact Desk (fictional) rated a matching claim true: जल बोर्ड ने डनमेयर रिज में तय रखरखाव की सूचना जारी की है; आज दिन में पानी का दबाव कम रहेगा। (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.) The story started with @VelmoraWater (Velmora Water Board), a verified account with 8 years of history. Confidence over 99%. 1 check was not run and count for nothing.",
+   "explanationHi": "यह खबर सही लगती है। एक फ़ैक्ट-चेक इस दावे को सही बताता है। खबर एक पुराने, सत्यापित खाते @VelmoraWater से शुरू हुई। भरोसा 99% से अधिक। 1 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "Velmora Fact Desk (fictional) rated a matching claim true: जल बोर्ड ने डनमेयर रिज में तय रखरखाव की सूचना जारी की है; आज दिन में पानी का दबाव कम रहेगा। (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
+    "The story started with @VelmoraWater (Velmora Water Board), a verified account with 8 years of history."
+   ]
   },
   {
    "story": "S-O2",
@@ -123,7 +205,12 @@
    "truth": "missing_context",
    "verdict": "missing_context",
    "probability": 0.989,
-   "abstained": false
+   "abstained": false,
+   "explanationEn": "This story uses real material in a false setting. The photo matches one published in 2021 by Highland Gazette archive: \"Landslide on a mountain highway in the northern hills after monsoon rain.\" It is being shared as if it were taken today. Confidence 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर असली सामग्री को गलत संदर्भ में दिखाती है। यही तस्वीर 2021 में पहले छप चुकी है, और आज की बताकर फैलाई जा रही है। भरोसा 99%। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": [
+    "The photo matches one published in 2021 by Highland Gazette archive: \"Landslide on a mountain highway in the northern hills after monsoon rain.\" It is being shared as if it were taken today."
+   ]
   },
   {
    "story": "S-A1",
@@ -131,7 +218,10 @@
    "truth": "synthetic_media",
    "verdict": "unverified",
    "probability": 0.5,
-   "abstained": true
+   "abstained": true,
+   "explanationEn": "Echelon could not reach a confident verdict on this story. The evidence is too thin or too mixed to call, so Echelon abstains rather than guess. 3 checks were not run and count for nothing.",
+   "explanationHi": "एचेलॉन इस खबर पर पक्का फ़ैसला नहीं कर पाया। सबूत कम या उलझे हुए हैं, इसलिए एचेलॉन अंदाज़ा लगाने के बजाय फ़ैसला नहीं देता। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": []
   },
   {
    "story": "S-A2",
@@ -139,7 +229,10 @@
    "truth": "synthetic_media",
    "verdict": "unverified",
    "probability": 0.5,
-   "abstained": true
+   "abstained": true,
+   "explanationEn": "Echelon could not reach a confident verdict on this story. The evidence is too thin or too mixed to call, so Echelon abstains rather than guess. 3 checks were not run and count for nothing.",
+   "explanationHi": "एचेलॉन इस खबर पर पक्का फ़ैसला नहीं कर पाया। सबूत कम या उलझे हुए हैं, इसलिए एचेलॉन अंदाज़ा लगाने के बजाय फ़ैसला नहीं देता। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "reasons": []
   }
  ]
 }

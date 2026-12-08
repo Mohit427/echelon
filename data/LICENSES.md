@@ -66,3 +66,11 @@ None yet. The seed feed is fully synthetic (`simulator/`). The AI-image detector
 | --- | --- | --- |
 | graphology (account graph) | npm `graphology` | MIT |
 | graphology-communities-louvain (co-sharing communities) | npm `graphology-communities-louvain` | MIT |
+
+## Added in M4
+
+| Item | Source | Licence |
+| --- | --- | --- |
+| FaultyTerminal, LetterGlitch, DecryptedText, TargetCursor, ClickSpark, CountUp, SpotlightCard, ElectricBorder, GlitchText, ScrambledText | React Bits (reactbits.dev), vendored into `components/reactbits/` | MIT |
+| gsap (ScrollTrigger for the pinned scroll story) | npm `gsap` | GSAP Standard "no charge" licence |
+| lenis (smooth scrolling on the landing page) | npm `lenis` | MIT |

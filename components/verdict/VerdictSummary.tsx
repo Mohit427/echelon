@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { ExplainResult } from "@/app/api/explain/route";
+import { Decrypt } from "@/components/fx/Decrypt";
 import { JUDGE } from "@/engine/judge/judge";
 import { useWarRoom } from "@/lib/warRoom";
 import { VERDICT, pct } from "@/lib/verdict";
@@ -46,7 +47,7 @@ export function VerdictSummary() {
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id="verdict-h" className="inline-flex items-center gap-2.5 font-display text-[28px] font-medium leading-tight" style={{ color: m.color }}>
           <m.Icon className="size-6 self-center" aria-hidden />
-          {m.en}
+          <Decrypt key={record.ranAt + v.label} text={m.en} speed={30} />
         </h2>
         <span lang="hi" className="text-[17px] text-dim">
           {m.hi}

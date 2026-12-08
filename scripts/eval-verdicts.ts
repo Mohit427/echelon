@@ -24,7 +24,7 @@ async function main() {
     const want: string = truth.stories.find((x: { id: string }) => x.id === story)?.label ?? "unknown";
     const journey = buildJourney(e.lineage(s.id)!, st.members.map((m) => m.post));
     const r = await verifyStory({ storyId: s.id, posts: st.members, journey, accounts: e.accounts, simStart, archive, factChecks });
-    rows.push({ story, narrative: s.id, truth: want, verdict: r.verdict.label, probability: r.verdict.probability, abstained: r.verdict.abstained });
+    rows.push({ story, narrative: s.id, truth: want, verdict: r.verdict.label, probability: r.verdict.probability, abstained: r.verdict.abstained, explanationEn: r.verdict.explanationEn, explanationHi: r.verdict.explanationHi, reasons: r.verdict.topEvidenceIds.map((id) => r.evidence.find((e) => e.id === id)?.reason).filter(Boolean).slice(0, 3) });
   }
   const decided = rows.filter((r) => !r.abstained);
   const correct = rows.filter((r) => r.verdict === r.truth).length;

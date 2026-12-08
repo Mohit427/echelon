@@ -7,34 +7,10 @@ import { AgentTheatre } from "@/components/verdict/AgentTheatre";
 import { clockIST, nf } from "@/lib/format";
 import { useBootWarRoom, useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
+import { Boot } from "./Boot";
 import { StepDetail } from "./StepDetail";
 import { StoryList } from "./StoryList";
 import { StoryView } from "./StoryView";
-
-function Boot() {
-  const progress = useWarRoom((s) => s.progress);
-  const error = useWarRoom((s) => s.error);
-  return (
-    <div className="grid min-h-0 flex-1 place-items-center px-6">
-      <div className="w-full max-w-sm">
-        <p className="font-display text-[22px] font-medium text-text">Reading this morning&apos;s posts</p>
-        <div
-          className="mt-5 h-[3px] overflow-hidden rounded-full bg-ink-700"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress.progress * 100)}
-          aria-label="Loading the engine"
-        >
-          <div className="h-full bg-acid transition-[width] duration-200" style={{ width: `${progress.progress * 100}%` }} />
-        </div>
-        <p className="mt-3 text-[13px] text-dim" aria-live="polite">
-          {error ? <span className="text-blood-text">Could not start the engine: {error}. Reload the page to try again.</span> : progress.line}
-        </p>
-      </div>
-    </div>
-  );
-}
 
 export function WarRoomShell() {
   useBootWarRoom();
