@@ -6,13 +6,13 @@ An agentic system for the Shaastra 2027 x CyberPeace Foundation hackathon (Track
 
 Everything in the feed is fictional: the platforms, places, organisations and accounts. See `data/LICENSES.md` for every asset's source and licence.
 
-## Status: Milestone 1 (foundations)
+## Status: Milestone 2 (the core experience)
 
 | Done | Not yet |
 | --- | --- |
-| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, story journeys, engine worker, War Room (guided investigation), landing page | Agents, judge and verdicts (M2), uploads (M2), spread map, coordination and timeline (M3), landing experience (M4), trained models and Metrics page (M5) |
+| Contracts (Zod), simulator, seed feed, fingerprints, narrative clustering, lineage, story journeys, engine worker, landing page, **five agents, router, judge (placeholder weights), bilingual explanations, Agent Theatre, Evidence Board, image and text uploads (IndexedDB)** | Spread map, coordination view and timeline, video uploads, API routes (M3), landing experience, Action Layer, Red Team (M4), trained judge and AI-image model, Metrics page (M5) |
 
-Until the judge exists, the UI shows **"Verdict not checked yet"** rather than any verdict colour.
+The judge runs on **hand-set placeholder weights**, labelled as such in the UI, until `notebooks/train_judge.ipynb` exists. The AI-image detector is not trained yet, so that check always reads **Not checked**.
 
 ## Run it
 
@@ -42,6 +42,15 @@ Known limits, stated plainly:
 - A re-encoded copy is pixel-identical under pHash, so which identical copy a forward came from is unknowable.
 - A recaption that also crosses a language boundary is labelled only as a translation; catching it needs claim comparison (M3 API).
 - An off-centre crop that also changes the aspect ratio can escape the crop-variant index; local features would fix it.
+
+## Verdicts on the seed feed (M2)
+
+`npm run eval:verdicts` runs every story through the five agents and the judge and compares with ground truth (written to `data/verdict-eval.json`):
+
+- **13 of 17 correct, 4 abstentions, 0 wrong when the judge decides.** The abstentions are the 2 AI-image stories (no trained detector yet) and 2 organic stories where no check found anything either way.
+- Agents: Media Forensics (edit lineage, error level analysis, EXIF on uploads), Provenance (pHash against a 4-photo archive), Claim Check (BM25 plus e5 meaning over 12 fictional fact-checks), Source Reputation, Coordination (4 of 6 signals computed; the other 2 read Not checked).
+- An upload that copies a checked version inherits its verdict. An upload that changes a story is checked **on its own**, so a new claim cannot borrow a genuine story's credibility.
+- Uploads: images (JPEG, PNG, WebP, up to 10 MB) and text (up to 2,000 characters) run in the browser. The first text upload downloads the 135 MB multilingual-e5-small model from Hugging Face, once; it is the same model the seed was embedded with, so uploads and stories share one meaning space.
 
 ## Layout
 

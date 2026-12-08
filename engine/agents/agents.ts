@@ -1,0 +1,380 @@
+/**
+ * The five verification agents. Each looks at one story and returns evidence
+ * records; none of them decides the verdict (the judge does).
+ */
+import type { Evidence } from "../contracts";
+import { coordinationScore } from "../coordination/score";
+import { fromHex64, hamming64 } from "../fingerprint/hamming";
+import { CONTENT_CHANGES } from "../lineage/journey";
+import { cosine } from "../narratives/features";
+import { BM25 } from "../retrieval/bm25";
+import { evidence, notChecked, type AgentRun, type StoryContext } from "./types";
+
+const DAY = 86_400_000;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const hasImages = (ctx: StoryContext) => ctx.posts.some((p) => p.f.images.length > 0);
+
+/** Unique images in a story, earliest appearance first. */
+function storyImages(ctx: StoryContext) {
+  const seen = new Map<string, { sha: string; src: string; postId: string; variants: bigint[]; t: number; count: number; still: boolean }>();
+  for (const p of ctx.posts.slice().sort((a, b) => a.t - b.t))
+    for (const img of p.f.images) {
+      const m = p.post.media.find((x) => x.id === img.mediaId);
+      const s = seen.get(img.sha256);
+      if (s) s.count++;
+      else if (m) seen.set(img.sha256, { sha: img.sha256, src: m.type === "video" ? (m.poster ?? m.src) : m.src, postId: p.post.id, variants: img.variants, t: p.t, count: 1, still: m.type === "image" });
+    }
+  return [...seen.values()];
+}
+
+/* ───────────────────────── Media forensics ───────────────────────── */
+
+export const mediaForensics: AgentRun = {
+  name: "media_forensics",
+  title: "Media Forensics",
+  budgetMs: 6000,
+  applies: hasImages,
+  async run(ctx, log) {
+    const out: Evidence[] = [];
+    const images = storyImages(ctx);
+    log(`${images.length} distinct ${images.length === 1 ? "image" : "images"} in ${ctx.posts.length} posts`);
+
+    // Edits visible in the story's own family tree: a version that cropped or stamped the image.
+    const edits = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.some((l) => l === "crop" || l === "overlay"));
+    if (edits.length) {
+      const labels = new Set(edits.flatMap((s) => (s.via.kind === "change" ? s.via.labels : [])));
+      const overlay = labels.has("overlay");
+      log(`image edited along the way: ${[...labels].filter((l) => l === "crop" || l === "overlay").join(", ")}`);
+      out.push(
+        evidence({
+          id: "media_forensics:image_edit_lineage",
+          agent: "media_forensics",
+          signal: "image_edit_lineage",
+          value: edits.length,
+          direction: "supports_false",
+          strength: overlay ? 0.85 : 0.6,
+          status: "ok",
+          reason: overlay
+            ? "A later version stamped new text onto the original photo, turning it into a headline it never carried."
+            : "A later version cropped the original photo, removing part of what it showed.",
+          postIds: edits.map((s) => s.firstPostId),
+        }),
+      );
+    } else log("no crop or stamped text between versions");
+
+    // Error level analysis on the most shared image.
+    const top = images.slice().sort((a, b) => b.count - a.count)[0];
+    if (ctx.ela && top) {
+      log("error level analysis on the most shared image");
+      try {
+        const r = await ctx.ela(top.src);
+        const strong = r.ratio > 3.2;
+        log(`compression error spread: ${r.ratio.toFixed(1)}x median${strong ? " (uneven)" : ""}`);
+        out.push(
+          evidence({
+            id: "media_forensics:error_level",
+            agent: "media_forensics",
+            signal: "error_level",
+            value: Math.round(r.ratio * 100) / 100,
+            direction: strong ? "supports_false" : "neutral",
+            strength: strong ? 0.25 : 0,
+            status: "ok",
+            reason: strong
+              ? "Some regions re-compress very differently from the rest of the image, which often marks pasted or edited areas. A weak signal on its own."
+              : "Compression error is fairly even across the image. A weak signal either way.",
+            artifacts: { heatmap: r.heatmap, matchedItemId: top.sha },
+            postIds: [top.postId],
+          }),
+        );
+      } catch (e) {
+        out.push({ ...notChecked("media_forensics", "error_level", `Error level analysis could not run: ${(e as Error).message}`), status: "error" });
+      }
+    }
+
+    // Metadata, for uploads that carry it.
+    if (ctx.exif) {
+      const judgePosts = ctx.posts.filter((p) => p.post.fromJudge && p.post.media.length);
+      for (const p of judgePosts) {
+        const x = await ctx.exif(p.post);
+        if (!x) continue;
+        log(x.present ? `metadata: ${[x.camera, x.software].filter(Boolean).join(", ") || "present"}` : "no camera metadata in the upload");
+        const edited = Boolean(x.software && /photoshop|gimp|snapseed|lightroom|canva|picsart/i.test(x.software));
+        out.push(
+          evidence({
+            id: `media_forensics:exif:${p.post.id}`,
+            agent: "media_forensics",
+            signal: "exif",
+            value: x.software ?? x.camera ?? (x.present ? "present" : "absent"),
+            direction: edited ? "supports_false" : "neutral",
+            strength: edited ? 0.2 : 0,
+            status: "ok",
+            reason: edited
+              ? `The file's metadata names editing software (${x.software}).`
+              : x.present
+                ? "The file carries camera metadata and names no editing software. Metadata is easy to strip or forge, so this is weak."
+                : "The file carries no camera metadata, which is normal for images saved from chat apps.",
+            postIds: [p.post.id],
+          }),
+        );
+      }
+    }
+
+    log("AI-image detector: model not trained yet");
+    out.push(notChecked("media_forensics", "ai_image_detector", "The AI-image detector model is not trained yet, so nothing was checked for AI generation."));
+    out.push(notChecked("media_forensics", "face_swap", "Face-swap detection is not part of this prototype."));
+    return out;
+  },
+};
+
+/* ───────────────────────── Provenance ───────────────────────── */
+
+export const provenance: AgentRun = {
+  name: "provenance",
+  title: "Provenance",
+  budgetMs: 3000,
+  applies: hasImages,
+  async run(ctx, log) {
+    const images = storyImages(ctx);
+    log(`searching ${ctx.archive.length} archive photos for ${images.length} ${images.length === 1 ? "image" : "images"}`);
+    const archive = ctx.archive.map((a) => ({ ...a, v: a.variants.map(fromHex64) }));
+    let best: { d: number; a: (typeof archive)[number]; img: (typeof images)[number] } | null = null;
+    for (const img of images)
+      for (const a of archive) {
+        let d = 64;
+        for (const x of img.variants) for (const y of a.v) d = Math.min(d, hamming64(x, y));
+        // Ties go to a still image over a video frame: it shows the comparison better.
+        if (!best || d < best.d || (d === best.d && img.still && !best.img.still)) best = { d, a, img };
+      }
+    if (best && best.d <= 6) {
+      log(`match: ${best.a.outlet}, ${best.a.year} (distance ${best.d} of 64)`);
+      return [
+        evidence({
+          id: "provenance:archive_match",
+          agent: "provenance",
+          signal: "archive_match",
+          value: best.a.year,
+          direction: "supports_false",
+          strength: best.d <= 4 ? 0.9 : 0.75,
+          status: "ok",
+          reason: `The photo matches one published in ${best.a.year} by ${best.a.outlet}: "${best.a.caption}" It is being shared as if it were taken today.`,
+          artifacts: { matchedItemId: best.a.id },
+          postIds: [best.img.postId],
+        }),
+      ];
+    }
+    log("no earlier copy found");
+    return [
+      evidence({
+        id: "provenance:archive_match",
+        agent: "provenance",
+        signal: "archive_match",
+        value: null,
+        direction: "neutral",
+        strength: 0,
+        status: "ok",
+        reason: `No earlier copy of these images is in the known-image archive (${ctx.archive.length} photos). That does not prove they are new.`,
+        postIds: [],
+      }),
+    ];
+  },
+};
+
+/* ───────────────────────── Claim check ───────────────────────── */
+
+export const claimCheck: AgentRun = {
+  name: "claim_check",
+  title: "Claim Check",
+  budgetMs: 3000,
+  applies: () => true,
+  async run(ctx, log) {
+    const out: Evidence[] = [];
+    // One representative post per version of the story.
+    // Only posts under check count: a branch check sees its parent for context, not as evidence.
+    const reps = ctx.journey.steps
+      .filter((s) => s.versionId === s.firstPostId)
+      .map((s) => ctx.posts.find((p) => p.post.id === s.firstPostId))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+    const storyEntities = new Set(ctx.posts.flatMap((p) => p.f.entities));
+    log(`${reps.length} ${reps.length === 1 ? "version" : "versions"} against ${ctx.factChecks.length} fact-checks`);
+
+    const bm = new BM25(ctx.factChecks.map((f) => `${f.claim} ${f.summary}`));
+    let best: { fc: (typeof ctx.factChecks)[number]; score: number; cos: number; matched: string[]; postId: string } | null = null;
+    for (const p of reps) {
+      const lex = bm.search(p.post.text);
+      ctx.factChecks.forEach((fc, i) => {
+        if (!fc.entities.some((e) => storyEntities.has(e))) return;
+        const cos = cosine(p.f.embedding, Float32Array.from(fc.embedding));
+        const sem = Math.min(1, Math.max(0, (cos - 0.82) / 0.12));
+        const kw = lex[i].score / (lex[i].score + 4);
+        const score = 0.65 * sem + 0.35 * kw;
+        if (!best || score > best.score) best = { fc, score, cos, matched: lex[i].matched, postId: p.post.id };
+      });
+    }
+    const b = best as { fc: (typeof ctx.factChecks)[number]; score: number; cos: number; matched: string[]; postId: string } | null;
+    if (b && b.score >= 0.5) {
+      log(`match: ${b.fc.id}, rated ${b.fc.rating} (similarity ${b.cos.toFixed(2)})`);
+      out.push(
+        evidence({
+          id: "claim_check:fact_check_match",
+          agent: "claim_check",
+          signal: "fact_check_match",
+          value: b.fc.id,
+          direction: b.fc.rating === "true" ? "supports_true" : "supports_false",
+          strength: Math.min(0.9, 0.35 + 0.6 * b.score) * (b.fc.rating === "misleading" ? 0.8 : 1),
+          status: "ok",
+          reason: `${b.fc.outlet} rated a matching claim ${b.fc.rating}: ${b.fc.summary} (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)`,
+          artifacts: { matchedItemId: b.fc.id, graphNodeIds: b.matched },
+          postIds: [b.postId],
+        }),
+      );
+    } else {
+      log(b ? `closest: ${b.fc.id}, too weak to count` : "no fact-check on these places or organisations");
+      out.push(
+        evidence({
+          id: "claim_check:fact_check_match",
+          agent: "claim_check",
+          signal: "fact_check_match",
+          value: null,
+          direction: "neutral",
+          strength: 0,
+          status: "ok",
+          reason: "No fact-check in the archive matches this claim. That says nothing either way.",
+          postIds: [],
+        }),
+      );
+    }
+
+    // A date that changed between versions of the same story.
+    const dated = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.includes("date_edit"));
+    if (dated.length) {
+      log(`date or time changed in ${dated.length} ${dated.length === 1 ? "version" : "versions"}`);
+      out.push(
+        evidence({
+          id: "claim_check:date_changed",
+          agent: "claim_check",
+          signal: "date_changed",
+          value: dated.length,
+          direction: "supports_false",
+          strength: 0.6,
+          status: "ok",
+          reason: "Later versions changed a date or time from the original post, which can stretch or move a real event.",
+          postIds: dated.map((s) => s.firstPostId),
+        }),
+      );
+    }
+    const rewrites = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.some((l) => CONTENT_CHANGES.includes(l)));
+    log(`${rewrites.length} content ${rewrites.length === 1 ? "change" : "changes"} between versions`);
+    out.push(notChecked("claim_check", "claim_extraction", "Claims were not extracted by the language model in this build; matching used the posts' full text."));
+    return out;
+  },
+};
+
+/* ───────────────────────── Source reputation ───────────────────────── */
+
+export const sourceReputation: AgentRun = {
+  name: "source_reputation",
+  title: "Source Reputation",
+  budgetMs: 2000,
+  applies: () => true,
+  async run(ctx, log) {
+    const out: Evidence[] = [];
+    const root = ctx.posts.find((p) => p.post.id === ctx.journey.rootPostId) ?? ctx.posts[0];
+    const acct = ctx.accounts.get(root.post.authorId);
+    if (!acct) {
+      log("the post is your upload; no account history");
+      out.push(notChecked("source_reputation", "patient_zero", "This post is your upload, which has no account history to weigh."));
+    } else {
+      const years = (ctx.simStart - Date.parse(acct.createdAt)) / (365 * DAY);
+      log(`patient zero: @${acct.handle}, ${acct.verified ? "verified, " : ""}${years >= 1 ? `${Math.floor(years)} y old` : `${Math.round(years * 365)} days old`}`);
+      const trusted = acct.verified && years >= 1;
+      const fresh = years * 365 < 30;
+      out.push(
+        evidence({
+          id: "source_reputation:patient_zero",
+          agent: "source_reputation",
+          signal: "patient_zero",
+          value: acct.handle,
+          direction: trusted ? "supports_true" : fresh ? "supports_false" : "neutral",
+          strength: trusted ? 0.55 : fresh ? 0.35 : 0,
+          status: "ok",
+          reason: trusted
+            ? `The story started with @${acct.handle} (${acct.displayName}), a verified account with ${Math.floor(years)} years of history.`
+            : fresh
+              ? `The story started with @${acct.handle}, an account created ${Math.round(years * 365)} days ago.`
+              : `The story started with @${acct.handle}, an ordinary account with no special standing.`,
+          postIds: [root.post.id],
+        }),
+      );
+    }
+
+    const authors = [...new Set(ctx.posts.map((p) => p.post.authorId))].map((id) => ctx.accounts.get(id)).filter(Boolean);
+    const young = authors.filter((a) => ctx.simStart - Date.parse(a!.createdAt) < 90 * DAY).length;
+    const share = authors.length ? young / authors.length : 0;
+    log(`${young} of ${authors.length} accounts are under 90 days old`);
+    out.push(
+      evidence({
+        id: "source_reputation:new_accounts",
+        agent: "source_reputation",
+        signal: "new_accounts",
+        value: Math.round(share * 100) / 100,
+        direction: share >= 0.3 ? "supports_false" : "neutral",
+        strength: share >= 0.3 ? Math.min(0.6, share) : 0,
+        status: "ok",
+        reason: `${pct(share)} of the accounts spreading it are under 90 days old.`,
+        postIds: [],
+      }),
+    );
+    return out;
+  },
+};
+
+/* ───────────────────────── Coordination ───────────────────────── */
+
+export const coordination: AgentRun = {
+  name: "coordination",
+  title: "Coordination",
+  budgetMs: 2000,
+  applies: () => true,
+  async run(ctx, log) {
+    const r = coordinationScore(ctx.posts, ctx.accounts, ctx.simStart);
+    const out: Evidence[] = r.signals.map((s) =>
+      s.value === null
+        ? notChecked("coordination", s.name, `${s.label}: ${s.detail}.`)
+        : evidence({
+            id: `coordination:${s.name}`,
+            agent: "coordination",
+            signal: s.name,
+            value: Math.round(s.value * 100) / 100,
+            direction: "neutral",
+            strength: 0,
+            status: "ok",
+            reason: `${s.label}: ${s.detail}.`,
+            postIds: [],
+          }),
+    );
+    for (const s of r.signals) if (s.value !== null) log(`${s.label.toLowerCase()}: ${pct(s.value)}${s.fired ? " (fired)" : ""}`);
+    log(`coordination score ${pct(r.score)}${r.placeholder ? " (placeholder weights)" : ""}`);
+    out.unshift(
+      evidence({
+        id: "coordination:score",
+        agent: "coordination",
+        signal: "coordination_score",
+        value: Math.round(r.score * 100) / 100,
+        direction: r.score >= 0.5 ? "supports_false" : "neutral",
+        strength: r.score >= 0.5 ? r.score : 0,
+        status: "ok",
+        reason:
+          r.score >= 0.5
+            ? `Spread looks coordinated (${pct(r.score)}): ${r.signals
+                .filter((s) => s.fired)
+                .map((s) => s.label.toLowerCase())
+                .join(", ")}.`
+            : `No sign of coordination (${pct(r.score)}).`,
+        postIds: [],
+      }),
+    );
+    return out;
+  },
+};
+
+export const AGENTS: AgentRun[] = [mediaForensics, provenance, claimCheck, sourceReputation, coordination];

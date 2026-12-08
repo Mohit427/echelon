@@ -1,0 +1,80 @@
+/**
+ * Runs the agents that apply to a story, each under a time budget, and streams
+ * what they do. An agent that runs out of time or throws leaves "not checked"
+ * records behind; it never leaves a guess.
+ */
+import type { AgentName, Evidence, Verdict } from "../contracts";
+import { AGENTS } from "../agents/agents";
+import { notChecked, type AgentRun, type StoryContext } from "../agents/types";
+import { features, judge, misleadingProbability } from "../judge/judge";
+
+export type AgentStatus = "waiting" | "running" | "ok" | "not_checked" | "error" | "skipped";
+
+export type RouterEvent =
+  | { type: "plan"; agents: { name: AgentName; title: string; applies: boolean }[] }
+  | { type: "start"; agent: AgentName }
+  | { type: "log"; agent: AgentName; line: string }
+  | { type: "done"; agent: AgentName; status: AgentStatus; evidence: Evidence[]; ms: number }
+  | { type: "meter"; misleading: number; agentsDone: number }
+  | { type: "verdict"; verdict: Verdict };
+
+export interface VerificationResult {
+  evidence: Evidence[];
+  verdict: Verdict;
+  agents: { name: AgentName; title: string; status: AgentStatus; ms: number; log: string[] }[];
+}
+
+function statusOf(ev: Evidence[]): AgentStatus {
+  if (ev.some((e) => e.status === "error")) return "error";
+  return ev.some((e) => e.status === "ok") ? "ok" : "not_checked";
+}
+
+async function runOne(agent: AgentRun, ctx: StoryContext, log: (l: string) => void): Promise<Evidence[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<Evidence[]>((resolve) => {
+    timer = setTimeout(() => {
+      log(`out of time after ${agent.budgetMs / 1000} s`);
+      resolve([notChecked(agent.name, "timeout", `${agent.title} ran out of its ${agent.budgetMs / 1000}-second budget; its remaining checks were not run.`)]);
+    }, agent.budgetMs);
+  });
+  try {
+    return await Promise.race([agent.run(ctx, log), timeout]);
+  } catch (e) {
+    log(`failed: ${(e as Error).message}`);
+    return [{ ...notChecked(agent.name, "failure", `${agent.title} failed: ${(e as Error).message}`), status: "error" }];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Agents run in sequence so the theatre can be read one station at a time. */
+export async function verifyStory(ctx: StoryContext, onEvent: (e: RouterEvent) => void = () => {}, agents: AgentRun[] = AGENTS): Promise<VerificationResult> {
+  const plan = agents.map((a) => ({ agent: a, applies: a.applies(ctx) }));
+  onEvent({ type: "plan", agents: plan.map((p) => ({ name: p.agent.name, title: p.agent.title, applies: p.applies })) });
+  const evidence: Evidence[] = [];
+  const runs: VerificationResult["agents"] = [];
+  let done = 0;
+  for (const { agent, applies } of plan) {
+    if (!applies) {
+      runs.push({ name: agent.name, title: agent.title, status: "skipped", ms: 0, log: ["nothing to check in this story"] });
+      onEvent({ type: "done", agent: agent.name, status: "skipped", evidence: [], ms: 0 });
+      continue;
+    }
+    const log: string[] = [];
+    onEvent({ type: "start", agent: agent.name });
+    const t0 = performance.now();
+    const ev = await runOne(agent, ctx, (line) => {
+      log.push(line);
+      onEvent({ type: "log", agent: agent.name, line });
+    });
+    const ms = Math.round(performance.now() - t0);
+    const status = statusOf(ev);
+    evidence.push(...ev);
+    runs.push({ name: agent.name, title: agent.title, status, ms, log });
+    onEvent({ type: "done", agent: agent.name, status, evidence: ev, ms });
+    onEvent({ type: "meter", misleading: misleadingProbability(features(evidence)), agentsDone: ++done });
+  }
+  const verdict = judge(evidence);
+  onEvent({ type: "verdict", verdict });
+  return { evidence, verdict, agents: runs };
+}

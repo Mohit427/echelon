@@ -15,7 +15,7 @@ import {
   type MergeEvent,
   type NarrativeState,
 } from "../narratives/cluster";
-import type { EnginePost, ImageFeature } from "../narratives/features";
+import type { EnginePost, ImageFeature, PostFeatures } from "../narratives/features";
 import { dequantizeRow } from "../util/quant";
 
 export interface FeaturesData {
@@ -136,6 +136,24 @@ export class EchelonEngine {
     }
     this.now = Math.max(this.now, t);
     return events;
+  }
+
+  /**
+   * Ingest a post from outside the feed (a judge's upload) with features computed
+   * in the browser. It lands after everything already read.
+   */
+  ingestExternal(post: Post, f: PostFeatures): { assignment: Assignment; merges: MergeEvent[]; ep: EnginePost } {
+    const ep: EnginePost = { post, f, t: Date.parse(post.createdAt) };
+    this.engPosts.set(post.id, ep);
+    this.posts.push(post);
+    this.cursor = this.posts.length;
+    const r = this.clusterer.ingest(ep);
+    return { ...r, ep };
+  }
+
+  /** Every ingested post's engine view, for agents. */
+  enginePostsOf(ids: string[]): EnginePost[] {
+    return ids.map((id) => this.engPosts.get(id) ?? this.enginePost(this.posts.find((p) => p.id === id)!));
   }
 
   runAll(): EngineEvent[] {

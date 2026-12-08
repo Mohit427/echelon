@@ -71,7 +71,7 @@ function Meta({ post }: { post: Post }) {
 }
 
 export function PostCard({ post, author, placeholderSrcs }: PostCardProps) {
-  const name = author?.displayName ?? post.authorId;
+  const name = author?.displayName ?? (post.fromJudge ? "Your upload" : post.authorId);
   const handle = author?.handle ?? "";
   const isPlaceholder = (m: Media) => Boolean(placeholderSrcs?.has(m.type === "video" ? (m.poster ?? m.src) : m.src));
 

@@ -1,5 +1,6 @@
 /** Shapes that cross the worker boundary. Plain, structured-cloneable data only. */
-import type { Account, Lang, Platform, Post } from "@/engine/contracts";
+import type { Account, Lang, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
+import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
 
 export interface LoadProgress {
@@ -23,6 +24,17 @@ export interface StorySummary {
   /** Distinct versions of the story (1 = never changed). */
   versions: number;
   hasMedia: boolean;
+  verdict: VerdictBrief | null;
+  /** Holds at least one of your uploads. */
+  hasUpload: boolean;
+  /** Born from an upload rather than from the morning feed. */
+  fromUpload: boolean;
+}
+
+export interface VerdictBrief {
+  label: VerdictLabel;
+  probability: number;
+  abstained: boolean;
 }
 
 export interface Analysis {
@@ -38,6 +50,11 @@ export interface Analysis {
   /** Media srcs that are labelled placeholders (pending real assets). */
   placeholderSrcs: string[];
   model: string;
+  /** How the boot-time verification went. */
+  verification: { stories: number; ms: number; factChecks: number; archive: number };
+  /** The known-photo archive and fact-check desk, for showing what evidence points at. */
+  archive: { id: string; src: string; year: number; outlet: string; caption: string }[];
+  factChecks: { id: string; lang: Lang; claim: string; rating: "false" | "misleading" | "true"; summary: string; outlet: string; published: string }[];
 }
 
 export interface StoryDetail {
@@ -46,7 +63,62 @@ export interface StoryDetail {
   posts: Post[];
 }
 
+/** One run of the agents over a story, with every event it emitted, for the theatre. */
+export interface VerificationRecord {
+  storyId: string;
+  result: VerificationResult;
+  events: RouterEvent[];
+  /** Wall-clock time of the run. */
+  ranAt: number;
+  /** Why this run happened. */
+  cause: "boot" | "upload_branch" | "upload_new";
+  /** Set when only one new version was checked, not the whole story. */
+  branchPostId?: string;
+  /** Set when an upload joined without changing anything, so the verdict carried over. */
+  inheritedBy?: string[];
+}
+
+export interface UploadInput {
+  id: string;
+  text: string;
+  platform: Platform;
+  /** ISO time the upload was made (kept stable across reloads). */
+  createdAt: string;
+  image?: { blob: Blob; name: string; type: string; size: number; src: string };
+  /** Cached from an earlier session so a reload does not need the model again. */
+  embedding?: Float32Array | null;
+}
+
+export type UploadStage =
+  | { stage: "fingerprint"; line: string }
+  | { stage: "model"; line: string; progress: number }
+  | { stage: "embed"; line: string }
+  | { stage: "cluster"; line: string }
+  | { stage: "verify"; line: string }
+  | { stage: "agent"; event: RouterEvent };
+
+export interface UploadResult {
+  post: Post;
+  embedding: Float32Array | null;
+  /** Why the meaning match did not run, when it did not. */
+  embedNote: string | null;
+  storyId: string;
+  kind: "joined" | "created";
+  score: number;
+  parts: { embedding: number; fingerprint: number; entity: number };
+  /** Best story it did not join, when it started a new one. */
+  closest: { storyId: string; claim: string; score: number } | null;
+  joinThreshold: number;
+  outcome: "inherited" | "reverified" | "verified";
+  /** For a joined upload: how it relates to its parent post. */
+  change: MutationLabel[] | null;
+  story: StorySummary;
+  verification: VerificationRecord;
+}
+
 export interface EngineApi {
   analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis>;
   story(id: string): StoryDetail | null;
+  verification(id: string): VerificationRecord | null;
+  upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult>;
 }

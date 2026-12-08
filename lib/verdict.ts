@@ -1,0 +1,24 @@
+import { Archive, CircleHelp, Crop, Cpu, FileSearch, History, Network, ScanSearch, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import type { AgentName, VerdictLabel } from "@/engine/contracts";
+import { LABEL_EN, LABEL_HI } from "@/engine/judge/explain";
+
+/** One colour per verdict, used in chips, the meter, the board and the card. */
+export const VERDICT: Record<VerdictLabel, { en: string; hi: string; color: string; Icon: LucideIcon }> = {
+  likely_authentic: { en: LABEL_EN.likely_authentic, hi: LABEL_HI.likely_authentic, color: "var(--v-likely-authentic)", Icon: ShieldCheck },
+  unverified: { en: LABEL_EN.unverified, hi: LABEL_HI.unverified, color: "var(--v-unverified)", Icon: CircleHelp },
+  missing_context: { en: LABEL_EN.missing_context, hi: LABEL_HI.missing_context, color: "var(--v-missing-context)", Icon: History },
+  manipulated_media: { en: LABEL_EN.manipulated_media, hi: LABEL_HI.manipulated_media, color: "var(--blood-text)", Icon: Crop },
+  synthetic_media: { en: LABEL_EN.synthetic_media, hi: LABEL_HI.synthetic_media, color: "var(--blood-text)", Icon: Cpu },
+  coordinated_campaign: { en: LABEL_EN.coordinated_campaign, hi: LABEL_HI.coordinated_campaign, color: "var(--v-coordinated-campaign)", Icon: Network },
+};
+
+export const AGENT: Record<AgentName, { title: string; does: string; Icon: LucideIcon }> = {
+  media_forensics: { title: "Media Forensics", does: "Looks for edits inside the images", Icon: ScanSearch },
+  provenance: { title: "Provenance", does: "Searches the photo archive for earlier copies", Icon: Archive },
+  claim_check: { title: "Claim Check", does: "Compares the wording with published fact-checks", Icon: FileSearch },
+  source_reputation: { title: "Source Reputation", does: "Weighs who started it and who spread it", Icon: UserRound },
+  coordination: { title: "Coordination", does: "Tests whether accounts acted together", Icon: Network },
+};
+
+/** A percentage that never claims certainty the model does not have. */
+export const pct = (x: number) => (x >= 0.995 ? "over 99%" : x > 0 && x < 0.005 ? "under 1%" : `${Math.round(x * 100)}%`);

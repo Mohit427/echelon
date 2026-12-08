@@ -46,3 +46,6 @@ Screenshot*.png
 
 # impeccable working files
 /.impeccable/review/
+
+# launch video renders
+/brag-output*/

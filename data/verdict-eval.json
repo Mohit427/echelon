@@ -1,0 +1,145 @@
+{
+ "placeholderWeights": true,
+ "correct": 13,
+ "total": 17,
+ "abstained": 4,
+ "wrongWhenDeciding": 0,
+ "rows": [
+  {
+   "story": "S-C1",
+   "narrative": "N-045",
+   "truth": "coordinated_campaign",
+   "verdict": "coordinated_campaign",
+   "probability": 1,
+   "abstained": false
+  },
+  {
+   "story": "S-C3",
+   "narrative": "N-069",
+   "truth": "coordinated_campaign",
+   "verdict": "coordinated_campaign",
+   "probability": 0.998,
+   "abstained": false
+  },
+  {
+   "story": "S-C2",
+   "narrative": "N-062",
+   "truth": "coordinated_campaign",
+   "verdict": "coordinated_campaign",
+   "probability": 1,
+   "abstained": false
+  },
+  {
+   "story": "S-C4",
+   "narrative": "N-074",
+   "truth": "coordinated_campaign",
+   "verdict": "coordinated_campaign",
+   "probability": 0.998,
+   "abstained": false
+  },
+  {
+   "story": "S-M1",
+   "narrative": "N-034",
+   "truth": "manipulated_media",
+   "verdict": "manipulated_media",
+   "probability": 0.998,
+   "abstained": false
+  },
+  {
+   "story": "S-M2",
+   "narrative": "N-060",
+   "truth": "missing_context",
+   "verdict": "missing_context",
+   "probability": 0.968,
+   "abstained": false
+  },
+  {
+   "story": "S-G1",
+   "narrative": "N-024",
+   "truth": "likely_authentic",
+   "verdict": "likely_authentic",
+   "probability": 0.997,
+   "abstained": false
+  },
+  {
+   "story": "S-G3",
+   "narrative": "N-029",
+   "truth": "likely_authentic",
+   "verdict": "likely_authentic",
+   "probability": 0.839,
+   "abstained": false
+  },
+  {
+   "story": "S-M3",
+   "narrative": "N-066",
+   "truth": "manipulated_media",
+   "verdict": "manipulated_media",
+   "probability": 0.898,
+   "abstained": false
+  },
+  {
+   "story": "S-G2",
+   "narrative": "N-055",
+   "truth": "likely_authentic",
+   "verdict": "likely_authentic",
+   "probability": 0.839,
+   "abstained": false
+  },
+  {
+   "story": "S-G4",
+   "narrative": "N-070",
+   "truth": "likely_authentic",
+   "verdict": "unverified",
+   "probability": 0.5,
+   "abstained": true
+  },
+  {
+   "story": "S-G5",
+   "narrative": "N-065",
+   "truth": "likely_authentic",
+   "verdict": "unverified",
+   "probability": 0.5,
+   "abstained": true
+  },
+  {
+   "story": "S-O1",
+   "narrative": "N-071",
+   "truth": "missing_context",
+   "verdict": "missing_context",
+   "probability": 1,
+   "abstained": false
+  },
+  {
+   "story": "S-G6",
+   "narrative": "N-039",
+   "truth": "likely_authentic",
+   "verdict": "likely_authentic",
+   "probability": 0.997,
+   "abstained": false
+  },
+  {
+   "story": "S-O2",
+   "narrative": "N-064",
+   "truth": "missing_context",
+   "verdict": "missing_context",
+   "probability": 0.989,
+   "abstained": false
+  },
+  {
+   "story": "S-A1",
+   "narrative": "N-054",
+   "truth": "synthetic_media",
+   "verdict": "unverified",
+   "probability": 0.5,
+   "abstained": true
+  },
+  {
+   "story": "S-A2",
+   "narrative": "N-072",
+   "truth": "synthetic_media",
+   "verdict": "unverified",
+   "probability": 0.5,
+   "abstained": true
+  }
+ ]
+}

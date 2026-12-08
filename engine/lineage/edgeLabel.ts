@@ -57,10 +57,11 @@ export function labelEdge(parent: EnginePost, child: EnginePost): MutationLabel[
     const pd = dateTokens(pp.text).join("|");
     const cd = dateTokens(cp.text).join("|");
     const dist = tokenDistance(pp.text, cp.text);
-    // A date that changed, not one that was dropped or added along with a rewrite.
-    if (pd !== cd && pd && cd) labels.push("date_edit");
-    // A different caption beyond the date itself.
     const stripped = tokenDistance(stripDates(pp.text), stripDates(cp.text));
+    // A date that changed in otherwise similar text: not one dropped, added, or
+    // swapped along with a full rewrite (two different posts that both say "today").
+    if (pd !== cd && pd && cd && stripped <= 0.5) labels.push("date_edit");
+    // A different caption beyond the date itself.
     if (stripped > 0.35 && dist > 0.35) labels.push("recaption");
   } else if (!pp.text.trim() !== !cp.text.trim()) {
     labels.push("recaption");

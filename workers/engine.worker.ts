@@ -2,47 +2,64 @@
 /**
  * The Echelon engine, off the main thread. Loads the static seed data with real
  * byte-level progress, reads the whole simulated morning through online
- * clustering, then answers questions about individual stories.
+ * clustering, verifies every story with the agents and the judge, then answers
+ * questions and takes uploads.
  */
 import * as Comlink from "comlink";
+import type { Post } from "@/engine/contracts";
+import type { ArchiveImage, ExifResult, FactCheckRecord, StoryContext } from "@/engine/agents/types";
+import { simhash64 } from "@/engine/fingerprint";
 import { buildJourney } from "@/engine/lineage/journey";
+import { buildLineage } from "@/engine/lineage/tree";
+import { DEFAULT_CLUSTER_CONFIG } from "@/engine/narratives/cluster";
+import { EntityLinker, type GazetteerEntry } from "@/engine/narratives/entities";
+import type { ImageFeature } from "@/engine/narratives/features";
+import { verifyStory, type RouterEvent } from "@/engine/router/router";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
-import type { Analysis, EngineApi, LoadProgress, StoryDetail, StorySummary } from "./protocol";
+import { errorLevel, imageFeatures } from "@/lib/forensics/image";
+import { embed } from "./embed";
+import type {
+  Analysis,
+  EngineApi,
+  LoadProgress,
+  StoryDetail,
+  StorySummary,
+  UploadInput,
+  UploadResult,
+  UploadStage,
+  VerificationRecord,
+} from "./protocol";
 
 let engine: EchelonEngine | null = null;
+let archive: ArchiveImage[] = [];
+let factChecks: FactCheckRecord[] = [];
+let linker: EntityLinker | null = null;
+let simStart = 0;
+let simEnd = 0;
+let dim = 384;
 const details = new Map<string, StoryDetail>();
+const records = new Map<string, VerificationRecord>();
+const summaries = new Map<string, StorySummary>();
+/** Upload bytes by their object URL, so forensics can read them again. */
+const uploadBlobs = new Map<string, Blob>();
+const elaCache = new Map<string, ReturnType<typeof errorLevel>>();
+let uploads = 0;
 
 /** A story names a place or organisation and has enough posts to have a shape. */
 const MIN_STORY_POSTS = 8;
 
-async function fetchWithProgress(url: string, onBytes: (n: number) => void): Promise<ArrayBuffer> {
+async function fetchBytes(url: string): Promise<ArrayBuffer> {
   const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`Could not load ${url} (${res.status})`);
-  const reader = res.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    total += value.byteLength;
-    onBytes(value.byteLength);
-  }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.byteLength;
-  }
-  return out.buffer;
+  if (!res.ok) throw new Error(`Could not load ${url} (${res.status})`);
+  return res.arrayBuffer();
 }
 
 const fmtKB = (n: number) => `${Math.round(n / 1024).toLocaleString("en-IN")} KB`;
 const yieldToEvents = () => new Promise((r) => setTimeout(r, 0));
 
-function detail(id: string): StoryDetail | null {
+function detail(id: string, fresh = false): StoryDetail | null {
   const hit = details.get(id);
-  if (hit) return hit;
+  if (hit && !fresh) return hit;
   if (!engine) return null;
   const n = engine.narrative(id);
   if (!n?.lineage) return null;
@@ -53,6 +70,104 @@ function detail(id: string): StoryDetail | null {
   return d;
 }
 
+function summarize(id: string, fromUpload = false): StorySummary {
+  const d = detail(id)!;
+  const j = d.journey;
+  const root = d.posts.find((p) => p.id === j.rootPostId)!;
+  const v = records.get(id)?.result.verdict;
+  return {
+    id,
+    claim: root.text || "Image without a caption",
+    claimLang: root.lang,
+    posts: j.posts,
+    accounts: j.accounts,
+    platforms: j.platformFirst.map((x) => x.platform),
+    langs: j.langs,
+    firstT: j.firstT,
+    lastT: j.lastT,
+    versions: j.versions,
+    hasMedia: d.posts.some((p) => p.media.length > 0),
+    verdict: v ? { label: v.label, probability: v.probability, abstained: v.abstained } : null,
+    hasUpload: d.posts.some((p) => p.fromJudge),
+    fromUpload,
+  };
+}
+
+async function blobOf(src: string): Promise<Blob> {
+  const own = uploadBlobs.get(src);
+  if (own) return own;
+  const res = await fetch(src);
+  if (!res.ok) throw new Error(`image unavailable (${res.status})`);
+  return res.blob();
+}
+
+async function readExif(post: Post): Promise<ExifResult | null> {
+  const m = post.media[0];
+  const blob = m && uploadBlobs.get(m.src);
+  if (!blob) return null;
+  const exifr = (await import("exifr")).default;
+  const x = (await exifr.parse(blob, ["Make", "Model", "Software", "DateTimeOriginal"]).catch(() => null)) as Record<string, unknown> | null;
+  if (!x) return { present: false };
+  const camera = [x.Make, x.Model].filter(Boolean).join(" ") || undefined;
+  return {
+    present: true,
+    camera,
+    software: typeof x.Software === "string" ? x.Software : undefined,
+    taken: x.DateTimeOriginal instanceof Date ? x.DateTimeOriginal.toISOString() : undefined,
+  };
+}
+
+function context(id: string): StoryContext {
+  const d = detail(id)!;
+  return {
+    storyId: id,
+    posts: engine!.enginePostsOf(d.posts.map((p) => p.id)),
+    journey: d.journey,
+    accounts: engine!.accounts,
+    simStart,
+    archive,
+    factChecks,
+    ela: (src) => {
+      let hit = elaCache.get(src);
+      if (!hit) {
+        hit = blobOf(src).then((b) => errorLevel(b));
+        elaCache.set(src, hit);
+        hit.catch(() => elaCache.delete(src));
+      }
+      return hit;
+    },
+    exif: readExif,
+  };
+}
+
+async function verify(id: string, cause: VerificationRecord["cause"], onEvent: (e: RouterEvent) => void = () => {}): Promise<VerificationRecord> {
+  const events: RouterEvent[] = [];
+  const result = await verifyStory(context(id), (e) => {
+    events.push(e);
+    onEvent(e);
+  });
+  const rec: VerificationRecord = { storyId: id, result, events, ranAt: Date.now(), cause };
+  records.set(id, rec);
+  return rec;
+}
+
+/** Verify one new version: the upload alone, with its parent in the journey so the change is visible. */
+async function verifyBranch(storyId: string, postId: string, onEvent: (e: RouterEvent) => void): Promise<VerificationRecord> {
+  const lin = engine!.lineage(storyId)!;
+  const parentId = lin.edges.find((e) => e.childId === postId)?.parentId;
+  const both = engine!.enginePostsOf(parentId ? [parentId, postId] : [postId]);
+  const journey = buildJourney(buildLineage(both) ?? { rootId: both[0].post.id, edges: [] }, both.map((p) => p.post));
+  const ctx: StoryContext = { ...context(storyId), posts: both.filter((p) => p.post.id === postId), journey };
+  const events: RouterEvent[] = [];
+  const result = await verifyStory(ctx, (e) => {
+    events.push(e);
+    onEvent(e);
+  });
+  return { storyId, result, events, ranAt: Date.now(), cause: "upload_branch", branchPostId: postId };
+}
+
+const isHindi = (t: string) => /[ऀ-ॿ]/.test(t);
+
 const api: EngineApi = {
   async analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis> {
     const files = [
@@ -60,43 +175,51 @@ const api: EngineApi = {
       { key: "features", url: "/data/features.json", label: "fingerprints" },
       { key: "embeddings", url: "/data/embeddings.bin", label: "meaning vectors" },
       { key: "manifest", url: "/data/media-manifest.json", label: "media list" },
+      { key: "archive", url: "/data/hash-index.json", label: "photo archive" },
+      { key: "factchecks", url: "/data/factchecks.json", label: "fact-checks" },
+      { key: "gazetteer", url: "/data/gazetteer.json", label: "place names" },
     ] as const;
     const bufs: Record<string, ArrayBuffer> = {};
     onProgress({ progress: 0.02, line: "Starting the engine" });
     await Promise.all(
       files.map(async (f) => {
-        bufs[f.key] = await fetchWithProgress(f.url, () => {});
+        bufs[f.key] = await fetchBytes(f.url);
         onProgress({
-          progress: 0.04 + (0.36 * Object.keys(bufs).length) / files.length,
+          progress: 0.03 + (0.3 * Object.keys(bufs).length) / files.length,
           line: `Loaded ${f.label} (${fmtKB(bufs[f.key].byteLength)})`,
         });
       }),
     );
     const dec = new TextDecoder();
-    const seed: SeedData = JSON.parse(dec.decode(bufs.seed));
-    const features: FeaturesData = JSON.parse(dec.decode(bufs.features));
-    const manifest: Record<string, { src: string; poster?: string; placeholder?: boolean }> = JSON.parse(
-      dec.decode(bufs.manifest),
-    );
+    const json = (k: string) => JSON.parse(dec.decode(bufs[k]));
+    const seed: SeedData = json("seed");
+    const features: FeaturesData = json("features");
+    const manifest: Record<string, { src: string; poster?: string; placeholder?: boolean }> = json("manifest");
+    archive = json("archive");
+    factChecks = json("factchecks").records;
+    linker = new EntityLinker(json("gazetteer") as GazetteerEntry[]);
+    dim = features.dim;
     engine = new EchelonEngine(seed, features, new Int8Array(bufs.embeddings));
     details.clear();
+    records.clear();
+    summaries.clear();
 
     // Read the morning in slices of simulated time so progress is real and the worker stays responsive.
-    const start = Date.parse(seed.simStart);
-    const end = Date.parse(seed.simEnd);
+    simStart = Date.parse(seed.simStart);
+    simEnd = Date.parse(seed.simEnd);
     const step = 10 * 60_000;
-    for (let t = start + step; ; t += step) {
-      engine.advanceTo(Math.min(t, end));
+    for (let t = simStart + step; ; t += step) {
+      engine.advanceTo(Math.min(t, simEnd));
       onProgress({
-        progress: 0.42 + (0.56 * engine.ingestedCount) / engine.posts.length,
+        progress: 0.34 + (0.4 * engine.ingestedCount) / engine.posts.length,
         line: `Reading posts: ${engine.ingestedCount.toLocaleString("en-IN")} of ${engine.posts.length.toLocaleString("en-IN")}`,
       });
       await yieldToEvents();
-      if (t >= end) break;
+      if (t >= simEnd) break;
     }
     engine.runAll();
 
-    const stories: StorySummary[] = [];
+    const ids: string[] = [];
     let chatterClusters = 0;
     let chatterPosts = 0;
     let clustered = 0;
@@ -105,31 +228,26 @@ const api: EngineApi = {
       if (s.entities.length === 0 || s.size < MIN_STORY_POSTS) {
         chatterClusters++;
         chatterPosts += s.size;
-        continue;
-      }
-      const d = detail(s.id)!;
-      const j = d.journey;
-      stories.push({
-        id: s.id,
-        claim: d.posts.find((p) => p.id === j.rootPostId)?.text ?? s.claim,
-        claimLang: d.posts.find((p) => p.id === j.rootPostId)?.lang ?? s.claimLang,
-        posts: j.posts,
-        accounts: j.accounts,
-        platforms: j.platformFirst.map((x) => x.platform),
-        langs: j.langs,
-        firstT: j.firstT,
-        lastT: j.lastT,
-        versions: j.versions,
-        hasMedia: s.hasMedia,
-      });
+      } else ids.push(s.id);
     }
-    // Ranked by reach: posts, then platforms. Verdicts will re-rank by risk once they exist.
+
+    // Every story goes through the agents and the judge once, here.
+    const t0 = performance.now();
+    for (let i = 0; i < ids.length; i++) {
+      onProgress({ progress: 0.75 + (0.24 * i) / ids.length, line: `Verifying stories: ${i + 1} of ${ids.length}` });
+      await verify(ids[i], "boot");
+      summaries.set(ids[i], summarize(ids[i]));
+    }
+    const ms = Math.round(performance.now() - t0);
+
+    const stories = ids.map((id) => summaries.get(id)!);
+    // Ranked by reach: posts, then platforms.
     stories.sort((a, b) => b.posts - a.posts || b.platforms.length - a.platforms.length);
-    onProgress({ progress: 1, line: `Found ${stories.length} stories` });
+    onProgress({ progress: 1, line: `Verified ${stories.length} stories` });
 
     return {
-      simStart: start,
-      simEnd: end,
+      simStart,
+      simEnd,
       totalPosts: seed.posts.length,
       stories,
       chatter: { clusters: chatterClusters, posts: chatterPosts },
@@ -139,11 +257,127 @@ const api: EngineApi = {
         .filter((m) => m.placeholder)
         .flatMap((m) => [m.src, m.poster].filter((x): x is string => Boolean(x))),
       model: features.model,
+      verification: { stories: stories.length, ms, factChecks: factChecks.length, archive: archive.length },
+      archive: archive.map(({ id, src, year, outlet, caption }) => ({ id, src, year, outlet, caption })),
+      factChecks: factChecks.map(({ id, lang, claim, rating, summary, outlet, published }) => ({ id, lang, claim, rating, summary, outlet, published })),
     };
   },
 
   story(id: string) {
     return detail(id);
+  },
+
+  verification(id: string) {
+    return records.get(id) ?? null;
+  },
+
+  async upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult> {
+    if (!engine || !linker) throw new Error("The engine is not ready yet");
+    const text = input.text.trim().slice(0, 2000);
+    const n = ++uploads;
+    const media: Post["media"] = [];
+    const images: ImageFeature[] = [];
+
+    if (input.image) {
+      onStage({ stage: "fingerprint", line: "Fingerprinting the image" });
+      uploadBlobs.set(input.image.src, input.image.blob);
+      const f = await imageFeatures(input.image.blob, `${input.id}-m`);
+      images.push(f);
+      media.push({ id: f.mediaId, type: "image", src: input.image.src, sha256: f.sha256, width: f.width, height: f.height, alt: input.image.name });
+    }
+
+    // Meaning: the same model the seed was embedded with, so the spaces match.
+    let embedding: Float32Array | null = input.embedding ?? null;
+    let embedNote: string | null = null;
+    if (!embedding && text) {
+      onStage({ stage: "model", line: "Loading the meaning model", progress: 0 });
+      try {
+        embedding = await embed(text, (p) =>
+          onStage({
+            stage: "model",
+            line: p.totalMB ? `Downloading the meaning model, once: ${p.loadedMB.toFixed(0)} of ${p.totalMB.toFixed(0)} MB` : "Loading the meaning model",
+            progress: p.progress,
+          }),
+        );
+        onStage({ stage: "embed", line: "Read the meaning of your text" });
+      } catch (e) {
+        embedNote = `The meaning model could not load (${(e as Error).message}), so only fingerprints and place names were compared.`;
+      }
+    }
+    if (!text) embedNote = "No text to compare by meaning; matched by image fingerprint only.";
+
+    const post: Post = {
+      id: input.id,
+      platform: input.platform,
+      authorId: "you",
+      // Uploads land after the simulated morning, in the order they were made.
+      createdAt: new Date(simEnd + n * 60_000).toISOString(),
+      text,
+      lang: isHindi(text) ? "hi" : "en",
+      media,
+      parentId: null,
+      relation: "none",
+      forwardCount: 0,
+      fromJudge: true,
+    };
+
+    onStage({ stage: "cluster", line: "Comparing with every story" });
+    const pf = { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images, entities: linker.link(text) };
+    // Closest story before this post changes anything, for the explanation.
+    let closest: UploadResult["closest"] = null;
+    for (const s of summaries.values()) {
+      const st = engine.clusterer.narratives.get(engine.clusterer.resolve(s.id));
+      if (!st) continue;
+      const sc = engine.clusterer.score({ post, f: pf, t: Date.parse(post.createdAt) }, st).total;
+      if (!closest || sc > closest.score) closest = { storyId: s.id, claim: s.claim, score: sc };
+    }
+    const { assignment } = engine.ingestExternal(post, pf);
+    const storyId = engine.clusterer.resolve(assignment.narrativeId);
+    const d = detail(storyId, true)!;
+    const step = d.journey.steps.find((s) => s.postIds.includes(post.id));
+    const change = assignment.kind === "joined" && step?.firstPostId === post.id && step.via.kind === "change" ? step.via.labels : null;
+
+    // A strong match that changes nothing inherits the verdict; a new version is re-verified.
+    const prior = records.get(storyId);
+    let outcome: UploadResult["outcome"];
+    let rec: VerificationRecord;
+    if (prior && !change) {
+      outcome = "inherited";
+      rec = { ...prior, inheritedBy: [...(prior.inheritedBy ?? []), post.id] };
+      records.set(storyId, rec);
+    } else {
+      const onEvent = (event: RouterEvent) => onStage({ stage: "agent", event });
+      if (prior) {
+        // A new version is checked on its own: its parent shows what changed but lends it no credibility.
+        onStage({ stage: "verify", line: "Your upload changes the story, so the agents check your version on its own" });
+        rec = await verifyBranch(storyId, post.id, onEvent);
+        outcome = "reverified";
+      } else {
+        onStage({ stage: "verify", line: "Verifying your upload" });
+        rec = await verify(storyId, "upload_new", onEvent);
+        outcome = "verified";
+      }
+    }
+    // A story not in the list before (new, or grown from everyday chatter) surfaces through the upload.
+    const fromUpload = summaries.get(storyId)?.fromUpload ?? true;
+    const story = summarize(storyId, fromUpload);
+    summaries.set(storyId, story);
+
+    return {
+      post,
+      embedding,
+      embedNote,
+      storyId,
+      kind: assignment.kind,
+      score: assignment.score,
+      parts: assignment.parts,
+      closest: assignment.kind === "created" ? closest : null,
+      joinThreshold: DEFAULT_CLUSTER_CONFIG.joinThreshold,
+      outcome,
+      change,
+      story,
+      verification: rec,
+    };
   },
 };
 

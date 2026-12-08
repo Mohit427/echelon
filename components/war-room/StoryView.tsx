@@ -1,11 +1,16 @@
 "use client";
 import { useMemo } from "react";
-import { CircleDashed } from "lucide-react";
 import { JourneyTree } from "@/components/story/JourneyTree";
 import { SpreadChart } from "@/components/story/SpreadChart";
+import { EvidenceBoard } from "@/components/verdict/EvidenceBoard";
+import { VerdictChip } from "@/components/verdict/VerdictChip";
+import { VerdictSummary } from "@/components/verdict/VerdictSummary";
 import { nf } from "@/lib/format";
-import { duration, storySentence } from "@/lib/story";
-import { useWarRoom } from "@/lib/warRoom";
+import { changeLabel, duration, storySentence } from "@/lib/story";
+/** Shares of a match are measurements, not probabilities: plain rounding. */
+const share = (x: number) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)}%`;
+import { useWarRoom, type StoryTab } from "@/lib/warRoom";
+import { cn } from "@/lib/utils";
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -16,13 +21,69 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The selected story: what it claims, how it spread, and its journey. */
+/** Where your last upload landed, and why: the matching is shown, not asserted. */
+function UploadNotice() {
+  const storyId = useWarRoom((s) => s.storyId);
+  const r = useWarRoom((s) => (s.storyId ? s.uploadsByStory[s.storyId] : undefined));
+  const showing = useWarRoom((s) => s.record?.branchPostId);
+  const showUploadVerdict = useWarRoom((s) => s.showUploadVerdict);
+  const openStory = useWarRoom((s) => s.openStory);
+  if (!r || r.storyId !== storyId) return null;
+  const branch = r.verification.branchPostId;
+  const parts = `meaning ${share(r.parts.embedding)}, fingerprint ${share(r.parts.fingerprint)}, place names ${share(r.parts.entity)}`;
+  return (
+    <div role="status" className="mb-6 rounded-lg bg-ink-800 px-4 py-3 text-[14px] leading-relaxed text-text ring-1 ring-acid/40">
+      {r.kind === "joined" ? (
+        <p>
+          Your upload joined this story with a {share(Math.min(1, r.score))} match ({parts}); joining takes {share(r.joinThreshold)}.{" "}
+          {r.outcome === "inherited"
+            ? "It repeats a version already checked, so it inherits the verdict."
+            : `It changes the story (${(r.change ?? []).map((l) => changeLabel(l).toLowerCase()).join(", ")}), so the agents checked your version on its own.`}
+          {branch && showing !== branch && (
+            <>
+              {" "}
+              <button type="button" className="text-acid underline underline-offset-2" onClick={() => showUploadVerdict(r)}>
+                Show your version&apos;s verdict
+              </button>
+            </>
+          )}
+        </p>
+      ) : (
+        <p>
+          Your upload started a new story.{" "}
+          {r.closest && (
+            <>
+              The closest was{" "}
+              <button type="button" className="text-acid underline underline-offset-2" onClick={() => void openStory(r.closest!.storyId)}>
+                {r.closest.claim.slice(0, 70)}
+                {r.closest.claim.length > 70 ? "…" : ""}
+              </button>{" "}
+              at {share(Math.max(0, r.closest.score))}; joining takes {share(r.joinThreshold)}.
+            </>
+          )}
+        </p>
+      )}
+      {r.embedNote && <p className="mt-1 text-[13px] text-dim">{r.embedNote}</p>}
+    </div>
+  );
+}
+
+const TABS: { id: StoryTab; label: string }[] = [
+  { id: "verdict", label: "Verdict and evidence" },
+  { id: "journey", label: "Spread and journey" },
+];
+
+/** The selected story: what it claims, the verdict and its evidence, and how it spread. */
 export function StoryView() {
   const story = useWarRoom((s) => s.story);
   const stepId = useWarRoom((s) => s.stepId);
   const playhead = useWarRoom((s) => s.playhead);
+  const tab = useWarRoom((s) => s.tab);
+  const setTab = useWarRoom((s) => s.setTab);
   const selectStep = useWarRoom((s) => s.selectStep);
   const setPlayhead = useWarRoom((s) => s.setPlayhead);
+  const replaying = useWarRoom((s) => s.replaying);
+  const verdict = useWarRoom((s) => s.analysis?.stories.find((x) => x.id === s.storyId)?.verdict);
   const posts = useMemo(() => new Map(story?.posts.map((p) => [p.id, p])), [story]);
 
   if (!story) return <div className="h-full" aria-busy="true" />;
@@ -32,18 +93,11 @@ export function StoryView() {
   return (
     <article aria-labelledby="claim-h" className="h-full overflow-y-auto overscroll-contain">
       <div className="mx-auto max-w-[860px] px-6 pb-16 pt-6 lg:px-10">
+        <UploadNotice />
         <header>
-          <div className="flex items-center gap-2 text-[12px] text-dim">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ring-1 ring-line"
-              title="Verification agents are still being built. Echelon never shows a verdict it has not checked."
-            >
-              <CircleDashed className="size-3.5 text-pending" aria-hidden />
-              Verdict not checked yet
-            </span>
-          </div>
-          <h1 id="claim-h" lang={root.lang} className="mt-4 text-balance font-display text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-[1.2] text-text">
-            {root.text}
+          <div className="h-7">{verdict && !replaying && <VerdictChip v={verdict} />}</div>
+          <h1 id="claim-h" lang={root.lang} className="mt-3 text-balance font-display text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-[1.2] text-text">
+            {root.text || "An image shared without a caption"}
           </h1>
           <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-dim">{storySentence(j)}</p>
           <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
@@ -54,24 +108,61 @@ export function StoryView() {
           </dl>
         </header>
 
-        <section aria-labelledby="spread-h" className="mt-10">
-          <h2 id="spread-h" className="font-display text-[17px] font-medium text-text">
-            How it spread
-          </h2>
-          <p className="mb-4 mt-1 text-[13px] text-dim">Posts so far on each app. Replay it, or drag across the chart to step through the morning.</p>
-          <SpreadChart journey={j} playhead={playhead} onPlayhead={setPlayhead} />
-        </section>
+        <div role="tablist" aria-label="Story views" className="mt-8 flex gap-1 border-b border-line">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              onClick={() => setTab(t.id)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                  const next = TABS[(TABS.findIndex((x) => x.id === tab) + 1) % TABS.length].id;
+                  setTab(next);
+                  document.getElementById(`tab-${next}`)?.focus();
+                }
+              }}
+              tabIndex={tab === t.id ? 0 : -1}
+              className={cn(
+                "-mb-px border-b-2 px-3 pb-2.5 pt-1 text-[14px] transition-colors",
+                tab === t.id ? "border-acid text-text" : "border-transparent text-dim hover:text-text",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-        <section aria-labelledby="journey-h" className="mt-10">
-          <h2 id="journey-h" className="font-display text-[17px] font-medium text-text">
-            Journey from patient zero
-          </h2>
-          <p className="mb-4 mt-1 text-[13px] text-dim">
-            Each row is a version of the story on one app, placed under the post it came from.{" "}
-            <span className="text-amber">Amber rows</span> changed the content; dashed lines jumped to another app. Select a row to see what changed.
-          </p>
-          <JourneyTree journey={j} posts={posts} selected={stepId} onSelect={selectStep} playhead={playhead} />
-        </section>
+        {tab === "verdict" ? (
+          <div role="tabpanel" id="panel-verdict" aria-labelledby="tab-verdict">
+            <VerdictSummary />
+            {!replaying && <EvidenceBoard />}
+          </div>
+        ) : (
+          <div role="tabpanel" id="panel-journey" aria-labelledby="tab-journey">
+            <section aria-labelledby="spread-h" className="mt-8">
+              <h2 id="spread-h" className="font-display text-[17px] font-medium text-text">
+                How it spread
+              </h2>
+              <p className="mb-4 mt-1 text-[13px] text-dim">Posts so far on each app. Replay it, or drag across the chart to step through the morning.</p>
+              <SpreadChart journey={j} playhead={playhead} onPlayhead={setPlayhead} />
+            </section>
+
+            <section aria-labelledby="journey-h" className="mt-10">
+              <h2 id="journey-h" className="font-display text-[17px] font-medium text-text">
+                Journey from patient zero
+              </h2>
+              <p className="mb-4 mt-1 text-[13px] text-dim">
+                Each row is a version of the story on one app, placed under the post it came from.{" "}
+                <span className="text-amber">Amber rows</span> changed the content; dashed lines jumped to another app. Select a row to see what changed.
+              </p>
+              <JourneyTree journey={j} posts={posts} selected={stepId} onSelect={selectStep} playhead={playhead} />
+            </section>
+          </div>
+        )}
       </div>
     </article>
   );

@@ -1,9 +1,21 @@
 "use client";
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { Account } from "@/engine/contracts";
+import type { Account, Platform } from "@/engine/contracts";
 import { getEngine, proxy } from "@/lib/engineClient";
-import type { Analysis, LoadProgress, StoryDetail } from "@/workers/protocol";
+import { listUploads, saveUpload, type StoredUpload } from "@/lib/uploads";
+import type { Analysis, LoadProgress, StoryDetail, StorySummary, UploadResult, UploadStage, VerificationRecord } from "@/workers/protocol";
+
+export type StoryTab = "verdict" | "journey";
+
+/** Readable pace for replaying a recorded agent run, per event type (ms). */
+const PACE = { plan: 200, start: 260, log: 340, done: 320, meter: 120, verdict: 500 } as const;
+
+interface UploadDraft {
+  text: string;
+  platform: Platform;
+  file: File | null;
+}
 
 interface WarRoomState {
   phase: "idle" | "loading" | "ready" | "error";
@@ -17,9 +29,44 @@ interface WarRoomState {
   stepId: string | null;
   /** Replay playhead in simulated time; null shows the whole story. */
   playhead: number | null;
-  openStory(id: string): Promise<void>;
+  tab: StoryTab;
+  /** The current story's agent run. */
+  record: VerificationRecord | null;
+  /** How many of the run's events are on screen; events.length when not replaying. */
+  shown: number;
+  replaying: boolean;
+  /** The centre column shows the upload view instead of a story. */
+  checking: boolean;
+  draft: UploadDraft;
+  uploadBusy: boolean;
+  uploadLines: string[];
+  modelProgress: number | null;
+  uploadError: string | null;
+  /** Your latest upload in each story, shown on the story it landed in. */
+  uploadsByStory: Record<string, UploadResult>;
+  restoredUploads: number;
+
+  openStory(id: string, opts?: { tab?: StoryTab; replay?: boolean; record?: VerificationRecord }): Promise<void>;
+  /** Back from a check of your version to the whole story's verdict. */
+  showStoryVerdict(): Promise<void>;
+  showUploadVerdict(r: UploadResult): void;
   selectStep(id: string): void;
   setPlayhead(t: number | null): void;
+  setTab(t: StoryTab): void;
+  replay(): void;
+  skipReplay(): void;
+  startChecking(file?: File | null): void;
+  stopChecking(): void;
+  setDraft(d: Partial<UploadDraft>): void;
+  submitUpload(): Promise<void>;
+}
+
+let replayTimer: ReturnType<typeof setTimeout> | null = null;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function upsertStory(analysis: Analysis, s: StorySummary): Analysis {
+  const has = analysis.stories.some((x) => x.id === s.id);
+  return { ...analysis, stories: has ? analysis.stories.map((x) => (x.id === s.id ? s : x)) : [...analysis.stories, s] };
 }
 
 export const useWarRoom = create<WarRoomState>((set, get) => ({
@@ -33,20 +80,126 @@ export const useWarRoom = create<WarRoomState>((set, get) => ({
   story: null,
   stepId: null,
   playhead: null,
+  tab: "verdict",
+  record: null,
+  shown: 0,
+  replaying: false,
+  checking: false,
+  draft: { text: "", platform: "relay", file: null },
+  uploadBusy: false,
+  uploadLines: [],
+  modelProgress: null,
+  uploadError: null,
+  uploadsByStory: {},
+  restoredUploads: 0,
 
-  async openStory(id) {
-    if (get().storyId === id && get().story) return;
+  async openStory(id, opts = {}) {
+    const same = get().storyId === id && get().story;
+    set({ checking: false, ...(opts.tab ? { tab: opts.tab } : {}) });
+    if (same && !opts.replay) return;
+    get().skipReplay();
     set({ storyId: id, playhead: null });
-    const story = await getEngine().story(id);
+    const engine = getEngine();
+    const [story, stored] = await Promise.all([engine.story(id), opts.record ? null : engine.verification(id)]);
+    const record = opts.record ?? stored;
     if (get().storyId !== id) return;
     // Patient zero's step is the natural first thing to read.
-    set({ story, stepId: story?.journey.steps[0]?.id ?? null });
+    set({ story, record, stepId: story?.journey.steps[0]?.id ?? null, shown: record?.events.length ?? 0 });
+    if (opts.replay) get().replay();
+  },
+  async showStoryVerdict() {
+    const id = get().storyId;
+    if (!id) return;
+    get().skipReplay();
+    const record = await getEngine().verification(id);
+    set({ record, shown: record?.events.length ?? 0 });
+  },
+  showUploadVerdict(r) {
+    get().skipReplay();
+    set({ record: r.verification, shown: r.verification.events.length, tab: "verdict" });
   },
   selectStep: (stepId) => set({ stepId }),
   setPlayhead: (playhead) => set({ playhead }),
+  setTab: (tab) => set({ tab }),
+
+  replay() {
+    const rec = get().record;
+    if (!rec) return;
+    if (replayTimer) clearTimeout(replayTimer);
+    if (reducedMotion()) return set({ shown: rec.events.length, replaying: false });
+    set({ shown: 0, replaying: true });
+    const tick = () => {
+      const { shown, record } = get();
+      if (!record || record !== rec || shown >= rec.events.length) return set({ replaying: false });
+      set({ shown: shown + 1 });
+      replayTimer = setTimeout(tick, PACE[rec.events[shown].type]);
+    };
+    tick();
+  },
+  skipReplay() {
+    if (replayTimer) clearTimeout(replayTimer);
+    replayTimer = null;
+    set({ shown: get().record?.events.length ?? 0, replaying: false });
+  },
+
+  startChecking(file) {
+    get().skipReplay();
+    set({ checking: true, uploadError: null, ...(get().uploadBusy ? {} : { uploadLines: [], modelProgress: null }), ...(file ? { draft: { ...get().draft, file } } : {}) });
+  },
+  stopChecking: () => set({ checking: false }),
+  setDraft: (d) => set({ draft: { ...get().draft, ...d }, uploadError: null }),
+
+  async submitUpload() {
+    const { draft, analysis } = get();
+    if (!analysis || get().uploadBusy) return;
+    const id = `U-${Date.now().toString(36)}`;
+    const stored: StoredUpload = {
+      id,
+      text: draft.text,
+      platform: draft.platform,
+      createdAt: new Date().toISOString(),
+      image: draft.file ? { blob: draft.file, name: draft.file.name, type: draft.file.type, size: draft.file.size } : undefined,
+      embedding: null,
+    };
+    set({ uploadBusy: true, uploadLines: [], modelProgress: null, uploadError: null });
+    try {
+      const r = await runUpload(stored, (s) => {
+        if (s.stage === "agent") return;
+        if (s.stage === "model") return set({ modelProgress: s.progress, uploadLines: [...get().uploadLines.filter((l) => !l.startsWith("Downloading") && !l.startsWith("Loading the meaning")), s.line] });
+        set({ uploadLines: [...get().uploadLines, s.line] });
+      });
+      await saveUpload({ ...stored, embedding: r.embedding ? Array.from(r.embedding) : null });
+      set({
+        analysis: upsertStory(get().analysis!, r.story),
+        uploadsByStory: { ...get().uploadsByStory, [r.storyId]: r },
+        uploadBusy: false,
+        draft: { text: "", platform: draft.platform, file: null },
+      });
+      // Opening the story is the result: the theatre replays what the agents just did.
+      set({ storyId: null });
+      await get().openStory(r.storyId, { tab: "verdict", replay: r.outcome !== "inherited", record: r.verification });
+    } catch (e) {
+      set({ uploadBusy: false, uploadError: e instanceof Error ? e.message : String(e) });
+    }
+  },
 }));
 
-/** Boots the engine once per tab and opens the requested (or top) story. */
+function runUpload(u: StoredUpload, onStage: (s: UploadStage) => void): Promise<UploadResult> {
+  const src = u.image ? URL.createObjectURL(u.image.blob) : "";
+  return getEngine().upload(
+    {
+      id: u.id,
+      text: u.text,
+      platform: u.platform,
+      createdAt: u.createdAt,
+      image: u.image ? { ...u.image, src } : undefined,
+      embedding: u.embedding ? Float32Array.from(u.embedding) : null,
+    },
+    proxy(onStage),
+  );
+}
+
+/** Boots the engine once per tab, restores your earlier uploads, and opens the requested (or top) story. */
 export function useBootWarRoom() {
   useEffect(() => {
     const initialStory = new URLSearchParams(window.location.search).get("story");
@@ -56,14 +209,29 @@ export function useBootWarRoom() {
     getEngine()
       .analyse(proxy((progress: LoadProgress) => useWarRoom.setState({ progress })))
       .then(async (analysis) => {
+        // Earlier uploads go back through the same pipeline, quietly, before the room opens.
+        const saved = await listUploads();
+        const uploadsByStory: Record<string, UploadResult> = {};
+        for (const u of saved) {
+          useWarRoom.setState({ progress: { progress: 1, line: `Restoring your uploads: ${saved.indexOf(u) + 1} of ${saved.length}` } });
+          try {
+            const r = await runUpload(u, () => {});
+            analysis = upsertStory(analysis, r.story);
+            uploadsByStory[r.storyId] = r;
+          } catch {
+            /* A broken saved upload is skipped, not fatal. */
+          }
+        }
         useWarRoom.setState({
           analysis,
           phase: "ready",
+          restoredUploads: saved.length,
+          uploadsByStory,
           accounts: new Map(analysis.accounts.map((a) => [a.id, a])),
           placeholderSrcs: new Set(analysis.placeholderSrcs),
         });
         const wanted = initialStory && analysis.stories.find((x) => x.id === initialStory);
-        const first = wanted || analysis.stories[0];
+        const first = wanted || analysis.stories.find((x) => !x.fromUpload);
         if (first) await useWarRoom.getState().openStory(first.id);
       })
       .catch((e: unknown) => useWarRoom.setState({ phase: "error", error: e instanceof Error ? e.message : String(e) }));

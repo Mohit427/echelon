@@ -50,3 +50,12 @@ All created by `scripts/build-media.ts` from the photos above or from scratch; c
 ## Datasets
 
 None yet. The seed feed is fully synthetic (`simulator/`). The AI-image detector's training dataset is recorded here when it is chosen in M5.
+
+## Added in M2
+
+| Item | Source | Licence |
+| --- | --- | --- |
+| exifr (image metadata on uploads) | npm `exifr` | MIT |
+| idb-keyval (uploads kept in IndexedDB) | npm `idb-keyval` | Apache-2.0 |
+| Fact-check archive (12 articles, `simulator/factchecks.ts`) | Written for this project; the "Velmora Fact Desk" is fictional | Project's own |
+| multilingual-e5-small, loaded in the browser for text uploads | Hugging Face `Xenova/multilingual-e5-small` (same model as the seed embeddings) | MIT |
