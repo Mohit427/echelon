@@ -1,0 +1,370 @@
+{
+ "flood": {
+  "id": "flood",
+  "type": "image",
+  "src": "/media/seed/flood.jpg",
+  "sha256": "1f2cc8c48591be57895f69290e35aa7708a86b28f121a6d620663cc085474f35",
+  "width": 960,
+  "height": 720
+ },
+ "boats": {
+  "id": "boats",
+  "type": "image",
+  "src": "/media/seed/boats.jpg",
+  "sha256": "100a61ce82bf9d12dcd35b14df755c3b547fa9af6c89be49e732adf1987cfadb",
+  "width": 960,
+  "height": 720
+ },
+ "bridge": {
+  "id": "bridge",
+  "type": "image",
+  "src": "/media/seed/bridge.jpg",
+  "sha256": "e384ef1f957ad79cc3f89683b768de578f6e7f0ec392249355c97320a7cfc849",
+  "width": 960,
+  "height": 720
+ },
+ "landslide": {
+  "id": "landslide",
+  "type": "image",
+  "src": "/media/seed/landslide.jpg",
+  "sha256": "61f21b272a4023d5c8673982455053d9a7a1ac8c6b513f51b0849a4f0e037436",
+  "width": 960,
+  "height": 720
+ },
+ "substation": {
+  "id": "substation",
+  "type": "image",
+  "src": "/media/seed/substation.jpg",
+  "sha256": "ad2b5b88c36e1caf20a0fef5541bd7483e06896fd8e25648c2a96e6c9227fc2b",
+  "width": 960,
+  "height": 720
+ },
+ "tower": {
+  "id": "tower",
+  "type": "image",
+  "src": "/media/seed/tower.jpg",
+  "sha256": "a67210f4834a51abbea2c77bef25a7b1c6122d9d0c187d7ffd2b0424139412bf",
+  "width": 960,
+  "height": 640
+ },
+ "flood-crop": {
+  "id": "flood-crop",
+  "type": "image",
+  "src": "/media/seed/flood-crop.jpg",
+  "sha256": "9a31d22c252cea4b4e920935651b549c691205533b5fdf62f40aab71756f1866",
+  "width": 595,
+  "height": 562
+ },
+ "flood-crop-overlay": {
+  "id": "flood-crop-overlay",
+  "type": "image",
+  "src": "/media/seed/flood-crop-overlay.jpg",
+  "sha256": "fed15391fa6ec5f13f1589ac912908cc22d248c03e876eb93ca3a2eb4fb970fd",
+  "width": 595,
+  "height": 562
+ },
+ "flood-reencoded": {
+  "id": "flood-reencoded",
+  "type": "image",
+  "src": "/media/seed/flood-reencoded.jpg",
+  "sha256": "cc45314cb13b341ad3203213d5cf77776acc9082d00a9b1a1f47d048028c49c9",
+  "width": 528,
+  "height": 396
+ },
+ "boats-crop": {
+  "id": "boats-crop",
+  "type": "image",
+  "src": "/media/seed/boats-crop.jpg",
+  "sha256": "9729438c1b7031ae724040425cd2e98953f633b0a4a5180c0c65f6d14c9e23a4",
+  "width": 576,
+  "height": 576
+ },
+ "boats-crop-overlay": {
+  "id": "boats-crop-overlay",
+  "type": "image",
+  "src": "/media/seed/boats-crop-overlay.jpg",
+  "sha256": "014e253e2f53e69323886210ea49f76990e4e4620fde67ddffab7b88ff6fce70",
+  "width": 576,
+  "height": 576
+ },
+ "card-water": {
+  "id": "card-water",
+  "type": "image",
+  "src": "/media/seed/card-water.jpg",
+  "sha256": "d11d4274ec249892d9ec5079506ae3ab78a45292abb5854ad6be39889d479ada",
+  "width": 720,
+  "height": 720
+ },
+ "card-blackout": {
+  "id": "card-blackout",
+  "type": "image",
+  "src": "/media/seed/card-blackout.jpg",
+  "sha256": "bf546c57e8708b0ccf619e2e8b06d938dc6b37929da2de7944cd75343e5527a0",
+  "width": 720,
+  "height": 720
+ },
+ "card-pharma": {
+  "id": "card-pharma",
+  "type": "image",
+  "src": "/media/seed/card-pharma.jpg",
+  "sha256": "931eeb2746995915a6a0e4049ec19c1f5b38fea9a9557b43587f84d91a75c3de",
+  "width": 720,
+  "height": 720
+ },
+ "card-metro": {
+  "id": "card-metro",
+  "type": "image",
+  "src": "/media/seed/card-metro.jpg",
+  "sha256": "f815600284f112c863c045a4cccf97cceb12d7477e2375e63683e6953aa16e91",
+  "width": 720,
+  "height": 720
+ },
+ "card-g1": {
+  "id": "card-g1",
+  "type": "image",
+  "src": "/media/seed/card-g1.jpg",
+  "sha256": "394bc2ed0c2d07a129d515cc2fc53e2c920f0469d9656a70794ee144423e00a2",
+  "width": 720,
+  "height": 720
+ },
+ "card-g2": {
+  "id": "card-g2",
+  "type": "image",
+  "src": "/media/seed/card-g2.jpg",
+  "sha256": "feb1416fb885300ce41beb90a8580728f357ac061a49fe6f6e9d0a823822a089",
+  "width": 720,
+  "height": 720
+ },
+ "card-g3": {
+  "id": "card-g3",
+  "type": "image",
+  "src": "/media/seed/card-g3.jpg",
+  "sha256": "b03aea1808cc3d0bb3693bc32c3ca906aae4d42c10597dd84036d3b16fdb0601",
+  "width": 720,
+  "height": 720
+ },
+ "card-g4": {
+  "id": "card-g4",
+  "type": "image",
+  "src": "/media/seed/card-g4.jpg",
+  "sha256": "9e12722a2728b811a19dedaa0cb51b4ea6c8126b02b422c3428c278ad1445a9a",
+  "width": 720,
+  "height": 720
+ },
+ "card-g5": {
+  "id": "card-g5",
+  "type": "image",
+  "src": "/media/seed/card-g5.jpg",
+  "sha256": "799c9dc3272c09dd214b912108bfc46ac41145543a4dc291de3fc814ef65efa1",
+  "width": 720,
+  "height": 720
+ },
+ "card-g6": {
+  "id": "card-g6",
+  "type": "image",
+  "src": "/media/seed/card-g6.jpg",
+  "sha256": "d565e58abb71c9452f75823dc7127bb25bff1acdcea433ba3ecdd6091333734f",
+  "width": 720,
+  "height": 720
+ },
+ "ai-red-lake": {
+  "id": "ai-red-lake",
+  "type": "image",
+  "src": "/media/seed/ai-red-lake.jpg",
+  "sha256": "762f0ab4e86c5104a67f3dd8b9f9a054f5e1facadf726ce9b672edef5eb5b407",
+  "width": 768,
+  "height": 768,
+  "placeholder": true
+ },
+ "ai-crocodile": {
+  "id": "ai-crocodile",
+  "type": "image",
+  "src": "/media/seed/ai-crocodile.jpg",
+  "sha256": "96726bba9b32cf35f3df798962557a452c2567b8dcde31d98b767e3ac5c39cec",
+  "width": 768,
+  "height": 768,
+  "placeholder": true
+ },
+ "video:card-water": {
+  "id": "video:card-water",
+  "type": "video",
+  "src": "/media/seed/reel-card-water.mp4",
+  "sha256": "5ed17bdd2e432577c37545558114adbaddd7aaae91b745993e315925bf7af8d0",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-water.jpg"
+ },
+ "video:card-blackout": {
+  "id": "video:card-blackout",
+  "type": "video",
+  "src": "/media/seed/reel-card-blackout.mp4",
+  "sha256": "368ffe7c15155a027bdfff0d10b55bade2965f4895345aa331eea25951b58a1b",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-blackout.jpg"
+ },
+ "video:card-pharma": {
+  "id": "video:card-pharma",
+  "type": "video",
+  "src": "/media/seed/reel-card-pharma.mp4",
+  "sha256": "922ee16bbd1417fbf168ea356792bc3aef0ee70968856721fdf6163f6c99aec4",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-pharma.jpg"
+ },
+ "video:card-metro": {
+  "id": "video:card-metro",
+  "type": "video",
+  "src": "/media/seed/reel-card-metro.mp4",
+  "sha256": "7a446adb246ad8e915b218695d3f58aeccd73dcf1e36cace907d42b2d36aa170",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-metro.jpg"
+ },
+ "video:card-g1": {
+  "id": "video:card-g1",
+  "type": "video",
+  "src": "/media/seed/reel-card-g1.mp4",
+  "sha256": "a9ecda17b5df55fd3924ad38a623117ee5a7e72641f7879731afab8d2d138411",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g1.jpg"
+ },
+ "video:card-g2": {
+  "id": "video:card-g2",
+  "type": "video",
+  "src": "/media/seed/reel-card-g2.mp4",
+  "sha256": "db0b069aaa08968126032f7b6d547a3332ae25799fd448d2050e21126c540f8b",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g2.jpg"
+ },
+ "video:card-g3": {
+  "id": "video:card-g3",
+  "type": "video",
+  "src": "/media/seed/reel-card-g3.mp4",
+  "sha256": "53d0efdf98d5bb7565935d570feb058bf07bf479f23e449790efc59ba1157e56",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g3.jpg"
+ },
+ "video:card-g4": {
+  "id": "video:card-g4",
+  "type": "video",
+  "src": "/media/seed/reel-card-g4.mp4",
+  "sha256": "17e2c3d29f07bf7bdc42b2aa411d5e3c763b832e395c2fe9b24d46cb7b859b97",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g4.jpg"
+ },
+ "video:card-g5": {
+  "id": "video:card-g5",
+  "type": "video",
+  "src": "/media/seed/reel-card-g5.mp4",
+  "sha256": "75142ffb10772c29e13af52eef54f8102683ecaa90681aa334202a4a4ff7d4b1",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g5.jpg"
+ },
+ "video:card-g6": {
+  "id": "video:card-g6",
+  "type": "video",
+  "src": "/media/seed/reel-card-g6.mp4",
+  "sha256": "9d191bc9a3cfd4402f4bebe1f4e3c7debd9af4d12034f6444cf3a98a4ff90548",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-card-g6.jpg"
+ },
+ "video:flood": {
+  "id": "video:flood",
+  "type": "video",
+  "src": "/media/seed/reel-flood.mp4",
+  "sha256": "2e8457fb34f016a3a1ed3de9218feeb1b4d127e7a80dfcddc495d07838468ad8",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-flood.jpg"
+ },
+ "video:flood-crop": {
+  "id": "video:flood-crop",
+  "type": "video",
+  "src": "/media/seed/reel-flood-crop.mp4",
+  "sha256": "9b793e503fc6abe9f4259e821fcea9f9fc3f036a289277697d2c60899be6ac48",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-flood-crop.jpg"
+ },
+ "video:flood-crop-overlay": {
+  "id": "video:flood-crop-overlay",
+  "type": "video",
+  "src": "/media/seed/reel-flood-crop-overlay.mp4",
+  "sha256": "2de8cd3dac488c7e1cf536a5a1862b04d371c99512eaf936b5cff207a597691b",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-flood-crop-overlay.jpg"
+ },
+ "video:boats": {
+  "id": "video:boats",
+  "type": "video",
+  "src": "/media/seed/reel-boats.mp4",
+  "sha256": "d45631b0e65aa29c50042a5ad151a27a1ca07aab69e763eb7486f629755b1453",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-boats.jpg"
+ },
+ "video:boats-crop": {
+  "id": "video:boats-crop",
+  "type": "video",
+  "src": "/media/seed/reel-boats-crop.mp4",
+  "sha256": "5debd8c40b6ade94aabe043237605ae9b5ab427f55c08690b93d7f8e0d7a64ae",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-boats-crop.jpg"
+ },
+ "video:boats-crop-overlay": {
+  "id": "video:boats-crop-overlay",
+  "type": "video",
+  "src": "/media/seed/reel-boats-crop-overlay.mp4",
+  "sha256": "6c2f947cf7a6ae7ad4c0105aeb9931d0bab0dd4176f7ef5655a704e009e5836a",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-boats-crop-overlay.jpg"
+ },
+ "video:bridge": {
+  "id": "video:bridge",
+  "type": "video",
+  "src": "/media/seed/reel-bridge.mp4",
+  "sha256": "886f3223eee8dab078ab7c2bc3201df799ae64670d9693ae918b51124fb4e6f8",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-bridge.jpg"
+ },
+ "video:landslide": {
+  "id": "video:landslide",
+  "type": "video",
+  "src": "/media/seed/reel-landslide.mp4",
+  "sha256": "cf678b6c2bbdcff780685d640272c860aec0eec0bf8669dc5d9d290540d97ffd",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-landslide.jpg"
+ },
+ "video:ai-red-lake": {
+  "id": "video:ai-red-lake",
+  "type": "video",
+  "src": "/media/seed/reel-ai-red-lake.mp4",
+  "sha256": "d8ecddd92350149297a8237aa34c9fad7de4a936c5d73eeeaf8ee2edc10a4326",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-ai-red-lake.jpg",
+  "placeholder": true
+ },
+ "video:ai-crocodile": {
+  "id": "video:ai-crocodile",
+  "type": "video",
+  "src": "/media/seed/reel-ai-crocodile.mp4",
+  "sha256": "6f1eaec7cb7462666a6e99b054ae8a55f8484bdf46570463f0540c8b224c504d",
+  "width": 480,
+  "height": 854,
+  "poster": "/media/seed/reel-ai-crocodile.jpg",
+  "placeholder": true
+ }
+}

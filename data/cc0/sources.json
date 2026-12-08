@@ -1,0 +1,50 @@
+{
+ "flood": {
+  "title": "File:Flooded street and vehicles.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Flooded_street_and_vehicles.JPG",
+  "license": "CC0",
+  "artist": "MarkBuckawicki",
+  "w": 4320,
+  "h": 3240
+ },
+ "boats": {
+  "title": "File:Some Boats in harbour.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Some_Boats_in_harbour.jpg",
+  "license": "CC0",
+  "artist": "Maneesh4242",
+  "w": 4000,
+  "h": 3000
+ },
+ "bridge": {
+  "title": "File:Broken suspension bridge.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Broken_suspension_bridge.jpg",
+  "license": "CC0",
+  "artist": "WYRRRR",
+  "w": 2133,
+  "h": 1600
+ },
+ "landslide": {
+  "title": "File:Landslide on Kentucky Route 8.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Landslide_on_Kentucky_Route_8.jpg",
+  "license": "CC0",
+  "artist": "CaseGrillot",
+  "w": 4032,
+  "h": 3024
+ },
+ "substation": {
+  "title": "File:Small electrical substation.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Small_electrical_substation.jpg",
+  "license": "CC0",
+  "artist": "Wikideas1",
+  "w": 4000,
+  "h": 3000
+ },
+ "tower": {
+  "title": "File:Electric transmission power tower.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Electric_transmission_power_tower.jpg",
+  "license": "CC0",
+  "artist": "Foto3821",
+  "w": 4272,
+  "h": 2848
+ }
+}

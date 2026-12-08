@@ -1,0 +1,69 @@
+/*
+ * Echelon design tokens. Neo-noir: inky ground, neon used as light on data and
+ * edges, never as large flat fills. Contrast notes are against --void.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Ground and surfaces */
+  --void: #07070c;
+  --ink-900: #0e0f17;
+  --ink-800: #151726;
+  --ink-700: #1c1f33; /* raised controls, hover */
+  --line: #262a40;
+  --line-strong: #363b5a;
+
+  /* Text on --void / --ink-800: text 17.6 / 15.5, dim 7.8 / 6.9, faint 5.2 / 4.6.
+     Keep --text-faint off --ink-700 (4.2). --pending is for graphics, not text. */
+  --text: #edeffb;
+  --text-dim: #9aa0bf;
+  --text-faint: #7a80a3;
+
+  /* Neon roles */
+  --neon-cyan: #00e5ff; /* live data, primary, links */
+  --neon-magenta: #ff2e88; /* alerts, coordinated campaigns */
+  --acid-lime: #c6ff00; /* authentic, success */
+  --electric-violet: #8b5cf6; /* agents, AI activity */
+  --violet-text: #a98bff; /* violet raised to 7.5:1 for text use */
+  --signal-amber: #ffb020; /* unverified, missing context */
+  --blood-red: #ff3b3b; /* synthetic or manipulated media */
+  --blood-text: #ff6b6b; /* red raised to 7.2:1 for small text */
+
+  /* Pending: a narrative that exists but has no verdict yet. Not a verdict colour. */
+  --pending: #6f7699;
+
+  /* Verdict mapping: one colour per label, used everywhere (chips, nodes, cards). */
+  --v-likely-authentic: var(--acid-lime);
+  --v-unverified: var(--signal-amber);
+  --v-missing-context: var(--signal-amber);
+  --v-manipulated-media: var(--blood-red);
+  --v-synthetic-media: var(--blood-red);
+  --v-coordinated-campaign: var(--neon-magenta);
+
+  /* Platforms: shape carries identity; colour stays quiet. */
+  --p-chirp: #7cc8ff;
+  --p-relay: #9ee6c4;
+  --p-reel: #ffa3c9;
+
+  /* Type */
+  --font-display: var(--font-clash), "Unbounded", system-ui, sans-serif;
+  --font-ui: var(--font-satoshi), var(--font-deva), system-ui, sans-serif;
+  --font-data: var(--font-jetbrains), var(--font-deva), ui-monospace, monospace;
+  --font-hindi: var(--font-deva), var(--font-satoshi), sans-serif;
+
+  /* Spacing rhythm: 4px base */
+  --radius-card: 10px;
+  --radius-chip: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-ui: 220ms;
+  --dur-join: 650ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-ui: 0ms;
+    --dur-join: 0ms;
+  }
+}

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local design references (third-party designs and brand marks; not part of the repo)
+Screenshot*.png
+/references/
+
+# impeccable working files
+/.impeccable/review/
