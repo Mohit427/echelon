@@ -103,7 +103,7 @@ export function CaseFile() {
     useCaseDrop.getState().setHandoff(null);
     void useCaseDrop
       .getState()
-      .drop({ text: handoff.text, file: null, platform: "relay" })
+      .drop({ text: handoff.text, file: handoff.file ?? null, platform: "relay" })
       .then((r) => r && onResult(r));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handoff, storyId, summary]);

@@ -25,8 +25,8 @@ interface CaseDropState {
   drop(input: { text: string; file: File | null; platform: Platform }): Promise<UploadResult | null>;
   markPlayed(storyId: string): void;
   /** Text handed over from Try to fool it, to be dropped when its case file opens. */
-  handoff: { storyId: string; text: string } | null;
-  setHandoff(h: { storyId: string; text: string } | null): void;
+  handoff: { storyId: string; text: string; file?: File | null } | null;
+  setHandoff(h: { storyId: string; text: string; file?: File | null } | null): void;
 }
 
 export const useCaseDrop = create<CaseDropState>((set, get) => ({
