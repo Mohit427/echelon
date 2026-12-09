@@ -142,8 +142,10 @@ export const mediaForensics: AgentRun = {
         );
       }
 
-    log("AI-image detector: model not trained yet");
-    out.push(notChecked("media_forensics", "ai_image_detector", "The AI-image detector model is not trained yet, so nothing was checked for AI generation."));
+    // Measured and rejected (scripts/eval-ai-image.ts, data/ai-image-eval.json): the best open in-browser detector
+    // flagged 37% of real photos in a public benchmark and called crops of real photos AI-made.
+    log("AI-image detector: none accurate enough yet");
+    out.push(notChecked("media_forensics", "ai_image_detector", "No AI-image detector is accurate enough yet: the best open one Echelon tested flagged over a third of real photos and called cropped real photos AI-made, so nothing was checked for AI generation."));
     out.push(notChecked("media_forensics", "face_swap", "Face-swap detection is not part of this prototype."));
     return out;
   },

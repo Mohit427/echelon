@@ -1,0 +1,134 @@
+{
+ "decision": "Rejected: not used for verdicts. Too many false alarms on real photos (about 37% on this benchmark) and crops of the project's own real photos scored 99-100% AI-made.",
+ "model": "onnx-community/SMOGY-Ai-images-detector-ONNX",
+ "file": "onnx/model_quantized.onnx",
+ "dataset": "TheKernel01/Tiny-GenImage (validation sample)",
+ "images": 400,
+ "msPerImage": 157,
+ "thresholds": [
+  {
+   "threshold": 0.5,
+   "caught": 0.715,
+   "falseAlarms": 0.38,
+   "accuracy": 0.6675
+  },
+  {
+   "threshold": 0.7,
+   "caught": 0.7,
+   "falseAlarms": 0.37,
+   "accuracy": 0.665
+  },
+  {
+   "threshold": 0.8,
+   "caught": 0.695,
+   "falseAlarms": 0.365,
+   "accuracy": 0.665
+  },
+  {
+   "threshold": 0.9,
+   "caught": 0.685,
+   "falseAlarms": 0.365,
+   "accuracy": 0.66
+  },
+  {
+   "threshold": 0.95,
+   "caught": 0.665,
+   "falseAlarms": 0.35,
+   "accuracy": 0.6575
+  }
+ ],
+ "byGenerator": [
+  {
+   "generator": "Real",
+   "images": 200,
+   "flaggedAt50": 0.38,
+   "flaggedAt90": 0.365
+  },
+  {
+   "generator": "ADM",
+   "images": 30,
+   "flaggedAt50": 0.2,
+   "flaggedAt90": 0.16666666666666666
+  },
+  {
+   "generator": "BigGAN",
+   "images": 30,
+   "flaggedAt50": 0.7,
+   "flaggedAt90": 0.6333333333333333
+  },
+  {
+   "generator": "GLIDE",
+   "images": 30,
+   "flaggedAt50": 0.7666666666666667,
+   "flaggedAt90": 0.7333333333333333
+  },
+  {
+   "generator": "Midjourney",
+   "images": 30,
+   "flaggedAt50": 0.6333333333333333,
+   "flaggedAt90": 0.6333333333333333
+  },
+  {
+   "generator": "SD15",
+   "images": 30,
+   "flaggedAt50": 0.9,
+   "flaggedAt90": 0.8333333333333334
+  },
+  {
+   "generator": "VQDM",
+   "images": 30,
+   "flaggedAt50": 0.9666666666666667,
+   "flaggedAt90": 0.9666666666666667
+  },
+  {
+   "generator": "Wukong",
+   "images": 20,
+   "flaggedAt50": 0.9,
+   "flaggedAt90": 0.9
+  }
+ ],
+ "bins": [
+  {
+   "lo": 0,
+   "hi": 0.1,
+   "images": 157,
+   "aiShare": 0.31210191082802546
+  },
+  {
+   "lo": 0.1,
+   "hi": 0.3,
+   "images": 13,
+   "aiShare": 0.38461538461538464
+  },
+  {
+   "lo": 0.3,
+   "hi": 0.5,
+   "images": 11,
+   "aiShare": 0.2727272727272727
+  },
+  {
+   "lo": 0.5,
+   "hi": 0.7,
+   "images": 5,
+   "aiShare": 0.6
+  },
+  {
+   "lo": 0.7,
+   "hi": 0.9,
+   "images": 4,
+   "aiShare": 0.75
+  },
+  {
+   "lo": 0.9,
+   "hi": 0.97,
+   "images": 10,
+   "aiShare": 0.4
+  },
+  {
+   "lo": 0.97,
+   "hi": 1,
+   "images": 200,
+   "aiShare": 0.665
+  }
+ ]
+}
