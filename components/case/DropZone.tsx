@@ -4,19 +4,22 @@ import { FileImage, Loader2, Paperclip, X } from "lucide-react";
 import type { Platform } from "@/engine/contracts";
 import { fileProblem } from "@/components/upload/CheckView";
 import { PLATFORM_NAME } from "@/lib/format";
-import { useCaseDrop } from "@/lib/caseDrop";
+import { useCaseDrop, type BatchOutcome } from "@/lib/caseDrop";
 import { useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
 import type { UploadResult } from "@/workers/protocol";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime";
+const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.csv,text/csv,.json,application/json";
+/** A spreadsheet or JSON list of posts is a batch, not a forward. */
+const isBatch = (f: File) => /\.(csv|json)$/i.test(f.name) || f.type === "text/csv" || f.type === "application/json";
 
 /**
  * Where a judge drops a forward, an image or a video. Everything goes through
  * the engine's own upload path; the scanning line is the engine's progress.
  */
-export function DropZone({ big, onResult, className }: { big?: boolean; onResult: (r: UploadResult) => void; className?: string }) {
+export function DropZone({ big, onResult, onBatch, className }: { big?: boolean; onResult: (r: UploadResult) => void; onBatch?: (b: BatchOutcome) => void; className?: string }) {
   const drop = useCaseDrop((s) => s.drop);
+  const dropBatch = useCaseDrop((s) => s.dropBatch);
   const busy = useWarRoom((s) => s.uploadBusy);
   const lines = useWarRoom((s) => s.uploadLines);
   const modelProgress = useWarRoom((s) => s.modelProgress);
@@ -30,6 +33,12 @@ export function DropZone({ big, onResult, className }: { big?: boolean; onResult
 
   const take = (f: File | undefined | null) => {
     if (!f) return;
+    if (isBatch(f)) {
+      setProblem(null);
+      if (busy) return;
+      void dropBatch(f).then((b) => b && onBatch?.(b));
+      return;
+    }
     const p = fileProblem(f);
     setProblem(p);
     if (!p) setFile(f);
@@ -140,6 +149,19 @@ export function DropZone({ big, onResult, className }: { big?: boolean; onResult
               ? `Could not check that: ${engineError}`
               : "")}
       </p>
+      {big && (
+        <p className="mt-1 text-[13px] leading-relaxed text-faint">
+          Have many posts with their accounts and times? Drop a CSV or JSON file to check how they spread, coordination included. Try a sample:{" "}
+          <a href="/samples/coordinated-campaign.csv" download className="text-dim underline decoration-line-strong underline-offset-2 hover:text-text">
+            a coordinated campaign
+          </a>{" "}
+          or{" "}
+          <a href="/samples/genuine-news.csv" download className="text-dim underline decoration-line-strong underline-offset-2 hover:text-text">
+            genuine local news
+          </a>
+          . Columns: text, account, time, platform, and optionally account_created, followers, verified, type.
+        </p>
+      )}
     </form>
   );
 }

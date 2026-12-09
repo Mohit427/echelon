@@ -84,7 +84,7 @@ export interface VerificationRecord {
   /** Wall-clock time of the run. */
   ranAt: number;
   /** Why this run happened. */
-  cause: "boot" | "upload_branch" | "upload_new";
+  cause: "boot" | "upload_branch" | "upload_new" | "upload_batch";
   /** Set when only one new version was checked, not the whole story. */
   branchPostId?: string;
   /** Set when an upload joined without changing anything, so the verdict carried over. */
@@ -131,12 +131,41 @@ export interface UploadResult {
   verification: VerificationRecord;
 }
 
+/** Many posts at once, with their own accounts and times (parsed in the browser by lib/batch.ts). */
+export interface BatchInput {
+  id: string;
+  rows: {
+    text: string;
+    account: string;
+    t: number;
+    platform: Platform;
+    accountCreated: number | null;
+    followers: number | null;
+    verified: boolean;
+    relation: "none" | "repost" | "forward" | "quote";
+  }[];
+  /** Cached from an earlier session, row for row, so a reload does not need the model again. */
+  embeddings?: (number[] | null)[];
+}
+
+export interface BatchResult {
+  posts: Post[];
+  /** Accounts made from the batch's handles (only those with a creation date carry an age). */
+  accounts: Account[];
+  embeddings: (Float32Array | null)[];
+  /** Rows whose meaning could not be read, so they matched by fingerprints and names only. */
+  noMeaning: number;
+  /** Every story the batch touched, largest share of the batch first. */
+  stories: { storyId: string; count: number; created: boolean; story: StorySummary; verification: VerificationRecord }[];
+}
+
 export interface EngineApi {
   analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis>;
   story(id: string): StoryDetail | null;
   verification(id: string): VerificationRecord | null;
   timeline(id: string): Promise<StoryTimeline | null>;
   upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult>;
+  uploadBatch(input: BatchInput, onStage: (s: UploadStage) => void): Promise<BatchResult>;
   // Feature-tab layers (read-only over the engine; added for the four tabs).
   match(storyId: string, input: MatchInput): Promise<MatchReply | null>;
   briefing(now: number): Promise<Briefing | null>;

@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import type { Account, Platform } from "@/engine/contracts";
 import { getEngine, proxy } from "@/lib/engineClient";
-import { listUploads, saveUpload, type StoredUpload } from "@/lib/uploads";
-import type { Analysis, LoadProgress, StoryDetail, StorySummary, UploadResult, UploadStage, VerificationRecord } from "@/workers/protocol";
+import { listBatches, listUploads, saveUpload, type StoredBatch, type StoredUpload } from "@/lib/uploads";
+import type { Analysis, BatchResult, LoadProgress, StoryDetail, StorySummary, UploadResult, UploadStage, VerificationRecord } from "@/workers/protocol";
 
 export type StoryTab = "verdict" | "journey";
 
@@ -69,7 +69,7 @@ interface WarRoomState {
 let replayTimer: ReturnType<typeof setTimeout> | null = null;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function upsertStory(analysis: Analysis, s: StorySummary): Analysis {
+export function upsertStory(analysis: Analysis, s: StorySummary): Analysis {
   const has = analysis.stories.some((x) => x.id === s.id);
   return { ...analysis, stories: has ? analysis.stories.map((x) => (x.id === s.id ? s : x)) : [...analysis.stories, s] };
 }
@@ -233,6 +233,11 @@ async function readText(uploadId: string, text: string) {
   }
 }
 
+/** Runs a saved batch through the engine: every post placed, every story it touched checked again. */
+export function runBatch(b: StoredBatch, onStage: (s: UploadStage) => void): Promise<BatchResult> {
+  return getEngine().uploadBatch({ id: b.id, rows: b.rows, embeddings: b.embeddings }, proxy(onStage));
+}
+
 function runUpload(u: StoredUpload, onStage: (s: UploadStage) => void): Promise<UploadResult> {
   const src = u.image ? URL.createObjectURL(u.image.blob) : u.video ? URL.createObjectURL(u.video.frames[0]) : "";
   return getEngine().upload(
@@ -283,12 +288,25 @@ export function useBootWarRoom() {
             /* A broken saved upload is skipped, not fatal. */
           }
         }
+        // Then saved batches, in the order they were made.
+        const batches = await listBatches();
+        const batchAccounts: Account[] = [];
+        for (const b of batches) {
+          reportBoot({ progress: 1, line: `Restoring your batches: ${batches.indexOf(b) + 1} of ${batches.length}` });
+          try {
+            const r = await runBatch(b, () => {});
+            for (const s of r.stories) analysis = upsertStory(analysis, s.story);
+            batchAccounts.push(...r.accounts);
+          } catch {
+            /* A broken saved batch is skipped, not fatal. */
+          }
+        }
         useWarRoom.setState({
           analysis,
           phase: "ready",
-          restoredUploads: saved.length,
+          restoredUploads: saved.length + batches.length,
           uploadsByStory,
-          accounts: new Map(analysis.accounts.map((a) => [a.id, a])),
+          accounts: new Map([...analysis.accounts, ...batchAccounts].map((a) => [a.id, a])),
           placeholderSrcs: new Set(analysis.placeholderSrcs),
         });
         const wanted = initialStory && analysis.stories.find((x) => x.id === initialStory);

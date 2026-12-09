@@ -9,7 +9,7 @@ import CountUp from "@/components/reactbits/CountUp";
 import { HowChecked } from "@/components/shell/HowChecked";
 import { EvidenceBoard } from "@/components/verdict/EvidenceBoard";
 import { VerdictChip } from "@/components/verdict/VerdictChip";
-import { clearMyAdditions, useCaseDrop } from "@/lib/caseDrop";
+import { clearMyAdditions, useCaseDrop, type BatchOutcome } from "@/lib/caseDrop";
 import { getEngine } from "@/lib/engineClient";
 import { clockIST, nf } from "@/lib/format";
 import { pct, VERDICT } from "@/lib/verdict";
@@ -35,6 +35,7 @@ export function CaseFile() {
   const pending = useCaseDrop((st) => st.pending[storyId]);
   const markPlayed = useCaseDrop((st) => st.markPlayed);
   const handoff = useCaseDrop((st) => st.handoff);
+  const batch = useCaseDrop((st) => st.batch);
 
   const [detail, setDetail] = useState<StoryDetail | null>(null);
   const [timeline, setTimeline] = useState<StoryTimeline | null>(null);
@@ -49,11 +50,9 @@ export function CaseFile() {
   useEffect(() => {
     let gone = false;
     const e = getEngine();
-    void Promise.all([e.story(storyId), e.timeline(storyId)]).then(([d, t]) => {
-      if (gone) return;
-      setDetail(d);
-      setTimeline(t);
-    });
+    // The tree shows as soon as the story arrives; the timeline (a verdict replay) follows.
+    void e.story(storyId).then((d) => !gone && setDetail(d));
+    void e.timeline(storyId).then((t) => !gone && setTimeline(t));
     return () => {
       gone = true;
     };
@@ -239,6 +238,7 @@ export function CaseFile() {
           ) : (
             <p className="p-6 font-mono text-[12px] text-faint">Reading the story…</p>
           )}
+          {batch && batch.stories.some((s) => s.storyId === storyId) && <BatchBanner batch={batch} storyId={storyId} onClose={() => useCaseDrop.getState().clearBatch()} />}
           {absorbing && absorbing.phase >= 4 && (
             <AbsorbToast res={absorbing.res} verdictName={absorbing.verdict ? VERDICT[absorbing.verdict.abstained ? "unverified" : absorbing.verdict.label].en : "Not proven yet"} color={absorbColor} onClose={() => setAbsorbing(null)} />
           )}
@@ -305,9 +305,57 @@ export function CaseFile() {
             </div>
           </div>
         )}
-        <DropZone onResult={onResult} className="!p-2 !ring-line" />
+        <DropZone onResult={onResult} onBatch={(b) => b.stories[0].storyId !== storyId && router.push(`/case/${b.stories[0].storyId}`)} className="!p-2 !ring-line" />
       </div>
     </main>
+  );
+}
+
+/** What a dropped file of posts did to this story: how many joined, and what the agents made of their spread. */
+function BatchBanner({ batch, storyId, onClose }: { batch: BatchOutcome; storyId: string; onClose: () => void }) {
+  const here = batch.stories.find((s) => s.storyId === storyId)!;
+  const others = batch.stories.filter((s) => s.storyId !== storyId);
+  const v = here.verification.result.verdict;
+  const meta = VERDICT[v.abstained ? "unverified" : v.label];
+  const ev = here.verification.result.evidence;
+  const coord = ev.find((e) => e.signal === "coordination_score");
+  const young = ev.find((e) => e.signal === "new_accounts");
+  return (
+    <div role="status" className="absolute inset-x-0 bottom-4 z-10 mx-auto flex w-fit max-w-[min(92%,720px)] items-start gap-3 rounded-xl bg-ink-800 px-4 py-3 shadow-2xl ring-1 ring-line-strong">
+      <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: meta.color, boxShadow: `0 0 10px ${meta.color}` }} aria-hidden />
+      <div className="min-w-0 text-[14px] leading-snug text-text">
+        <p>
+          {batch.name}: {nf.format(batch.rows)} posts from {nf.format(batch.accounts)} accounts.{" "}
+          {here.created ? `${here.count === batch.rows ? "They" : `${nf.format(here.count)} of them`} started this case file.` : `${nf.format(here.count)} of them joined this story.`}{" "}
+          The agents checked it again with them: <span style={{ color: meta.color }}>{meta.en}</span>.
+        </p>
+        {coord && <p className="mt-1 text-dim">{coord.reason}</p>}
+        {young && young.status === "ok" && <p className="text-dim">{young.reason}</p>}
+        {others.length > 0 && (
+          <p className="mt-1 text-dim">
+            The rest went to {others.length === 1 ? "another story" : `${others.length} other stories`}:{" "}
+            {others.map((o, i) => (
+              <span key={o.storyId}>
+                {i > 0 && ", "}
+                <Link href={`/case/${o.storyId}`} className="text-acid underline-offset-2 hover:underline">
+                  {nf.format(o.count)} {o.count === 1 ? "post" : "posts"}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        )}
+        {batch.noMeaning > 0 && <p className="mt-1 text-faint">The meaning model was not available for {nf.format(batch.noMeaning)} posts, so they were grouped by wording and names only.</p>}
+        {batch.skipped.length > 0 && (
+          <p className="mt-1 text-faint">
+            Skipped {batch.skipped.length} {batch.skipped.length === 1 ? "row" : "rows"} (row {batch.skipped[0].row}: {batch.skipped[0].reason}).
+          </p>
+        )}
+      </div>
+      <button type="button" onClick={onClose} aria-label="Dismiss" className="text-dim hover:text-text">
+        <X className="size-4" aria-hidden />
+      </button>
+    </div>
   );
 }
 

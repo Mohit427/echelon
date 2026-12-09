@@ -20,6 +20,7 @@
     "eval:verdicts": "tsx scripts/eval-verdicts.ts",
     "data:factchecks": "tsx scripts/precompute-factchecks.ts",
     "eval:timeline": "tsx scripts/eval-timeline.ts",
+    "train:judge": "tsx scripts/train-judge.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

@@ -13,7 +13,7 @@ export function CaseIndex() {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-[1100px] px-6 pb-16 pt-10">
-        <DropZone big onResult={(r) => router.push(`/case/${r.storyId}`)} className="mx-auto max-w-[760px] shadow-[0_0_80px_-30px_var(--acid)]" />
+        <DropZone big onResult={(r) => router.push(`/case/${r.storyId}`)} onBatch={(b) => router.push(`/case/${b.stories[0].storyId}`)} className="mx-auto max-w-[760px] shadow-[0_0_80px_-30px_var(--acid)]" />
         <h1 className="mt-14 font-display text-[20px] font-semibold text-text">Case files</h1>
         <p className="mt-1 max-w-[62ch] text-[14px] text-dim">One file per story. Every repost, crop and translation lives in its story&apos;s file and inherits its verdict.</p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -6,7 +6,8 @@
  * questions and takes uploads.
  */
 import * as Comlink from "comlink";
-import type { Post } from "@/engine/contracts";
+import type { BatchInput, BatchResult } from "./protocol";
+import type { Account, Post } from "@/engine/contracts";
 import type { ArchiveImage, ExifResult, FactCheckRecord, StoryContext } from "@/engine/agents/types";
 import { simhash64 } from "@/engine/fingerprint";
 import { buildJourney } from "@/engine/lineage/journey";
@@ -33,7 +34,7 @@ import type {
 } from "./protocol";
 // Feature-tab layers: read-only wrappers over the engine.
 import { readStance } from "@/engine/claims/stance";
-import { borrowMeaning, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
+import { borrowMeaning, groupMarkers, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
 import type { MatchInput, MatchReply, Pulse } from "./protocol";
@@ -448,6 +449,118 @@ ${input.video.transcript}`.trim() : text;
       story,
       verification: rec,
     };
+  },
+
+  async uploadBatch(input: BatchInput, onStage: (s: UploadStage) => void): Promise<BatchResult> {
+    if (!engine || !linker) throw new Error("The engine is not ready yet");
+    const rows = input.rows.slice().sort((a, b) => a.t - b.t);
+    if (!rows.length) throw new Error("The batch has no posts");
+    // The batch keeps its own timing, shifted to land just after the simulated morning (and after earlier
+    // uploads), so bursts, gaps and hops between apps are measured exactly as they happened.
+    const offset = simEnd + (uploads + 1) * 60_000 - rows[0].t;
+    uploads += Math.ceil((rows[rows.length - 1].t - rows[0].t) / 60_000) + 2;
+    const before = new Set(summaries.keys());
+
+    // One account per handle. Its creation date moves by the same shift, so its age when posting is kept.
+    const accounts = new Map<string, Account>();
+    const authorOf = new Map<string, string>();
+    for (const r of rows) {
+      const key = r.account.toLowerCase();
+      if (authorOf.has(key)) continue;
+      const id = `${input.id}-a${authorOf.size + 1}`;
+      authorOf.set(key, id);
+      if (r.accountCreated === null) continue;
+      const acct: Account = {
+        id,
+        platform: r.platform,
+        handle: r.account,
+        displayName: r.account,
+        createdAt: new Date(Math.min(r.accountCreated, r.t) + offset).toISOString(),
+        followers: r.followers ?? 0,
+        postsTotal: 0,
+        verified: r.verified,
+        bio: "",
+      };
+      accounts.set(id, acct);
+      engine.accounts.set(id, acct);
+    }
+
+    // Meaning for every row, as for a single upload: on file, from the model, or borrowed offline from a feed post making the same claim.
+    let modelFailed: string | null = null;
+    const embeddings: (Float32Array | null)[] = [];
+    for (const [i, r] of rows.entries()) {
+      onStage({ stage: "embed", line: `Reading post ${i + 1} of ${rows.length}` });
+      const text = r.text.trim().slice(0, 2000);
+      const cached = input.embeddings?.[input.rows.indexOf(r)];
+      let embedding: Float32Array | null = cached ? Float32Array.from(cached) : null;
+      const borrowed = !embedding ? borrowFor(text) : null;
+      if (!embedding && borrowed?.kind === "exact") embedding = borrowed.from.f.embedding;
+      if (!embedding && !modelFailed) {
+        try {
+          embedding = await embed(text, (p) =>
+            onStage({ stage: "model", line: p.totalMB ? `Downloading the meaning model, once: ${p.loadedMB.toFixed(0)} of ${p.totalMB.toFixed(0)} MB` : "Loading the meaning model", progress: p.progress }),
+          );
+        } catch (e) {
+          modelFailed = (e as Error).message;
+        }
+      }
+      if (!embedding && borrowed) embedding = borrowed.from.f.embedding;
+      embeddings.push(embedding);
+    }
+    // Rows still without meaning (model offline, claim not in the feed): rows that clearly restate each other
+    // (same rule as borrowing) share one group marker, a fixed random direction that matches nothing else, so
+    // they cluster together instead of each starting a story of its own. It is a grouping, not a meaning.
+    const bare = rows.map((r, i) => i).filter((i) => !embeddings[i]);
+    const noMeaning = bare.length;
+    if (bare.length) {
+      const markers = groupMarkers(bare.map((i) => rows[i].text), linker, nameWords, dim);
+      bare.forEach((i, k) => (embeddings[i] = markers[k]));
+    }
+
+    const posts: Post[] = [];
+    const landed: string[] = [];
+    for (const [i, r] of rows.entries()) {
+      onStage({ stage: "cluster", line: `Placing post ${i + 1} of ${rows.length}` });
+      const text = r.text.trim().slice(0, 2000);
+      const post: Post = {
+        id: `${input.id}-${i + 1}`,
+        platform: r.platform,
+        authorId: authorOf.get(r.account.toLowerCase())!,
+        createdAt: new Date(r.t + offset).toISOString(),
+        text,
+        lang: isHindi(text) ? "hi" : "en",
+        media: [],
+        parentId: null,
+        relation: r.relation,
+        forwardCount: 0,
+        fromJudge: true,
+      };
+      const pf = { postId: post.id, embedding: embeddings[i]!, simhash: simhash64(text), images: [], entities: linker.link(text) };
+      const { assignment } = engine.ingestExternal(post, pf);
+      landed.push(assignment.narrativeId);
+      posts.push(post);
+    }
+
+    // Every story the batch touched is checked again as a whole, so coordination is measured across all its posts.
+    const counts = new Map<string, number>();
+    for (const nid of landed) {
+      const id = engine.clusterer.resolve(nid);
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    const stories: BatchResult["stories"] = [];
+    for (const [storyId, count] of [...counts].sort((a, b) => b[1] - a[1])) {
+      detail(storyId, true);
+      timelines.delete(storyId);
+      onStage({ stage: "verify", line: `Checking ${counts.size > 1 ? `story ${stories.length + 1} of ${counts.size}` : "the story"} with your ${count} ${count === 1 ? "post" : "posts"}` });
+      const rec = await verify(storyId, "upload_batch", (event) => onStage({ stage: "agent", event }));
+      const created = !before.has(storyId);
+      const story = summarize(storyId, summaries.get(storyId)?.fromUpload ?? true);
+      summaries.set(storyId, story);
+      stories.push({ storyId, count, created, story, verification: rec });
+    }
+    if (modelFailed && noMeaning) onStage({ stage: "embed", line: `The meaning model could not load (${modelFailed}); ${noMeaning} of ${rows.length} posts were grouped by wording and names only` });
+    // Group markers are not meanings: only real or borrowed vectors are kept for the next visit.
+    return { posts, accounts: [...accounts.values()], embeddings: embeddings.map((e, i) => (bare.includes(i) ? null : e)), noMeaning, stories };
   },
 
   // ───── Feature-tab layers. Each reads the engine and returns data; none changes engine state. ─────

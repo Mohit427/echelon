@@ -37,6 +37,26 @@ test("Case File, offline: an unrelated item opens a new case file", async ({ pag
   await expect(page.getByText("A new case file was born from your item.", { exact: false })).toBeVisible();
 });
 
+test("Case File, offline: a file of posts from a coordinated campaign is called one", async ({ page }) => {
+  await page.goto("/case");
+  await ready(page);
+  await page.locator('input[type="file"]').first().setInputFiles("public/samples/coordinated-campaign.csv");
+  await expect(page).toHaveURL(/\/case\/[^/]+$/);
+  const banner = page.getByRole("status").filter({ hasText: "coordinated-campaign.csv" });
+  await expect(banner).toContainText(/32 posts from 13 accounts\. They started this case file\./);
+  await expect(banner).toContainText("Coordinated campaign");
+  await expect(banner).toContainText("Spread looks coordinated");
+});
+
+test("Case File, offline: a file of genuine local news checks out", async ({ page }) => {
+  await page.goto("/case");
+  await ready(page);
+  await page.locator('input[type="file"]').first().setInputFiles("public/samples/genuine-news.csv");
+  const banner = page.getByRole("status").filter({ hasText: "genuine-news.csv" });
+  await expect(banner).toContainText("They started this case file.");
+  await expect(banner).toContainText("Likely authentic");
+});
+
 test("Try to fool it keeps the link for a small edit and breaks it for a new claim", async ({ page }) => {
   await page.goto("/mutate");
   await ready(page);
