@@ -48,6 +48,8 @@ function reasonHi(e: Evidence): string {
     case "archive_match":
       return e.direction === "supports_false" ? `यही तस्वीर ${e.value} में पहले छप चुकी है, और आज की बताकर फैलाई जा रही है।` : "पुरानी तस्वीरों के संग्रह में कोई मेल नहीं मिला।";
     case "fact_check_match":
+      if (e.artifacts?.stance === "refutes")
+        return e.direction === "supports_true" ? "यह पोस्ट एक झूठे दावे का खंडन करती है, जिसे फ़ैक्ट-चेक भी गलत बताता है।" : "यह पोस्ट एक ऐसे दावे का खंडन करती है जिसे फ़ैक्ट-चेक सही बताता है।";
       return e.direction === "supports_true" ? "एक फ़ैक्ट-चेक इस दावे को सही बताता है।" : "एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है।";
     case "date_changed":
       return "बाद के संस्करणों में तारीख या समय बदला गया।";

@@ -32,6 +32,7 @@ import type {
   VerificationRecord,
 } from "./protocol";
 // Feature-tab layers: read-only wrappers over the engine.
+import { readStance } from "@/engine/claims/stance";
 import { borrowMeaning, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
@@ -408,7 +409,9 @@ ${input.video.transcript}`.trim() : text;
     const prior = records.get(storyId);
     let outcome: UploadResult["outcome"];
     let rec: VerificationRecord;
-    if (prior && !change) {
+    // A post that disputes or questions the story says something different even in the same words, so it never inherits.
+    const stance = readStance(heard || text);
+    if (prior && !change && stance.stance === "repeats") {
       outcome = "inherited";
       rec = { ...prior, inheritedBy: [...(prior.inheritedBy ?? []), post.id] };
       records.set(storyId, rec);
@@ -416,7 +419,7 @@ ${input.video.transcript}`.trim() : text;
       const onEvent = (event: RouterEvent) => onStage({ stage: "agent", event });
       if (prior) {
         // A new version is checked on its own: its parent shows what changed but lends it no credibility.
-        onStage({ stage: "verify", line: "Your upload changes the story, so the agents check your version on its own" });
+        onStage({ stage: "verify", line: stance.stance === "refutes" ? `Your upload disputes the story ("${stance.cue}"), so the agents check it on its own` : stance.stance === "discusses" ? "Your upload asks about the story, so the agents check it on its own" : "Your upload changes the story, so the agents check your version on its own" });
         rec = await verifyBranch(storyId, post.id, onEvent);
         outcome = "reverified";
       } else {

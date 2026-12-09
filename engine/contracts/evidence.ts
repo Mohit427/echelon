@@ -30,6 +30,8 @@ export const Evidence = z
         heatmap: z.string().optional(),
         matchedItemId: z.string().optional(),
         graphNodeIds: z.array(z.string()).optional(),
+        /** For a fact-check match: whether the matched post repeats, disputes or only asks about the claim. */
+        stance: z.enum(["repeats", "refutes", "discusses"]).optional(),
       })
       .partial()
       .default({}),

@@ -5,6 +5,7 @@
 import type { Evidence } from "../contracts";
 import { coordinationScore } from "../coordination/score";
 import { fromHex64, hamming64 } from "../fingerprint/hamming";
+import { readStance, type StanceReading } from "../claims/stance";
 import { CONTENT_CHANGES } from "../lineage/journey";
 import { cosine } from "../narratives/features";
 import { BM25 } from "../retrieval/bm25";
@@ -220,8 +221,13 @@ export const claimCheck: AgentRun = {
     log(`${reps.length} ${reps.length === 1 ? "version" : "versions"} against ${ctx.factChecks.length} fact-checks`);
 
     const bm = new BM25(ctx.factChecks.map((f) => `${f.claim} ${f.summary}`));
-    let best: { fc: (typeof ctx.factChecks)[number]; score: number; cos: number; matched: string[]; postId: string } | null = null;
-    for (const p of reps) {
+    type Best = { fc: (typeof ctx.factChecks)[number]; score: number; cos: number; matched: string[]; postId: string; stance: StanceReading };
+    // Posts that repeat or ask about a claim and posts that dispute it are matched separately: a debunk
+    // names the same places and words as its fake, and must not count as spreading it.
+    let spread: Best | null = null;
+    let disputed: Best | null = null;
+    const stances = reps.map((p) => ({ p, s: readStance(p.post.text) }));
+    for (const { p, s } of stances) {
       const lex = bm.search(p.post.text);
       ctx.factChecks.forEach((fc, i) => {
         if (!fc.entities.some((e) => storyEntities.has(e))) return;
@@ -229,23 +235,40 @@ export const claimCheck: AgentRun = {
         const sem = Math.min(1, Math.max(0, (cos - 0.82) / 0.12));
         const kw = lex[i].score / (lex[i].score + 4);
         const score = 0.65 * sem + 0.35 * kw;
-        if (!best || score > best.score) best = { fc, score, cos, matched: lex[i].matched, postId: p.post.id };
+        const b: Best = { fc, score, cos, matched: lex[i].matched, postId: p.post.id, stance: s };
+        if (s.stance === "refutes") {
+          if (!disputed || score > disputed.score) disputed = b;
+        } else if (!spread || score > spread.score) spread = b;
       });
     }
-    const b = best as { fc: (typeof ctx.factChecks)[number]; score: number; cos: number; matched: string[]; postId: string } | null;
+    const sp = spread as Best | null;
+    const dp = disputed as Best | null;
+    const b = sp && sp.score >= 0.5 ? sp : dp && dp.score >= 0.5 ? dp : (sp ?? dp);
+    const disputes = stances.filter((x) => x.s.stance === "refutes");
+    if (disputes.length) log(`${disputes.length} ${disputes.length === 1 ? "version disputes" : "versions dispute"} the claim ("${disputes[0].s.cue}")`);
     if (b && b.score >= 0.5) {
-      log(`match: ${b.fc.id}, rated ${b.fc.rating} (similarity ${b.cos.toFixed(2)})`);
+      const refutes = b.stance.stance === "refutes";
+      const asks = b.stance.stance === "discusses";
+      // A post agrees with the fact-check when it repeats a true claim or disputes a false one.
+      const agrees = (b.fc.rating === "true") !== refutes;
+      log(`match: ${b.fc.id}, rated ${b.fc.rating} (similarity ${b.cos.toFixed(2)})${refutes ? `; the post disputes it ("${b.stance.cue}")` : asks ? "; the post only asks about it" : ""}`);
+      const base = Math.min(0.9, 0.35 + 0.6 * b.score) * (b.fc.rating === "misleading" ? 0.8 : 1);
       out.push(
         evidence({
           id: "claim_check:fact_check_match",
           agent: "claim_check",
           signal: "fact_check_match",
           value: b.fc.id,
-          direction: b.fc.rating === "true" ? "supports_true" : "supports_false",
-          strength: Math.min(0.9, 0.35 + 0.6 * b.score) * (b.fc.rating === "misleading" ? 0.8 : 1),
+          direction: agrees ? "supports_true" : "supports_false",
+          // Asking whether a rumour is true still carries it, but less than telling it.
+          strength: asks ? base * 0.5 : base,
           status: "ok",
-          reason: `${b.fc.outlet} rated a matching claim ${b.fc.rating}: ${b.fc.summary} (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)`,
-          artifacts: { matchedItemId: b.fc.id, graphNodeIds: b.matched },
+          reason: refutes
+            ? `${b.fc.outlet} rated a matching claim ${b.fc.rating}: ${b.fc.summary} This post disputes that claim ("${b.stance.cue}"), so it ${agrees ? "agrees with" : "contradicts"} the fact-check.`
+            : asks
+              ? `${b.fc.outlet} rated a matching claim ${b.fc.rating}: ${b.fc.summary} This post asks about the claim ("${b.stance.cue}") rather than stating it, so it counts for less.`
+              : `${b.fc.outlet} rated a matching claim ${b.fc.rating}: ${b.fc.summary} The post states the claim; no words in it dispute it.`,
+          artifacts: { matchedItemId: b.fc.id, graphNodeIds: b.matched, stance: b.stance.stance },
           postIds: [b.postId],
         }),
       );
@@ -260,7 +283,9 @@ export const claimCheck: AgentRun = {
           direction: "neutral",
           strength: 0,
           status: "ok",
-          reason: "No fact-check in the archive matches this claim. That says nothing either way.",
+          reason: disputes.length
+            ? `No fact-check in the archive matches this claim. ${disputes.length === stances.length ? "The post disputes" : "Some versions dispute"} the claim ("${disputes[0].s.cue}"), which on its own proves nothing either way.`
+            : "No fact-check in the archive matches this claim. That says nothing either way.",
           postIds: [],
         }),
       );
@@ -286,7 +311,7 @@ export const claimCheck: AgentRun = {
     }
     const rewrites = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.some((l) => CONTENT_CHANGES.includes(l)));
     log(`${rewrites.length} content ${rewrites.length === 1 ? "change" : "changes"} between versions`);
-    out.push(notChecked("claim_check", "claim_extraction", "Claims were not extracted by the language model in this build; matching used the posts' full text."));
+    out.push(notChecked("claim_check", "claim_extraction", "Claims were not extracted by the language model in this build; matching used the posts' full text, and stance was read from explicit words such as \"fake\" or \"फर्जी\"."));
     return out;
   },
 };
