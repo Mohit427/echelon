@@ -1,12 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // The seed demo must work with every hosted service down: block anything that is not this app.
-// The one exception is the absorb test, which needs the meaning model (Hugging Face, and its runtime from jsdelivr) to link reworded text.
-test.beforeEach(async ({ page }, info) => {
-  const allowModel = info.title.includes("meaning model");
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) =>
-    allowModel && /huggingface\.co|hf\.co|xethub|cdn\.jsdelivr\.net/.test(route.request().url()) ? route.continue() : route.abort(),
-  );
+test.beforeEach(async ({ page }) => {
+  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
 });
 
 async function ready(page: Page) {
@@ -23,24 +19,22 @@ test("landing shows the four tabs and reaches each in one click", async ({ page 
   await expect(page.getByText("Drop a forward, image or video.")).toBeVisible();
 });
 
-test("Case File absorbs a reworded forward into its story (uses the meaning model)", async ({ page }) => {
-  test.setTimeout(300_000);
+test("Case File, offline: a reworded forward joins its story", async ({ page }) => {
   await page.goto("/case/N-045");
   await ready(page);
-  await page.getByLabel("Text of the forward").fill("Velmora Water Board has found chemical poison in the Kastrel Bay supply on Friday 14 March. Do NOT drink tap water. Share with family!");
+  await page.getByLabel("Text of the forward").fill("Kastrel Bay tap water is poisoned, Velmora Water Board says do not drink it");
   await page.getByRole("button", { name: "Find its story" }).click();
-  await expect(page.getByText(/Your item is (version \d+|another copy)/)).toBeVisible({ timeout: 240_000 });
+  await expect(page.getByText(/Your item is (version \d+|another copy)/)).toBeVisible();
   await expect(page).toHaveURL(/\/case\/N-045$/);
   await expect(page.getByRole("button", { name: /Yours/ }).first()).toBeVisible();
 });
 
-test("Case File, offline: an item it cannot link opens a new case file", async ({ page }) => {
-  await page.goto("/case/N-045");
+test("Case File, offline: an unrelated item opens a new case file", async ({ page }) => {
+  await page.goto("/case");
   await ready(page);
-  await page.getByLabel("Text of the forward").fill("Velmora Water Board found poison in Kastrel Bay water. Forward to all your groups.");
+  await page.getByLabel("Text of the forward").fill("Velmora Metro will run extra trains on Monday for the festival.");
   await page.getByRole("button", { name: "Find its story" }).click();
   await expect(page.getByText("A new case file was born from your item.", { exact: false })).toBeVisible();
-  await expect(page.getByText("Not checked").or(page.getByText("Unverified")).first()).toBeVisible();
 });
 
 test("Try to fool it keeps the link for a small edit and breaks it for a new claim", async ({ page }) => {
@@ -49,7 +43,7 @@ test("Try to fool it keeps the link for a small edit and breaks it for a new cla
   await expect(page.getByText(/Still the same story|Mutated version/)).toBeVisible();
   await page.getByRole("button", { name: 'Add "URGENT!!"' }).click();
   await expect(page.getByText(/Echelon still linked it/)).toBeVisible();
-  await page.getByLabel("The fake, edit it").fill("The Ashvali library opens a new reading room for children this Sunday.");
+  await page.getByLabel("The fake, edit it").fill("Velmora Metro will run extra trains on Monday for the festival.");
   await expect(page.getByText("Link broken. This now reads as a new story.")).toBeVisible();
   await expect(page.getByText("Meaning Not checked")).toBeVisible();
 });

@@ -32,7 +32,7 @@ import type {
   VerificationRecord,
 } from "./protocol";
 // Feature-tab layers: read-only wrappers over the engine.
-import { briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BriefingStory } from "@/engine/hooks";
+import { borrowMeaning, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
 import type { MatchInput, MatchReply, Pulse } from "./protocol";
@@ -41,6 +41,9 @@ let engine: EchelonEngine | null = null;
 let archive: ArchiveImage[] = [];
 let factChecks: FactCheckRecord[] = [];
 let linker: EntityLinker | null = null;
+/** Words of place, organisation and event names, which do not count as claim words when borrowing meaning offline. */
+let nameWords = new Set<string>();
+let seedPosts: EnginePost[] | null = null;
 let simStart = 0;
 let simEnd = 0;
 let dim = 384;
@@ -102,6 +105,14 @@ function summarize(id: string, fromUpload = false): StorySummary {
     fromUpload,
   };
 }
+
+/** A known feed post making the same claim, whose meaning an upload can use when the model cannot run (see engine/hooks/borrow.ts). */
+function borrowFor(text: string): BorrowedMeaning | null {
+  if (!engine || !linker || !text.trim()) return null;
+  seedPosts ??= engine.enginePostsOf(engine.posts.filter((p) => !p.fromJudge).map((p) => p.id));
+  return borrowMeaning({ text, simhash: simhash64(text), entities: linker.link(text) }, seedPosts, { nameWords });
+}
+const quote = (t: string) => `“${t.length > 70 ? `${t.slice(0, 70).trimEnd()}…` : t}”`;
 
 async function blobOf(src: string): Promise<Blob> {
   const own = uploadBlobs.get(src);
@@ -209,6 +220,7 @@ const api: EngineApi = {
     archive = json("archive");
     factChecks = json("factchecks").records;
     linker = new EntityLinker(json("gazetteer") as GazetteerEntry[]);
+    nameWords = new Set((json("gazetteer") as GazetteerEntry[]).filter((g) => g.kind !== "topic").flatMap((g) => g.forms.flatMap((f) => f.toLowerCase().split(/\s+/))));
     dim = features.dim;
     engine = new EchelonEngine(seed, features, new Int8Array(bufs.embeddings));
     details.clear();
@@ -333,6 +345,12 @@ ${input.video.transcript}`.trim() : text;
     // Meaning: the same model the seed was embedded with, so the spaces match.
     let embedding: Float32Array | null = input.embedding ?? null;
     let embedNote: string | null = null;
+    // Text the feed already holds word for word has its meaning on file: no model needed.
+    const borrowed = !embedding && heard ? borrowFor(heard) : null;
+    if (!embedding && borrowed?.kind === "exact") {
+      embedding = borrowed.from.f.embedding;
+      embedNote = "Your text matches a post the feed already holds, so its meaning came from that post; the meaning model was not needed.";
+    }
     if (!embedding && heard) {
       onStage({ stage: "model", line: "Loading the meaning model", progress: 0 });
       try {
@@ -345,7 +363,11 @@ ${input.video.transcript}`.trim() : text;
         );
         onStage({ stage: "embed", line: "Read the meaning of your text" });
       } catch (e) {
-        embedNote = `The meaning model could not load (${(e as Error).message}), so only fingerprints and place names were compared.`;
+        // Offline: borrow the meaning of a feed post that clearly makes the same claim, and say so.
+        if (borrowed) {
+          embedding = borrowed.from.f.embedding;
+          embedNote = `The meaning model could not load (${(e as Error).message}), so Echelon used the meaning of a post that makes the same claim: ${quote(borrowed.from.post.text)}.`;
+        } else embedNote = `The meaning model could not load (${(e as Error).message}), so only fingerprints and place names were compared.`;
       }
     }
     if (!heard) embedNote = `No text${input.video ? " or speech" : ""} to compare by meaning; matched by ${input.video ? "keyframe" : "image"} fingerprints only.`;
@@ -436,16 +458,22 @@ ${input.video.transcript}`.trim() : text;
     // Meaning: text the feed already holds has its precomputed vector; anything else needs the model, run only on request.
     let embedding: Float32Array | null = null;
     let note: string | undefined;
-    const known = text ? engine.posts.find((p) => p.text.trim() === text) : undefined;
-    if (known) embedding = engine.enginePostsOf([known.id])[0].f.embedding;
-    else if (!text) note = "No text to compare by meaning.";
+    // Text the feed already holds has its meaning on file; a clear restatement of a known post borrows that
+    // post's meaning (as an upload would offline); anything else needs the model, run only on request.
+    const borrowed = text ? borrowFor(text) : null;
+    if (!text) note = "No text to compare by meaning.";
+    else if (borrowed?.kind === "exact") embedding = borrowed.from.f.embedding;
     else if (input.useModel) {
       try {
         embedding = await embed(text, () => {});
       } catch (e) {
         note = `The meaning model could not load (${(e as Error).message}).`;
       }
-    } else note = "The meaning model has not run on this device yet.";
+    }
+    if (!embedding && text && borrowed) {
+      embedding = borrowed.from.f.embedding;
+      note = `Borrowed from a post that makes the same claim: ${quote(borrowed.from.post.text)}.`;
+    } else if (!embedding && text && !note) note = "The meaning model has not run on this device yet.";
     const t = simEnd + 60_000;
     const post: Post = {
       id: "match",
