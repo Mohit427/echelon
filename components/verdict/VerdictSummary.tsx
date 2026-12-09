@@ -90,12 +90,12 @@ export function VerdictSummary() {
           )
         )}
       </div>
-      {JUDGE.placeholder && (
-        <p className="mt-4 max-w-[72ch] text-[12px] leading-relaxed text-faint">
-          Judge {v.modelVersion}: hand-set placeholder weights, not yet trained. The training notebook replaces them with calibrated weights. Explanations come from fixed
-          templates filled with the evidence. &ldquo;Say it more simply&rdquo; asks a language model for plainer words; any number it adds that is not in the evidence gets it rejected.
-        </p>
-      )}
+      <p className="mt-4 max-w-[72ch] text-[12px] leading-relaxed text-faint">
+        {JUDGE.placeholder
+          ? `Judge ${v.modelVersion}: hand-set placeholder weights, not yet trained.`
+          : `Judge ${v.modelVersion}: weights trained on ${JUDGE.trainedOn?.checks.toLocaleString("en-IN")} checks of ${JUDGE.trainedOn?.storyInstances} stories across ${JUDGE.trainedOn?.mornings} simulated mornings, and tested on mornings it never saw, where its probabilities matched how often stories really misled.`}{" "}
+        Explanations come from fixed templates filled with the evidence. &ldquo;Say it more simply&rdquo; asks a language model for plainer words; any number it adds that is not in the evidence gets it rejected.
+      </p>
     </section>
   );
 }

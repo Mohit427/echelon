@@ -1,0 +1,402 @@
+{
+ "trainedOn": {
+  "mornings": 24,
+  "storyInstances": 402,
+  "checks": 10680,
+  "stories": 17
+ },
+ "abstainBand": [
+  0.3,
+  0.7
+ ],
+ "heldOutMornings": {
+  "method": "Each simulated morning is held out in turn; the model is trained on the other mornings and scored on the held-out one. New instances of known kinds of story.",
+  "brier": 0.057,
+  "logloss": 0.1721,
+  "ece": 0.0146,
+  "reliability": [
+   {
+    "lo": 0,
+    "hi": 0.1,
+    "predicted": 0.0244,
+    "observed": 0,
+    "share": 0.231
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "predicted": 0.1246,
+    "observed": 0,
+    "share": 0.0025
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "predicted": 0.3798,
+    "observed": 0.3804,
+    "share": 0.2289
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "predicted": 0.7576,
+    "observed": 1,
+    "share": 0.0058
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "predicted": 0.84,
+    "observed": 0.6864,
+    "share": 0.0091
+   },
+   {
+    "lo": 0.9,
+    "hi": 1,
+    "predicted": 0.9891,
+    "observed": 1,
+    "share": 0.5228
+   }
+  ],
+  "finalVerdicts": {
+   "correct": 310,
+   "wrong": 0,
+   "abstained": 92,
+   "total": 402
+  }
+ },
+ "heldOutStories": {
+  "method": "Each story is held out in turn across every morning; the model never saw that kind of story. The harder test: some evidence types appear in only two stories.",
+  "brier": 0.1047,
+  "logloss": 0.3006,
+  "ece": 0.1595,
+  "reliability": [
+   {
+    "lo": 0,
+    "hi": 0.1,
+    "predicted": 0.0379,
+    "observed": 0,
+    "share": 0.231
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "predicted": 0.1694,
+    "observed": 0.96,
+    "share": 0.0622
+   },
+   {
+    "lo": 0.2,
+    "hi": 0.3,
+    "predicted": 0.298,
+    "observed": 1,
+    "share": 0.0274
+   },
+   {
+    "lo": 0.4,
+    "hi": 0.5,
+    "predicted": 0.4076,
+    "observed": 0,
+    "share": 0.0149
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "predicted": 0.5336,
+    "observed": 0.1922,
+    "share": 0.1571
+   },
+   {
+    "lo": 0.6,
+    "hi": 0.7,
+    "predicted": 0.6773,
+    "observed": 1,
+    "share": 0.0295
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "predicted": 0.782,
+    "observed": 1,
+    "share": 0.0063
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "predicted": 0.8277,
+    "observed": 1,
+    "share": 0.0597
+   },
+   {
+    "lo": 0.9,
+    "hi": 1,
+    "predicted": 0.9894,
+    "observed": 0.993,
+    "share": 0.412
+   }
+  ],
+  "finalVerdicts": {
+   "correct": 286,
+   "wrong": 35,
+   "abstained": 81,
+   "total": 402
+  }
+ },
+ "inSample": {
+  "method": "Trained and scored on all rows (the shipped model). Optimistic by construction.",
+  "brier": 0.0567,
+  "logloss": 0.1714,
+  "ece": 0.0145,
+  "reliability": [
+   {
+    "lo": 0,
+    "hi": 0.1,
+    "predicted": 0.0244,
+    "observed": 0,
+    "share": 0.231
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "predicted": 0.1099,
+    "observed": 0,
+    "share": 0.0025
+   },
+   {
+    "lo": 0.3,
+    "hi": 0.4,
+    "predicted": 0.3796,
+    "observed": 0.3804,
+    "share": 0.2289
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "predicted": 0.7582,
+    "observed": 1,
+    "share": 0.0058
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "predicted": 0.8353,
+    "observed": 0.6864,
+    "share": 0.0091
+   },
+   {
+    "lo": 0.9,
+    "hi": 1,
+    "predicted": 0.9891,
+    "observed": 1,
+    "share": 0.5228
+   }
+  ]
+ },
+ "placeholder": {
+  "method": "The previous hand-set weights, scored on all rows. They were tuned by hand on these same stories, so this is not a held-out score.",
+  "brier": 0.0628,
+  "logloss": 0.1912,
+  "ece": 0.0526,
+  "reliability": [
+   {
+    "lo": 0,
+    "hi": 0.1,
+    "predicted": 0.0043,
+    "observed": 0,
+    "share": 0.1151
+   },
+   {
+    "lo": 0.1,
+    "hi": 0.2,
+    "predicted": 0.1611,
+    "observed": 0,
+    "share": 0.1184
+   },
+   {
+    "lo": 0.5,
+    "hi": 0.6,
+    "predicted": 0.5,
+    "observed": 0.3804,
+    "share": 0.2289
+   },
+   {
+    "lo": 0.7,
+    "hi": 0.8,
+    "predicted": 0.7553,
+    "observed": 0.6686,
+    "share": 0.0086
+   },
+   {
+    "lo": 0.8,
+    "hi": 0.9,
+    "predicted": 0.8303,
+    "observed": 1,
+    "share": 0.0102
+   },
+   {
+    "lo": 0.9,
+    "hi": 1,
+    "predicted": 0.9938,
+    "observed": 1,
+    "share": 0.5188
+   }
+  ],
+  "finalVerdicts": {
+   "correct": 310,
+   "wrong": 0,
+   "abstained": 92,
+   "total": 402
+  }
+ },
+ "perStory": [
+  {
+   "story": "S-A1",
+   "label": "synthetic_media",
+   "mornings": 24,
+   "heldOutMornings": 0.38,
+   "heldOutStory": 0.17,
+   "placeholder": 0.5
+  },
+  {
+   "story": "S-A2",
+   "label": "synthetic_media",
+   "mornings": 11,
+   "heldOutMornings": 0.377,
+   "heldOutStory": 0.298,
+   "placeholder": 0.5
+  },
+  {
+   "story": "S-C1",
+   "label": "coordinated_campaign",
+   "mornings": 24,
+   "heldOutMornings": 1,
+   "heldOutStory": 1,
+   "placeholder": 1
+  },
+  {
+   "story": "S-C2",
+   "label": "coordinated_campaign",
+   "mornings": 24,
+   "heldOutMornings": 1,
+   "heldOutStory": 1,
+   "placeholder": 1
+  },
+  {
+   "story": "S-C3",
+   "label": "coordinated_campaign",
+   "mornings": 24,
+   "heldOutMornings": 0.99,
+   "heldOutStory": 0.983,
+   "placeholder": 0.999
+  },
+  {
+   "story": "S-C4",
+   "label": "coordinated_campaign",
+   "mornings": 23,
+   "heldOutMornings": 0.99,
+   "heldOutStory": 0.983,
+   "placeholder": 0.999
+  },
+  {
+   "story": "S-G1",
+   "label": "likely_authentic",
+   "mornings": 24,
+   "heldOutMornings": 0.01,
+   "heldOutStory": 0.016,
+   "placeholder": 0.005
+  },
+  {
+   "story": "S-G2",
+   "label": "likely_authentic",
+   "mornings": 24,
+   "heldOutMornings": 0.043,
+   "heldOutStory": 0.067,
+   "placeholder": 0.161
+  },
+  {
+   "story": "S-G3",
+   "label": "likely_authentic",
+   "mornings": 29,
+   "heldOutMornings": 0.113,
+   "heldOutStory": 0.136,
+   "placeholder": 0.231
+  },
+  {
+   "story": "S-G4",
+   "label": "likely_authentic",
+   "mornings": 25,
+   "heldOutMornings": 0.38,
+   "heldOutStory": 0.516,
+   "placeholder": 0.5
+  },
+  {
+   "story": "S-G5",
+   "label": "likely_authentic",
+   "mornings": 26,
+   "heldOutMornings": 0.38,
+   "heldOutStory": 0.524,
+   "placeholder": 0.5
+  },
+  {
+   "story": "S-G6",
+   "label": "likely_authentic",
+   "mornings": 24,
+   "heldOutMornings": 0.005,
+   "heldOutStory": 0.007,
+   "placeholder": 0.003
+  },
+  {
+   "story": "S-M1",
+   "label": "manipulated_media",
+   "mornings": 24,
+   "heldOutMornings": 0.995,
+   "heldOutStory": 0.989,
+   "placeholder": 0.998
+  },
+  {
+   "story": "S-M2",
+   "label": "missing_context",
+   "mornings": 24,
+   "heldOutMornings": 0.974,
+   "heldOutStory": 0.677,
+   "placeholder": 0.969
+  },
+  {
+   "story": "S-M3",
+   "label": "manipulated_media",
+   "mornings": 24,
+   "heldOutMornings": 0.994,
+   "heldOutStory": 0.992,
+   "placeholder": 0.998
+  },
+  {
+   "story": "S-O1",
+   "label": "missing_context",
+   "mornings": 24,
+   "heldOutMornings": 1,
+   "heldOutStory": 1,
+   "placeholder": 1
+  },
+  {
+   "story": "S-O2",
+   "label": "missing_context",
+   "mornings": 24,
+   "heldOutMornings": 0.976,
+   "heldOutStory": 0.828,
+   "placeholder": 0.989
+  }
+ ],
+ "weights": {
+  "coordination": 3.773,
+  "archive_match": 4.65,
+  "fact_check_false": 7.082,
+  "fact_check_true": -2.379,
+  "date_changed": 3.429,
+  "image_edit": 2.354,
+  "error_level": 1,
+  "reputation_good": -4.765,
+  "new_accounts": 2.281,
+  "ai_image": 0
+ },
+ "bias": -0.4911
+}

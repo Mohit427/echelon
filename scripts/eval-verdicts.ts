@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { buildJourney } from "@/engine/lineage/journey";
 import { verifyStory } from "@/engine/router/router";
+import { JUDGE } from "@/engine/judge/judge";
 import { EchelonEngine } from "@/engine/runtime/engine";
 import { loadSeedData, ROOT } from "./lib/load";
 
@@ -31,6 +32,6 @@ async function main() {
   const wrong = decided.filter((r) => r.verdict !== r.truth).length;
   for (const r of rows) console.log(`${r.story.padEnd(5)} ${r.truth.padEnd(21)} ${r.verdict.padEnd(21)} ${r.probability.toFixed(2)}${r.verdict === r.truth ? "" : r.abstained ? "  (abstained)" : "  WRONG"}`);
   console.log(`\ncorrect ${correct}/${rows.length}, abstained ${rows.length - decided.length}, wrong when deciding ${wrong}/${decided.length}`);
-  fs.writeFileSync(path.join(ROOT, "data/verdict-eval.json"), JSON.stringify({ placeholderWeights: true, correct, total: rows.length, abstained: rows.length - decided.length, wrongWhenDeciding: wrong, rows }, null, 1));
+  fs.writeFileSync(path.join(ROOT, "data/verdict-eval.json"), JSON.stringify({ placeholderWeights: JUDGE.placeholder, correct, total: rows.length, abstained: rows.length - decided.length, wrongWhenDeciding: wrong, rows }, null, 1));
 }
 main();

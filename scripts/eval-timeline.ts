@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { replayVerdicts } from "@/engine/router/timeline";
+import { JUDGE } from "@/engine/judge/judge";
 import { EchelonEngine } from "@/engine/runtime/engine";
 import { loadSeedData, ROOT } from "./lib/load";
 
@@ -26,6 +27,6 @@ async function main() {
     rows.push({ story, truth: want, spottedMin: spotted === null ? null : min(spotted - first), flaggedMin: flagged ? min(flagged.t - first) : null, flaggedAs: flagged?.label ?? null });
   }
   for (const r of rows) console.log(`${r.story.padEnd(5)} ${r.truth.padEnd(21)} spotted T+${r.spottedMin}  flagged ${r.flaggedMin === null ? "never" : `T+${r.flaggedMin} as ${r.flaggedAs}`}`);
-  fs.writeFileSync(path.join(ROOT, "data/timeline-eval.json"), JSON.stringify({ placeholderWeights: true, rows }, null, 1));
+  fs.writeFileSync(path.join(ROOT, "data/timeline-eval.json"), JSON.stringify({ placeholderWeights: JUDGE.placeholder, rows }, null, 1));
 }
 main();

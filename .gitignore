@@ -54,3 +54,6 @@ Screenshot*.png
 # Playwright
 /test-results/
 /playwright-report/
+
+.vercel
+/data/.cache/

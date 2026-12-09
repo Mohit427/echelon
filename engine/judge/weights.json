@@ -1,0 +1,33 @@
+{
+  "placeholder": false,
+  "version": "judge-trained-2026-12-09",
+  "note": "Trained by scripts/train-judge.ts on simulated mornings. Untrained features keep hand-set weights.",
+  "trainedOn": {
+    "mornings": 24,
+    "storyInstances": 402,
+    "checks": 10680,
+    "stories": 17
+  },
+  "untrained": [
+    "error_level",
+    "ai_image"
+  ],
+  "bias": -0.4911,
+  "weights": {
+    "coordination": 3.773,
+    "archive_match": 4.65,
+    "fact_check_false": 7.082,
+    "fact_check_true": -2.379,
+    "date_changed": 3.429,
+    "image_edit": 2.354,
+    "error_level": 1,
+    "reputation_good": -4.765,
+    "new_accounts": 2.281,
+    "ai_image": 0
+  },
+  "abstainBand": [
+    0.3,
+    0.7
+  ],
+  "mechanismFloor": 0.3
+}

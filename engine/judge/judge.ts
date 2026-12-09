@@ -1,10 +1,12 @@
 /**
  * The judge: turns evidence records into one verdict. Hosted models never take
- * part. Not-checked evidence carries zero weight by contract.
+ * part. Not-checked evidence carries zero weight by contract. The weights are
+ * trained and calibrated on simulated mornings (data/judge-calibration.json).
  */
 import type { Evidence, Verdict, VerdictLabel } from "../contracts";
 import { explain } from "./explain";
-import W from "./weights.placeholder.json";
+// Trained by scripts/train-judge.ts; weights.placeholder.json keeps the earlier hand-set weights for comparison.
+import W from "./weights.json";
 
 export const JUDGE = W;
 

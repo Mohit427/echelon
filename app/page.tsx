@@ -19,6 +19,7 @@ import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import showcase from "@/data/showcase.json";
 import timelineEval from "@/data/timeline-eval.json";
 import verdictEval from "@/data/verdict-eval.json";
+import calibration from "@/data/judge-calibration.json";
 
 const demo = showcase as unknown as {
   storyId: string;
@@ -283,8 +284,10 @@ export default function Home() {
           </dl>
           <p className="mt-14 max-w-[80ch] border-t border-line pt-6 text-[13px] leading-relaxed text-faint">
             Measured against the answer key of Echelon&apos;s own simulated feed: {m.posts.toLocaleString("en-IN")} posts, {m.stories} planted stories,
-            the rest everyday chatter. The feed is generated from templates, so read these as best-case numbers. The judge still runs on hand-set
-            placeholder weights until its training notebook lands.
+            the rest everyday chatter. The feed is generated from templates, so read these as best-case numbers. The judge&apos;s weights were trained on{" "}
+            {calibration.trainedOn.checks.toLocaleString("en-IN")} checks across {calibration.trainedOn.mornings} simulated mornings. On mornings it never saw, its
+            probabilities were off by {(calibration.heldOutMornings.ece * 100).toFixed(1)} points on average. On kinds of story it never saw, that rose to{" "}
+            {(calibration.heldOutStories.ece * 100).toFixed(0)} points, mostly AI-made images, which no check can see yet.
           </p>
         </section>
 
