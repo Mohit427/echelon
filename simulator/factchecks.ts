@@ -55,6 +55,15 @@ export const FACT_CHECKS: FactCheck[] = [
     outlet: DESK,
   },
   {
+    id: "FC-013",
+    lang: "en",
+    claim: "Boats capsized off Old Port and 40 fishermen are missing; a rescue is under way.",
+    rating: "false",
+    summary: "No boat capsized. The Velmora Port Office says all 40 boats returned early and every crew is ashore. The viral image is a cropped photo of boats moored at Old Port, stamped with a fake LIVE banner.",
+    published: "2026-12-07",
+    outlet: DESK,
+  },
+  {
     id: "FC-005",
     lang: "hi",
     claim: "केस्ट्रेल बे ब्रिज आज सुबह बीच से टूट गया।",

@@ -6,6 +6,8 @@ import Lenis from "lenis";
 import ClickSpark from "@/components/reactbits/ClickSpark";
 import TargetCursor from "@/components/reactbits/TargetCursor";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import { Crosshair } from "./Crosshair";
+import { ScrollFx, useFxGovernor } from "./ScrollFx";
 import { useFinePointer } from "./useMedia";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,11 +16,14 @@ gsap.registerPlugin(ScrollTrigger);
  * The landing page's physical layer: weighted scrolling (Lenis driving GSAP's
  * clock), a targeting reticle that locks onto anything marked `.cursor-target`,
  * and sparks on click. All of it stands down for reduced motion; the reticle
- * also stands down on touch screens.
+ * also stands down on touch screens. Hairlines and a coordinate readout track
+ * the pointer; ScrollFx drives the scroll reveals; the governor drops the WebGL
+ * backdrops on machines that cannot keep up.
  */
 export function LandingFx({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   const fine = useFinePointer();
+  useFxGovernor(!reduced);
 
   useEffect(() => {
     if (reduced) return;
@@ -46,6 +51,8 @@ export function LandingFx({ children }: { children: React.ReactNode }) {
 
   return (
     <ClickSpark sparkColor={["#b4ff39", "#eef4ec"]} sparkCount={10} sparkRadius={26} sparkSize={12} duration={520} disabled={reduced}>
+      {fine && !reduced && <Crosshair />}
+      <ScrollFx enabled={!reduced} />
       {fine && !reduced && <TargetCursor cursorColor="#b4ff39" spinDuration={3} hoverDuration={0.18} blendMode="normal" showLabel thickness={2} cornerSize={10} />}
       {children}
     </ClickSpark>

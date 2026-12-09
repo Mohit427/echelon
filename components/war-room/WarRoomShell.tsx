@@ -83,7 +83,7 @@ export function WarRoomShell() {
       {phase !== "ready" ? (
         <Boot />
       ) : (
-        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_380px]">
+        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)_380px]">
           <div className="hidden min-h-0 border-r border-line lg:block">
             <StoryList />
           </div>

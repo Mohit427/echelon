@@ -108,7 +108,7 @@ export function Terrain({ className }: { className?: string }) {
       } catch {
         return; // No WebGL: the CSS glow behind the canvas stays as the visual.
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const dpr = 1; // a pixel-art terrain gains nothing from more; this keeps the GPU free for scrolling
       renderer.setPixelRatio(dpr);
       renderer.setClearColor(0x000000, 0);
       el.appendChild(renderer.domElement);

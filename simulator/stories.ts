@@ -260,7 +260,7 @@ export const STORIES: Story[] = [
     id: "S-M3",
     kind: "mutation",
     label: "manipulated_media",
-    claim: "A real photo of boats returning early to Old Port was cropped and overlaid to claim 40 fishermen were missing.",
+    claim: "A real photo of 40 boats safely back at Old Port was cropped and overlaid to claim 40 fishermen were missing.",
     start: 150,
     span: 150,
     count: 44,
@@ -269,7 +269,7 @@ export const STORIES: Story[] = [
     stages: [
       {
         at: 0,
-        text: "Fishing boats return early to Old Port as the sea turns rough. The Velmora Port Office has issued a small-craft warning until evening.",
+        text: "All 40 fishing boats are back at Old Port early as the sea turns rough. Every crew is safe ashore; the Velmora Port Office has issued a small-craft warning until evening.",
         lang: "en",
         image: "boats",
         labels: [],

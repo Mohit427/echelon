@@ -33,7 +33,7 @@ const CHANGE: Record<StoryFrame["changes"][number], { label: string; Icon: Lucid
   crop: { label: "Cropped", Icon: Crop },
   recaption: { label: "Recaptioned", Icon: Type },
   translation: { label: "Translated", Icon: Languages },
-  overlay: { label: "Text stamped on", Icon: Stamp },
+  overlay: { label: "Fake banner stamped on", Icon: Stamp },
 };
 
 /**
@@ -55,6 +55,15 @@ function Pinned({ frames, verdict }: { frames: StoryFrame[]; verdict: StoryVerdi
   const done = stage === frames.length;
   const frame = frames[Math.min(stage, frames.length - 1)];
 
+  // Decode every version up front so the wipes never wait on an image mid-scroll.
+  useEffect(() => {
+    for (const f of frames) {
+      const img = new Image();
+      img.src = f.image;
+      void img.decode().catch(() => {});
+    }
+  }, [frames]);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       const st = ScrollTrigger.create({
@@ -66,6 +75,9 @@ function Pinned({ frames, verdict }: { frames: StoryFrame[]; verdict: StoryVerdi
         onUpdate: (self) => setStage(Math.min(total - 1, Math.floor(self.progress * total * 0.999))),
       });
       gsap.fromTo(rail.current, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${window.innerHeight * (total - 0.4)}`, scrub: 0.4 } });
+      // Other scroll effects were measured before this pin added its length: re-measure them.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
       return () => st.kill();
     }, root);
     return () => ctx.revert();
@@ -76,23 +88,34 @@ function Pinned({ frames, verdict }: { frames: StoryFrame[]; verdict: StoryVerdi
       <div className="mx-auto grid h-full max-w-[1320px] grid-cols-[1.08fr_0.92fr] items-center gap-14 px-10 pt-16">
         {/* The evidence monitor: each version wipes in over the last. */}
         <div className="relative">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-line-strong shadow-[0_40px_120px_-40px_color-mix(in_oklab,var(--acid)_35%,transparent)]">
+          {/* The version that stamps text on the photo arrives with a short glitch. */}
+          <div
+            key={frame.changes.includes("overlay") && !done ? "glitch" : "still"}
+            className={cn(
+              "relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink-900 ring-1 ring-line-strong shadow-[0_30px_80px_-40px_color-mix(in_oklab,var(--acid)_35%,transparent)]",
+              frame.changes.includes("overlay") && !done && "glitch-once",
+            )}
+          >
             {frames.map((f, i) => (
               <img
                 key={f.image + i}
                 src={f.image}
                 alt={i === stage ? `Version ${i + 1}: ${f.title}` : ""}
                 className={cn(
-                  "absolute inset-0 size-full object-cover transition-[clip-path,filter] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  "absolute inset-0 size-full object-cover object-bottom transition-[clip-path,filter,scale] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
                   done && "brightness-[0.35] saturate-50",
                 )}
-                style={{ clipPath: i <= Math.min(stage, frames.length - 1) ? "inset(0 0 0 0)" : "inset(0 0 100% 0)", zIndex: i }}
+                style={{
+                  clipPath: i <= Math.min(stage, frames.length - 1) ? "inset(0 0 0 0)" : "inset(0 0 100% 0)",
+                  scale: i <= Math.min(stage, frames.length - 1) ? "1" : "1.14",
+                  zIndex: i,
+                }}
               />
             ))}
             <span key={stage} className="scan-sweep pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] bg-acid" aria-hidden />
             <div className="pointer-events-none absolute inset-0 z-20 bg-[repeating-linear-gradient(0deg,transparent_0_3px,rgba(0,0,0,0.18)_3px_4px)]" aria-hidden />
             <Brackets />
-            <div className="absolute left-4 top-4 z-30 flex items-center gap-2 rounded-md bg-void/75 px-2.5 py-1.5 font-mono text-[12px] text-text backdrop-blur-sm tabular">
+            <div className="absolute left-4 top-4 z-30 flex items-center gap-2 rounded-md bg-void/85 px-2.5 py-1.5 font-mono text-[12px] text-text tabular">
               <ScanLine className="size-3.5 text-acid" aria-hidden />
               {done ? "VERDICT" : `VERSION ${stage + 1}/${frames.length}`} · {PLATFORM_NAME[frame.platform].toUpperCase()} · {frame.clock}
             </div>
@@ -107,7 +130,7 @@ function Pinned({ frames, verdict }: { frames: StoryFrame[]; verdict: StoryVerdi
                 {frame.changes.map((c) => {
                   const { label, Icon } = CHANGE[c];
                   return (
-                    <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-void/80 px-3 py-1 text-[13px] text-amber ring-1 ring-amber/50 backdrop-blur-sm">
+                    <span key={c} className="inline-flex items-center gap-1.5 rounded-full bg-void/80 px-3 py-1 text-[13px] text-amber ring-1 ring-amber/50">
                       <Icon className="size-3.5" aria-hidden />
                       {label}
                     </span>
@@ -201,7 +224,7 @@ function Sequence({ frames, verdict }: { frames: StoryFrame[]; verdict: StoryVer
           </p>
           <h3 className="mt-2 font-display text-[26px] font-semibold text-text">{f.title}</h3>
           <p className="mt-1 text-[15px] text-dim">{f.note}</p>
-          <img src={f.image} alt={`Version ${i + 1}: ${f.title}`} loading="lazy" className="mt-4 aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-line" />
+          <img src={f.image} alt={`Version ${i + 1}: ${f.title}`} loading="lazy" className="mt-4 aspect-[4/3] w-full rounded-xl object-cover object-bottom ring-1 ring-line" />
           <blockquote lang={f.lang} className="mt-3 rounded-xl bg-ink-900 p-4 text-[16px] leading-relaxed text-text ring-1 ring-line">
             {f.text}
           </blockquote>

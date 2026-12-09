@@ -186,8 +186,8 @@
   box-shadow: 0 0 40px -6px color-mix(in oklab, var(--blood-red) 55%, transparent), inset 0 0 24px -8px color-mix(in oklab, var(--blood-red) 60%, transparent);
 }
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 .fade-up { animation: fade-up 600ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes warp-in {
@@ -203,7 +203,47 @@
   box-shadow: 0 0 30px 8px color-mix(in oklab, var(--acid) 55%, transparent);
   animation: warp-line 560ms cubic-bezier(0.7, 0, 0.3, 1) both;
 }
+/* War Room story bubbles: each drifts on its own slow loop; the open one breathes. */
+@keyframes bob {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--bob-x, 2px), var(--bob-y, -3px)); }
+}
+.bob { animation: bob var(--bob-d, 6s) ease-in-out var(--bob-delay, 0s) infinite alternate; }
+@keyframes bob-halo {
+  0% { transform: scale(0.92); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+.bob-halo { animation: bob-halo 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+
+/* Landing: a ticker of the ways a rumour changes, pushed by scroll speed. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee var(--marquee-d, 40s) linear infinite; }
+
+/* "LIVE" dot on the fake banner in the scroll story. */
+@keyframes live-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.25; }
+}
+.live-blink { animation: live-blink 1s steps(1) infinite; }
+
+/* A short glitch for the stamped stage. */
+@keyframes glitch-shift {
+  0%, 100% { transform: none; clip-path: inset(0 0 0 0); }
+  20% { transform: translate(-6px, 0); clip-path: inset(12% 0 58% 0); }
+  40% { transform: translate(5px, 0); clip-path: inset(62% 0 8% 0); }
+  60% { transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+  80% { transform: translate(2px, 0); clip-path: inset(78% 0 2% 0); }
+}
+.glitch-once { animation: glitch-shift 420ms steps(2) 1; }
+
 @media (prefers-reduced-motion: reduce) {
   .scan-sweep, .warp-line { display: none; }
-  .stamp-in, .fade-up, .warp { animation: none; }
+  .stamp-in, .fade-up, .warp, .bob, .bob-halo, .marquee-track, .live-blink, .glitch-once { animation: none; }
 }
+
+/* Set by the frame-rate governor when this machine cannot keep up: drop the heavy backdrops. */
+html.fx-lite [data-heavy-fx] { display: none; }
+.crosshair[data-hot="1"] > div:not(:last-child) { background: color-mix(in oklab, var(--acid) 38%, transparent); }

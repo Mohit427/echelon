@@ -85,7 +85,7 @@
    "narrative": "N-060",
    "truth": "missing_context",
    "verdict": "missing_context",
-   "probability": 0.968,
+   "probability": 0.969,
    "abstained": false,
    "explanationEn": "This story uses real material in a false setting. Velmora Fact Desk (fictional) rated a matching claim misleading: The Municipal Corporation closed schools for one day, Monday, because of a heavy rain alert. Later versions changed a date or time from the original post, which can stretch or move a real event. The story started with @VelmoraMunicipal (Velmora Municipal Corporation), a verified account with 4 years of history. Confidence 97%. 1 check was not run and count for nothing.",
    "explanationHi": "यह खबर असली सामग्री को गलत संदर्भ में दिखाती है। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। बाद के संस्करणों में तारीख या समय बदला गया। खबर एक पुराने, सत्यापित खाते @VelmoraMunicipal से शुरू हुई। भरोसा 97%। 1 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
@@ -127,11 +127,12 @@
    "narrative": "N-066",
    "truth": "manipulated_media",
    "verdict": "manipulated_media",
-   "probability": 0.898,
+   "probability": 0.998,
    "abstained": false,
-   "explanationEn": "This story rests on an edited image. A later version stamped new text onto the original photo, turning it into a headline it never carried. The story started with @VelmoraPortOffice (Velmora Port Office), a verified account with 5 years of history. Confidence 90%. 3 checks were not run and count for nothing.",
-   "explanationHi": "यह खबर एक बदली गई तस्वीर पर टिकी है। बाद के संस्करण में तस्वीर काटी गई या उस पर नया लिखा गया। खबर एक पुराने, सत्यापित खाते @VelmoraPortOffice से शुरू हुई। भरोसा 90%। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
+   "explanationEn": "This story rests on an edited image. Velmora Fact Desk (fictional) rated a matching claim false: No boat capsized. A later version stamped new text onto the original photo, turning it into a headline it never carried. The story started with @VelmoraPortOffice (Velmora Port Office), a verified account with 5 years of history. Confidence over 99%. 3 checks were not run and count for nothing.",
+   "explanationHi": "यह खबर एक बदली गई तस्वीर पर टिकी है। एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है। बाद के संस्करण में तस्वीर काटी गई या उस पर नया लिखा गया। खबर एक पुराने, सत्यापित खाते @VelmoraPortOffice से शुरू हुई। भरोसा 99% से अधिक। 3 जाँचें नहीं हो सकीं, और उनका फ़ैसले पर कोई असर नहीं है।",
    "reasons": [
+    "Velmora Fact Desk (fictional) rated a matching claim false: No boat capsized. The Velmora Port Office says all 40 boats returned early and every crew is ashore. The viral image is a cropped photo of boats moored at Old Port, stamped with a fake LIVE banner. (Assumes the posts repeat the claim; checking each post's stance needs the language model, which this build does not call.)",
     "A later version stamped new text onto the original photo, turning it into a headline it never carried.",
     "The story started with @VelmoraPortOffice (Velmora Port Office), a verified account with 5 years of history."
    ]

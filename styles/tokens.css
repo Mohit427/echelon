@@ -38,7 +38,7 @@
 
   /* Verdict mapping: one colour per label, used everywhere (chips, nodes, cards). */
   --v-likely-authentic: var(--acid-lime);
-  --v-unverified: var(--signal-amber);
+  --v-unverified: var(--violet-text); /* undecided reads apart from "missing context" */
   --v-missing-context: var(--signal-amber);
   --v-manipulated-media: var(--blood-red);
   --v-synthetic-media: var(--blood-red);

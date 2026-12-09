@@ -61,8 +61,8 @@
    "story": "S-M3",
    "truth": "manipulated_media",
    "spottedMin": 18,
-   "flaggedMin": 30,
-   "flaggedAs": "manipulated_media"
+   "flaggedMin": 20,
+   "flaggedAs": "unverified"
   },
   {
    "story": "S-G2",

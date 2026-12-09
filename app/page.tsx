@@ -5,6 +5,9 @@ import type { Journey } from "@/engine/lineage/journey";
 import { TerminalField } from "@/components/fx/Backdrops";
 import { Decrypt } from "@/components/fx/Decrypt";
 import { LandingFx } from "@/components/fx/LandingFx";
+import { Marquee } from "@/components/fx/Marquee";
+import { NearView } from "@/components/fx/NearView";
+import { Words } from "@/components/fx/Words";
 import { WarpLink } from "@/components/fx/WarpLink";
 import { DemoPreview } from "@/components/landing/DemoPreview";
 import { ScrollStory, type StoryFrame } from "@/components/landing/ScrollStory";
@@ -24,19 +27,19 @@ const demo = showcase as unknown as {
   metrics: { precision: number; recall: number; posts: number; stories: number };
 };
 const hindi = demo.posts.find((p) => p.lang === "hi")!;
-const english = demo.posts.find((p) => p.text.startsWith("Orrin Market completely"))!;
+const english = demo.posts.find((p) => p.text.startsWith("Boats capsized"))!;
 
-// The scroll story: the flood rumour's real versions, in the order Echelon traced them.
+// The scroll story: the Old Port rumour's real versions, in the order Echelon traced them.
 const byId = new Map(demo.posts.map((p) => [p.id, p]));
 const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 const changeSteps = demo.journey.steps.filter((s) => s.via.kind === "origin" || s.via.kind === "change");
 const NOTES = [
-  "A local outlet posts a photo of ankle-deep water after morning rain. True, and unremarkable.",
-  "Someone crops the photo tight and rewrites the caption. The same water now looks like a disaster.",
-  "The new caption is translated into Hindi and keeps travelling on Relay, as if it were a separate report.",
-  "A headline is stamped onto the cropped photo. There is no dam upstream; the market was never gone.",
+  "The port office posts a photo of its boats tied up safely: all 40 came back early because the sea turned rough. Good news, nothing more.",
+  "Someone crops the photo and rewrites the caption. The same 40 boats are now 40 missing fishermen, and the port is \u201chiding it\u201d.",
+  "A red LIVE banner is stamped on the cropped photo and it spreads as a video on Reel, as if a rescue were being filmed.",
+  "The fake banner travels on in Hindi on Relay, looking like a separate, independent report.",
 ];
-const TITLES = ["The real photo", "Cropped and recaptioned", "Translated", "Stamped with a headline"];
+const TITLES = ["The real photo", "Cropped and recaptioned", "Stamped LIVE", "Translated"];
 const frames: StoryFrame[] = changeSteps.slice(0, 4).map((s, i) => {
   const p = byId.get(s.firstPostId)!;
   return {
@@ -46,7 +49,8 @@ const frames: StoryFrame[] = changeSteps.slice(0, 4).map((s, i) => {
     clock: clock(p.createdAt),
     lang: p.lang,
     text: p.text,
-    image: p.media[0].src,
+    // A Reel clip is built from a still photo; show that photo rather than the letterboxed poster.
+    image: p.media[0].type === "video" ? p.media[0].src.replace("/reel-", "/").replace(/\.mp4$/, ".jpg") : p.media[0].src,
     changes: s.via.kind === "change" ? (s.via.labels.filter((l) => ["crop", "recaption", "translation", "overlay"].includes(l)) as StoryFrame["changes"]) : [],
   };
 });
@@ -73,7 +77,7 @@ function Cta({ href, children, ghost }: { href: string; children: React.ReactNod
   ) : (
     <WarpLink
       href={href}
-      className="group inline-flex h-12 items-center gap-2 rounded-full bg-acid px-6 text-[15px] font-semibold text-void shadow-[0_10px_40px_-12px_var(--acid)] transition-[filter,transform] hover:brightness-110 active:translate-y-px"
+      className="group inline-flex h-12 items-center gap-2 rounded-full bg-acid px-6 text-[15px] font-semibold text-void shadow-[0_10px_40px_-12px_var(--acid)] hover:brightness-110"
     >
       {children}
       <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -102,7 +106,7 @@ export default function Home() {
   const m = demo.metrics;
   return (
     <LandingFx>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-void/80 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-line/60 bg-void/92">
         <nav className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-6 lg:px-10" aria-label="Main">
           <a href="#top" className="cursor-target font-display text-[19px] font-semibold tracking-[0.04em] text-text" data-cursor-label="TOP">
             ECHELON
@@ -127,13 +131,15 @@ export default function Home() {
 
       <main id="top">
         {/* Hero: the terrain is the feed; the headline resolves out of noise once. */}
-        <section className="relative isolate min-h-[100svh] overflow-hidden" aria-labelledby="hero-h">
+        <section data-hud="01 · OVERVIEW" className="relative isolate min-h-[100svh] overflow-hidden" aria-labelledby="hero-h">
           <div
             className="absolute inset-0 -z-20"
             style={{ background: "radial-gradient(60% 45% at 50% 70%, color-mix(in oklab, var(--acid) 14%, transparent), transparent 70%)" }}
             aria-hidden
           />
-          <Terrain className="absolute inset-0 -z-10" />
+          <NearView className="absolute inset-0 -z-10" margin="40% 0px">
+            <Terrain className="absolute inset-0" />
+          </NearView>
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(0deg,transparent_0_3px,rgba(0,0,0,0.22)_3px_4px)]" aria-hidden />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-void via-void/80 to-transparent" aria-hidden />
 
@@ -164,7 +170,7 @@ export default function Home() {
                 </div>
               </div>
               {/* Live readout of the demo feed, counted from the real numbers. */}
-              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-line/70 font-mono text-[12px] ring-1 ring-line backdrop-blur-sm">
+              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-line/70 font-mono text-[12px] ring-1 ring-line">
                 {[
                   [m.posts, "POSTS READ"],
                   [m.stories, "STORIES"],
@@ -182,12 +188,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="how" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 py-28 lg:px-10" aria-labelledby="how-h">
+        <section id="how" data-hud="02 · HOW IT WORKS" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 py-28 lg:px-10" aria-labelledby="how-h">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
             <h2 id="how-h" className={H2}>
-              One story,
-              <br />
-              many disguises.
+              <Words lines={["One story,", "many disguises."]} />
             </h2>
             <p className="max-w-[54ch] text-[17px] leading-relaxed text-dim lg:justify-self-end">
               A rumour gets reposted, cropped, translated and recaptioned until it looks like dozens of separate posts. Fact-checking them one at a time
@@ -196,7 +200,7 @@ export default function Home() {
           </div>
           <ol className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s) => (
-              <li key={s.n} className="cursor-target" data-cursor-label={`STEP ${s.n}`}>
+              <li key={s.n} data-rise className="cursor-target" data-cursor-label={`STEP ${s.n}`}>
                 <SpotlightCard spotlightColor="rgba(180, 255, 57, 0.22)" intensity={0.22} spotlightSize={280} className="flex h-full flex-col rounded-2xl p-7">
                   <span className="font-mono text-[13px] text-acid tabular">{s.n}</span>
                   <div className="my-6">
@@ -210,16 +214,18 @@ export default function Home() {
           </ol>
         </section>
 
+        {/* The ways a rumour changes, pushed along by the scroll. */}
+        <Marquee items={["Cropped", "Recaptioned", "Stamped LIVE", "Translated", "Forwarded", "Reposted", "Re-uploaded"]} className="border-t border-line" />
+
         {/* The authored moment: scroll one rumour through its disguises. */}
-        <section id="story" className="scroll-mt-16 border-y border-line bg-ink-900/40" aria-labelledby="story-h">
+        <section id="story" data-hud="03 · ONE STORY, TRACED" className="scroll-mt-16 border-y border-line bg-ink-900/40" aria-labelledby="story-h">
           <div className="mx-auto max-w-[1320px] px-6 pt-28 lg:px-10">
             <h2 id="story-h" className={H2}>
-              Watch a rumour
-              <br />
-              grow a disguise.
+              <Words lines={["Forty boats came home.", "The internet lost them."]} />
             </h2>
             <p className="mt-6 max-w-[58ch] text-[17px] leading-relaxed text-dim">
-              A real story from the demo feed, exactly as Echelon traced it. Scroll, and each version replaces the last.
+              A story from the demo feed, exactly as Echelon traced it: a calm harbour photo turned into a tragedy in about an hour. Scroll, and
+              each version replaces the last.
             </p>
           </div>
           <ScrollStory frames={frames} verdict={storyVerdict} />
@@ -235,9 +241,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="results" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 py-28 lg:px-10" aria-labelledby="results-h">
+        <section id="results" data-hud="04 · RESULTS" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 py-28 lg:px-10" aria-labelledby="results-h">
           <h2 id="results-h" className={H2}>
-            Measured, not claimed.
+            <Words lines={["Measured, not claimed."]} />
           </h2>
           <dl className="mt-14 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -255,7 +261,7 @@ export default function Home() {
                 label: `to flag every coordinated campaign, judging only the posts that existed then. Genuine stories flagged: ${genuineFlagged}.`,
               },
             ].map((s, i) => (
-              <div key={s.label} className={i > 0 ? "lg:border-l lg:border-line lg:pl-8" : ""}>
+              <div key={s.label} data-rise className={i > 0 ? "lg:border-l lg:border-line lg:pl-8" : ""}>
                 <dt className="font-display text-[clamp(2.75rem,5vw,4.5rem)] font-semibold leading-none tracking-[-0.03em] text-acid tabular [text-shadow:0_0_32px_color-mix(in_oklab,var(--acid)_35%,transparent)]">
                   <CountUp to={s.to} decimals={s.decimals ?? 0} prefix={s.prefix} suffix={s.suffix} duration={1.8} trigger="view" />
                 </dt>
@@ -270,9 +276,9 @@ export default function Home() {
           </p>
         </section>
 
-        <section id="capabilities" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 pb-28 lg:px-10" aria-labelledby="cap-h">
+        <section id="capabilities" data-hud="05 · CAPABILITIES" className="mx-auto max-w-[1320px] scroll-mt-16 px-6 pb-28 lg:px-10" aria-labelledby="cap-h">
           <h2 id="cap-h" className={`${H2} max-w-[16ch]`}>
-            Built to follow a story anywhere.
+            <Words lines={["Built to follow", "a story anywhere."]} />
           </h2>
           <div className="mt-14 grid gap-4 lg:grid-cols-6">
             <ElectricBorder color="#b4ff39" speed={0.6} chaos={0.6} thickness={1.5} borderRadius={16} className="lg:col-span-4 lg:row-span-2">
@@ -289,8 +295,8 @@ export default function Home() {
                       ["/media/seed/flood-crop-overlay.jpg", "Stamped", 595, 562],
                     ] as const
                   ).map(([src, label, w, h]) => (
-                    <figure key={src} className="cursor-target m-0" data-cursor-label="MATCH">
-                      <img src={src} alt="" width={w} height={h} loading="lazy" className="aspect-square w-full rounded-lg object-cover ring-1 ring-line" />
+                    <figure key={src} className="cursor-target m-0 overflow-hidden" data-cursor-label="MATCH">
+                      <img src={src} alt="" width={w} height={h} loading="lazy" className="aspect-square w-full scale-110 rounded-lg object-cover ring-1 ring-line" data-parallax="0.06" />
                       <figcaption className="mt-2 flex items-center justify-between text-[13px] text-dim">
                         {label}
                         <span className="font-mono text-[12px] text-acid">same photo</span>
@@ -301,7 +307,7 @@ export default function Home() {
               </div>
             </ElectricBorder>
 
-            <div className="rounded-2xl bg-ink-900 p-7 ring-1 ring-line lg:col-span-2">
+            <div data-rise className="rounded-2xl bg-ink-900 p-7 ring-1 ring-line lg:col-span-2">
               <Languages className="size-5 text-acid" aria-hidden />
               <h3 className="mt-4 font-display text-[20px] font-medium text-text">English and Hindi, one story</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-dim">Matched by meaning, not by shared words.</p>
@@ -313,7 +319,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-ink-900 p-7 ring-1 ring-line lg:col-span-2">
+            <div data-rise className="rounded-2xl bg-ink-900 p-7 ring-1 ring-line lg:col-span-2">
               <h3 className="font-display text-[20px] font-medium text-text">Runs in your browser</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-dim">
                 Our engine reads the demo feed in a background thread on your machine. No account, and no hosted AI deciding anything: language
@@ -321,7 +327,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="rounded-2xl p-7 ring-1 ring-inset ring-line lg:col-span-6">
+            <div data-rise className="rounded-2xl p-7 ring-1 ring-inset ring-line lg:col-span-6">
               <h3 className="font-display text-[20px] font-medium text-text">Five agents, one judge</h3>
               <ul className="mt-6 grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2 lg:grid-cols-5">
                 {AGENTS.map(({ Icon, name, does }) => (
@@ -339,8 +345,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="relative isolate overflow-hidden border-t border-line" aria-labelledby="end-h">
-          <TerminalField className="absolute inset-0 -z-10 opacity-70" brightness={0.55} />
+        <section data-hud="06 · YOUR TURN" className="relative isolate overflow-hidden border-t border-line" aria-labelledby="end-h">
+          <NearView className="absolute inset-0 -z-10">
+            <TerminalField className="absolute inset-0 opacity-70" brightness={0.55} />
+          </NearView>
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_30%_60%,var(--void)_20%,transparent_75%)]" aria-hidden />
           <div className="mx-auto flex min-h-[70svh] max-w-[1320px] flex-col items-start justify-end gap-8 px-6 py-28 lg:flex-row lg:items-end lg:justify-between lg:px-10">
             <h2 id="end-h" className="display-tight max-w-[14ch] text-[clamp(2.75rem,6vw,5.5rem)] font-semibold tracking-[-0.03em] text-text">

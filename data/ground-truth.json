@@ -2082,7 +2082,7 @@
    "id": "S-M3",
    "kind": "mutation",
    "label": "manipulated_media",
-   "claim": "A real photo of boats returning early to Old Port was cropped and overlaid to claim 40 fishermen were missing.",
+   "claim": "A real photo of 40 boats safely back at Old Port was cropped and overlaid to claim 40 fishermen were missing.",
    "start": "2026-12-07T03:00:00.000Z",
    "postIds": [
     "P-0617",

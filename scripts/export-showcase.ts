@@ -1,5 +1,5 @@
 /**
- * Exports one real story journey (the Orrin Market flood rumour) for the landing
+ * Exports one real story journey (the Old Port "40 missing" rumour) for the landing
  * page's demo, so the preview shows actual engine output without starting the worker.
  */
 import fs from "node:fs";
@@ -13,8 +13,10 @@ const { seed, features, embeddings, truth } = loadSeedData();
 const engine = new EchelonEngine(seed, features, embeddings);
 engine.runAll();
 
-const pick = engine.narratives().find((n) => n.entities.includes("place:orrin-market"));
-if (!pick) throw new Error("Flood story not found");
+// The narrative holding most of the planted Old Port story's posts.
+const share = (n: { id: string }) => engine.narrative(n.id)!.memberIds.filter((id) => truth.storyOf[id] === "S-M3").length;
+const pick = engine.narratives().reduce((a, b) => (share(b) > share(a) ? b : a));
+if (!pick) throw new Error("Old Port story not found");
 const nar = engine.narrative(pick.id)!;
 const want = new Set(nar.memberIds);
 const posts = engine.posts.filter((p) => want.has(p.id));
