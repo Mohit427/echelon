@@ -6,7 +6,7 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 export function Sparks({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   return (
-    <ClickSpark sparkColor={["#b4ff39", "#eef4ec"]} sparkCount={8} sparkRadius={20} sparkSize={9} duration={420} disabled={reduced} className="h-dvh">
+    <ClickSpark sparkColor={["#b4ff39", "#eef4ec"]} sparkCount={8} sparkRadius={20} sparkSize={9} duration={420} disabled={reduced} className="flex min-h-0 flex-1 flex-col">
       {children}
     </ClickSpark>
   );

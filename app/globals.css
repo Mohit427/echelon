@@ -247,3 +247,17 @@
 /* Set by the frame-rate governor when this machine cannot keep up: drop the heavy backdrops. */
 html.fx-lite [data-heavy-fx] { display: none; }
 .crosshair[data-hot="1"] > div:not(:last-child) { background: color-mix(in oklab, var(--acid) 38%, transparent); }
+
+/* Moving between the four tabs: the old page dips away, the new one rises in. The active tab mark slides. */
+::view-transition-old(.tab-out) { animation: 140ms ease-in both vt-out; }
+::view-transition-new(.tab-in) { animation: 280ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both vt-in; }
+::view-transition-group(.tab-mark) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.tab-out) { animation: 120ms linear both vt-fade-out; }
+  ::view-transition-new(.tab-in) { animation: 120ms linear both vt-fade; }
+  ::view-transition-group(.tab-mark) { animation-duration: 0s; }
+}
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }

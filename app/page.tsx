@@ -111,7 +111,7 @@ export default function Home() {
           <a href="#top" className="cursor-target font-display text-[19px] font-semibold tracking-[0.04em] text-text" data-cursor-label="TOP">
             ECHELON
           </a>
-          <div className="ml-auto hidden items-center gap-7 text-[14px] text-dim md:flex">
+          <div className="ml-auto hidden items-center gap-6 text-[14px] text-dim xl:flex">
             {[
               ["#how", "How it works"],
               ["#story", "A story, traced"],
@@ -119,6 +119,18 @@ export default function Home() {
               ["#capabilities", "Capabilities"],
             ].map(([href, label]) => (
               <a key={href} href={href} className="cursor-target hover:text-text" data-cursor-label="JUMP">
+                {label}
+              </a>
+            ))}
+          </div>
+          <div className="ml-auto hidden items-center gap-1 rounded-full p-1 text-[14px] ring-1 ring-line md:flex xl:ml-0" aria-label="The four tabs">
+            {[
+              ["/war-room", "Briefing"],
+              ["/case", "Case File"],
+              ["/mutate", "Try to fool it"],
+              ["/forwarder", "Play the Forwarder"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="cursor-target rounded-full px-3 py-1.5 text-dim transition-colors hover:bg-ink-800 hover:text-text" data-cursor-label="OPEN">
                 {label}
               </a>
             ))}
@@ -354,7 +366,7 @@ export default function Home() {
             <h2 id="end-h" className="display-tight max-w-[14ch] text-[clamp(2.75rem,6vw,5.5rem)] font-semibold tracking-[-0.03em] text-text">
               <Decrypt text="See the story behind the posts." speed={24} />
             </h2>
-            <Cta href="/war-room">Open the War Room</Cta>
+            <Cta href="/case">Open the Case File</Cta>
           </div>
         </section>
       </main>

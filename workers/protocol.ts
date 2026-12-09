@@ -2,6 +2,7 @@
 import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
+import type { Briefing, ForwarderPath, MatchResult, MutationOutcome } from "@/engine/hooks";
 
 export interface LoadProgress {
   /** 0..1, computed from bytes actually received and work actually done. */
@@ -136,4 +137,29 @@ export interface EngineApi {
   verification(id: string): VerificationRecord | null;
   timeline(id: string): Promise<StoryTimeline | null>;
   upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult>;
+  // Feature-tab layers (read-only over the engine; added for the four tabs).
+  match(storyId: string, input: MatchInput): Promise<MatchReply | null>;
+  briefing(now: number): Promise<Briefing | null>;
+  forwarder(storyId: string, groupIds: string[]): Promise<ForwarderPath | null>;
+  hindiVersion(storyId: string): MutationOutcome | null;
+  pulse(t: number): Pulse | null;
 }
+
+/** What the monitor had seen by one moment of the simulated morning. */
+export interface Pulse {
+  t: number;
+  posts: number;
+  stories: number;
+}
+
+/** Content to score against one story, without adding it to anything. */
+export interface MatchInput {
+  text: string;
+  image?: Blob;
+  platform?: Platform;
+  /** Run the meaning model for text the feed has never seen (downloads it once, about 110 MB). */
+  useModel?: boolean;
+}
+
+export type MatchReply = MatchResult & { parentText: string | null; parentPlatform: Platform | null };
+export type { Briefing, BriefingSentence, ForwarderPath, ForwarderHop, MatchResult, MutationOutcome } from "@/engine/hooks";

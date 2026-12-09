@@ -59,7 +59,7 @@ export function WarpLink({ href, className, children, label = "OPEN" }: { href: 
         createPortal(
           <div className="warp fixed inset-0 z-[200] bg-void" role="status" aria-live="assertive">
             <span className="warp-line absolute inset-x-0 h-[2px] bg-acid" aria-hidden />
-            <p className="absolute inset-0 grid place-items-center font-mono text-[13px] tracking-[0.3em] text-acid">OPENING THE WAR ROOM</p>
+            <p className="absolute inset-0 grid place-items-center font-mono text-[13px] tracking-[0.3em] text-acid">{href.startsWith("/case") ? "OPENING THE CASE FILE" : "OPENING THE WAR ROOM"}</p>
           </div>,
           document.body,
         )}

@@ -31,6 +31,11 @@ import type {
   UploadStage,
   VerificationRecord,
 } from "./protocol";
+// Feature-tab layers: read-only wrappers over the engine.
+import { briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BriefingStory } from "@/engine/hooks";
+import type { EnginePost } from "@/engine/narratives/features";
+import { RELAY_GROUPS } from "@/simulator/groups";
+import type { MatchInput, MatchReply, Pulse } from "./protocol";
 
 let engine: EchelonEngine | null = null;
 let archive: ArchiveImage[] = [];
@@ -418,6 +423,87 @@ ${input.video.transcript}`.trim() : text;
       story,
       verification: rec,
     };
+  },
+
+  // ───── Feature-tab layers. Each reads the engine and returns data; none changes engine state. ─────
+
+  async match(storyId: string, input: MatchInput): Promise<MatchReply | null> {
+    if (!engine || !linker) return null;
+    const st = engine.clusterer.narratives.get(engine.clusterer.resolve(storyId));
+    if (!st) return null;
+    const text = input.text.trim().slice(0, 2000);
+    const images: ImageFeature[] = input.image ? [await imageFeatures(input.image, "match-m")] : [];
+    // Meaning: text the feed already holds has its precomputed vector; anything else needs the model, run only on request.
+    let embedding: Float32Array | null = null;
+    let note: string | undefined;
+    const known = text ? engine.posts.find((p) => p.text.trim() === text) : undefined;
+    if (known) embedding = engine.enginePostsOf([known.id])[0].f.embedding;
+    else if (!text) note = "No text to compare by meaning.";
+    else if (input.useModel) {
+      try {
+        embedding = await embed(text, () => {});
+      } catch (e) {
+        note = `The meaning model could not load (${(e as Error).message}).`;
+      }
+    } else note = "The meaning model has not run on this device yet.";
+    const t = simEnd + 60_000;
+    const post: Post = {
+      id: "match",
+      platform: input.platform ?? "relay",
+      authorId: "you",
+      createdAt: new Date(t).toISOString(),
+      text,
+      lang: isHindi(text) ? "hi" : "en",
+      media: [],
+      parentId: null,
+      relation: "none",
+      forwardCount: 0,
+      fromJudge: true,
+    };
+    const ep: EnginePost = { post, t, f: { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images, entities: linker.link(text) } };
+    const m = matchToStory(engine.clusterer, st, ep, { hasEmbedding: !!embedding, embeddingNote: note });
+    const parent = m.parentPostId ? engine.posts.find((p) => p.id === m.parentPostId) ?? null : null;
+    return { ...m, parentText: parent?.text ?? null, parentPlatform: parent?.platform ?? null };
+  },
+
+  async briefing(now: number) {
+    if (!engine) return null;
+    const inputs: BriefingStory[] = [];
+    for (const s of summaries.values()) {
+      const tl = await api.timeline(s.id);
+      const d = detail(s.id);
+      if (!tl || !d) continue;
+      inputs.push(briefingStory(s.id, s.claim, d.posts, d.journey, tl.spottedT, tl.points));
+    }
+    return buildBriefing(inputs, now);
+  },
+
+  async forwarder(storyId: string, groupIds: string[]) {
+    const d = detail(storyId);
+    const tl = await api.timeline(storyId);
+    if (!d || !tl) return null;
+    const groups = groupIds.map((id) => RELAY_GROUPS.find((g) => g.id === id)).filter((g): g is (typeof RELAY_GROUPS)[number] => !!g);
+    return forwarderPath(forwarderStory(d.posts, d.journey, tl.flaggedT, tl.flaggedLabel), groups);
+  },
+
+  pulse(t: number): Pulse | null {
+    if (!engine) return null;
+    let posts = 0;
+    for (const p of engine.posts) if (Date.parse(p.createdAt) <= t) posts++;
+    // A feed story counts once the monitor had spotted it (its cluster went active). Stories from uploads are counted by the UI.
+    let stories = 0;
+    for (const s of summaries.values()) {
+      if (s.fromUpload) continue;
+      let spotted = Infinity;
+      for (const [nid, at] of promotedAt) if (at < spotted && engine.clusterer.resolve(nid) === s.id) spotted = at;
+      if (spotted <= t) stories++;
+    }
+    return { t, posts, stories };
+  },
+
+  hindiVersion(storyId: string) {
+    const d = detail(storyId);
+    return d ? hindiFromStory(d.posts.map((p) => ({ lang: p.lang, text: p.text, t: Date.parse(p.createdAt) }))) : null;
   },
 };
 
