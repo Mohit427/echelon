@@ -1,0 +1,145 @@
+"use client";
+import { useRef, useState } from "react";
+import { FileImage, Loader2, Paperclip, X } from "lucide-react";
+import type { Platform } from "@/engine/contracts";
+import { fileProblem } from "@/components/upload/CheckView";
+import { PLATFORM_NAME } from "@/lib/format";
+import { useCaseDrop } from "@/lib/caseDrop";
+import { useWarRoom } from "@/lib/warRoom";
+import { cn } from "@/lib/utils";
+import type { UploadResult } from "@/workers/protocol";
+
+const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime";
+
+/**
+ * Where a judge drops a forward, an image or a video. Everything goes through
+ * the engine's own upload path; the scanning line is the engine's progress.
+ */
+export function DropZone({ big, onResult, className }: { big?: boolean; onResult: (r: UploadResult) => void; className?: string }) {
+  const drop = useCaseDrop((s) => s.drop);
+  const busy = useWarRoom((s) => s.uploadBusy);
+  const lines = useWarRoom((s) => s.uploadLines);
+  const modelProgress = useWarRoom((s) => s.modelProgress);
+  const engineError = useWarRoom((s) => s.uploadError);
+  const [text, setText] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [platform, setPlatform] = useState<Platform>("relay");
+  const [over, setOver] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const take = (f: File | undefined | null) => {
+    if (!f) return;
+    const p = fileProblem(f);
+    setProblem(p);
+    if (!p) setFile(f);
+  };
+  const submit = async () => {
+    if (busy || (!text.trim() && !file)) return;
+    const r = await drop({ text: text.trim(), file, platform });
+    if (r) {
+      setText("");
+      setFile(null);
+      onResult(r);
+    }
+  };
+  const status = lines[lines.length - 1];
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const f = e.dataTransfer.files[0];
+        if (f) take(f);
+        else {
+          const t = e.dataTransfer.getData("text/plain");
+          if (t) setText(t.slice(0, 2000));
+        }
+      }}
+      aria-busy={busy}
+      className={cn(
+        "relative rounded-2xl bg-ink-900 ring-1 transition-[box-shadow,background-color]",
+        over ? "bg-ink-800 ring-2 ring-acid" : "ring-line-strong",
+        big ? "p-6" : "p-3",
+        className,
+      )}
+    >
+      {big && (
+        <>
+          <p className="font-display text-[clamp(1.3rem,2vw,1.7rem)] font-semibold text-text">Drop a forward, image or video.</p>
+          <p className="mt-1 text-[15px] text-dim">Echelon will find its story.</p>
+        </>
+      )}
+      <div className={cn("flex gap-2", big ? "mt-5 flex-col" : "items-center")}>
+        <label htmlFor={big ? "drop-big" : "drop-small"} className="sr-only">
+          Text of the forward
+        </label>
+        <textarea
+          id={big ? "drop-big" : "drop-small"}
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 2000))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
+          }}
+          rows={big ? 3 : 1}
+          disabled={busy}
+          placeholder={big ? "Paste the message you received, or drop a file anywhere in this box" : "Drop a new version here, or paste its text"}
+          className={cn("min-w-0 flex-1 resize-none rounded-xl bg-void px-3 py-2.5 text-[15px] text-text ring-1 ring-line placeholder:text-faint focus:outline-none focus:ring-acid/60", !big && "h-11")}
+        />
+        <div className="flex items-center gap-2">
+          {file ? (
+            <span className="inline-flex max-w-[220px] items-center gap-1.5 rounded-lg bg-ink-800 px-2.5 py-2 text-[13px] text-text">
+              <FileImage className="size-4 shrink-0 text-acid" aria-hidden />
+              <span className="truncate">{file.name}</span>
+              <button type="button" onClick={() => setFile(null)} aria-label="Remove the file" className="text-dim hover:text-text">
+                <X className="size-3.5" aria-hidden />
+              </button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => input.current?.click()} disabled={busy} className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-[13px] text-dim ring-1 ring-line hover:text-text">
+              <Paperclip className="size-4" aria-hidden />
+              Image or video
+            </button>
+          )}
+          <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} onChange={(e) => take(e.target.files?.[0])} />
+          <label className="sr-only" htmlFor={big ? "plat-big" : "plat-small"}>
+            Where you saw it
+          </label>
+          <select id={big ? "plat-big" : "plat-small"} value={platform} onChange={(e) => setPlatform(e.target.value as Platform)} disabled={busy} className="h-11 rounded-xl bg-void px-2 text-[13px] text-dim ring-1 ring-line">
+            {(["relay", "chirp", "reel"] as Platform[]).map((p) => (
+              <option key={p} value={p}>
+                Seen on {PLATFORM_NAME[p]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={busy || (!text.trim() && !file)}
+            className={cn("inline-flex h-11 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void transition hover:brightness-110 disabled:opacity-40", big && "ml-auto")}
+          >
+            {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {busy ? "Checking" : "Find its story"}
+          </button>
+        </div>
+      </div>
+      <p role="status" aria-live="polite" className={cn("font-mono text-[12px] empty:hidden", big ? "mt-3 min-h-[1.4em]" : "mt-2", problem || (engineError && !busy) ? "text-blood" : "text-dim")}>
+        {problem ??
+          (busy
+            ? `${status ?? "Fingerprinting"}${modelProgress !== null && modelProgress < 1 ? ` (${Math.round(modelProgress * 100)}%)` : ""}…`
+            : engineError
+              ? `Could not check that: ${engineError}`
+              : "")}
+      </p>
+    </form>
+  );
+}

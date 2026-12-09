@@ -261,3 +261,6 @@ html.fx-lite [data-heavy-fx] { display: none; }
 }
 @keyframes vt-fade { from { opacity: 0; } }
 @keyframes vt-fade-out { to { opacity: 0; } }
+
+/* Case File: the verdict travelling down a new branch. */
+@keyframes verdict-pulse { from { offset-distance: 0%; opacity: 1; } 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
