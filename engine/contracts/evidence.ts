@@ -32,6 +32,10 @@ export const Evidence = z
         graphNodeIds: z.array(z.string()).optional(),
         /** For a fact-check match: whether the matched post repeats, disputes or only asks about the claim. */
         stance: z.enum(["repeats", "refutes", "discusses"]).optional(),
+        /** For a live fact-check: the published review it rests on. */
+        source: z
+          .object({ publisher: z.string(), url: z.string(), rating: z.string(), claim: z.string(), reviewDate: z.string().nullable(), site: z.string().nullable() })
+          .optional(),
       })
       .partial()
       .default({}),

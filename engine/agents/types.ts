@@ -1,6 +1,7 @@
 import type { Account, AgentName, Evidence, Post } from "../contracts";
 import type { Journey } from "../lineage/journey";
 import type { EnginePost } from "../narratives/features";
+import type { LiveMatch } from "../claims/live";
 
 export interface ArchiveImage {
   id: string;
@@ -51,6 +52,11 @@ export interface StoryContext {
   factChecks: FactCheckRecord[];
   ela?: (src: string) => Promise<ElaResult>;
   exif?: (post: Post) => Promise<ExifResult | null>;
+  /**
+   * Published fact-checks found by searching an upload's text (never set for the seed feed).
+   * status "unavailable" when the search is not set up, "failed" when it could not be reached.
+   */
+  live?: { status: "ok" | "unavailable" | "failed"; postId: string; searched: number; matches: LiveMatch[]; note: string | null };
 }
 
 export interface AgentRun {

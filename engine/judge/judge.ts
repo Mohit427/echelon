@@ -31,8 +31,9 @@ export function features(ev: Evidence[]): JudgeFeatures {
   return {
     coordination: strengthOf(ev, "coordination_score", "supports_false"),
     archive_match: strengthOf(ev, "archive_match", "supports_false"),
-    fact_check_false: strengthOf(ev, "fact_check_match", "supports_false"),
-    fact_check_true: strengthOf(ev, "fact_check_match", "supports_true"),
+    // A live fact-check from a real fact-checker counts the same as one from the desk.
+    fact_check_false: Math.max(strengthOf(ev, "fact_check_match", "supports_false"), strengthOf(ev, "live_fact_check", "supports_false")),
+    fact_check_true: Math.max(strengthOf(ev, "fact_check_match", "supports_true"), strengthOf(ev, "live_fact_check", "supports_true")),
     date_changed: strengthOf(ev, "date_changed", "supports_false"),
     image_edit: strengthOf(ev, "image_edit_lineage", "supports_false"),
     error_level: strengthOf(ev, "error_level", "supports_false"),
@@ -59,7 +60,9 @@ function mechanism(f: JudgeFeatures): VerdictLabel | null {
     ["synthetic_media", f.ai_image],
   ];
   options.sort((a, b) => b[1] - a[1]);
-  return options[0][1] >= W.mechanismFloor ? options[0][0] : null;
+  if (options[0][1] >= W.mechanismFloor) return options[0][0];
+  // Only when nothing says how it misleads: a published fact-check that rates the claim false.
+  return f.fact_check_false >= W.mechanismFloor ? "false_claim" : null;
 }
 
 export function judge(ev: Evidence[]): Verdict {

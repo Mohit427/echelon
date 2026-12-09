@@ -43,6 +43,7 @@
   --v-manipulated-media: var(--blood-red);
   --v-synthetic-media: var(--blood-red);
   --v-coordinated-campaign: var(--neon-magenta);
+  --v-false-claim: var(--blood-text);
 
   /* Platforms: shape carries identity; colour stays quiet. */
   --p-chirp: #7cc8ff;

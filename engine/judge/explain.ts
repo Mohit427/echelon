@@ -11,6 +11,7 @@ export const LABEL_EN: Record<VerdictLabel, string> = {
   manipulated_media: "Manipulated media",
   synthetic_media: "AI-generated media",
   coordinated_campaign: "Coordinated campaign",
+  false_claim: "Fact-checked false",
 };
 
 export const LABEL_HI: Record<VerdictLabel, string> = {
@@ -20,6 +21,7 @@ export const LABEL_HI: Record<VerdictLabel, string> = {
   manipulated_media: "छेड़छाड़ की गई तस्वीर",
   synthetic_media: "AI से बनी तस्वीर",
   coordinated_campaign: "संगठित अभियान",
+  false_claim: "फ़ैक्ट-चेक में गलत",
 };
 
 const LEAD_EN: Record<VerdictLabel, string> = {
@@ -29,6 +31,7 @@ const LEAD_EN: Record<VerdictLabel, string> = {
   manipulated_media: "This story rests on an edited image.",
   synthetic_media: "This story rests on an AI-generated image.",
   coordinated_campaign: "This story is being pushed by a coordinated group of accounts.",
+  false_claim: "Fact-checkers have already examined this claim and found it false or misleading.",
 };
 
 const LEAD_HI: Record<VerdictLabel, string> = {
@@ -38,6 +41,7 @@ const LEAD_HI: Record<VerdictLabel, string> = {
   manipulated_media: "यह खबर एक बदली गई तस्वीर पर टिकी है।",
   synthetic_media: "यह खबर AI से बनी तस्वीर पर टिकी है।",
   coordinated_campaign: "यह खबर कई खातों द्वारा मिलकर फैलाई जा रही है।",
+  false_claim: "फ़ैक्ट-चेक करने वाले इस दावे की जांच कर चुके हैं और इसे गलत या भ्रामक पाया है।",
 };
 
 /** One short Hindi sentence per signal, filled from the record's value. */
@@ -51,6 +55,11 @@ function reasonHi(e: Evidence): string {
       if (e.artifacts?.stance === "refutes")
         return e.direction === "supports_true" ? "यह पोस्ट एक झूठे दावे का खंडन करती है, जिसे फ़ैक्ट-चेक भी गलत बताता है।" : "यह पोस्ट एक ऐसे दावे का खंडन करती है जिसे फ़ैक्ट-चेक सही बताता है।";
       return e.direction === "supports_true" ? "एक फ़ैक्ट-चेक इस दावे को सही बताता है।" : "एक फ़ैक्ट-चेक इस दावे को गलत या भ्रामक बताता है।";
+    case "live_fact_check":
+      if (e.direction === "neutral") return "";
+      if (e.artifacts?.stance === "refutes")
+        return e.direction === "supports_true" ? `यह पोस्ट एक ऐसे दावे का खंडन करती है जिसे ${e.artifacts.source?.publisher ?? "एक फ़ैक्ट-चेकर"} ने गलत बताया है।` : `यह पोस्ट एक ऐसे दावे का खंडन करती है जिसे ${e.artifacts.source?.publisher ?? "एक फ़ैक्ट-चेकर"} ने सही बताया है।`;
+      return e.direction === "supports_true" ? `${e.artifacts.source?.publisher ?? "एक फ़ैक्ट-चेकर"} ने इस दावे को सही बताया है।` : `${e.artifacts.source?.publisher ?? "एक फ़ैक्ट-चेकर"} ने इस दावे को गलत या भ्रामक बताया है (“${e.artifacts.source?.rating ?? ""}”)।`;
     case "date_changed":
       return "बाद के संस्करणों में तारीख या समय बदला गया।";
     case "image_edit_lineage":

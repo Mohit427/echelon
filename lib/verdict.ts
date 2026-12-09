@@ -1,4 +1,4 @@
-import { Archive, CircleHelp, Crop, Cpu, FileSearch, History, Network, ScanSearch, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
+import { Archive, CircleHelp, Crop, Cpu, FileSearch, FileX, History, Network, ScanSearch, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 import type { AgentName, VerdictLabel } from "@/engine/contracts";
 import { LABEL_EN, LABEL_HI } from "@/engine/judge/explain";
 
@@ -10,6 +10,7 @@ export const VERDICT: Record<VerdictLabel, { en: string; hi: string; color: stri
   manipulated_media: { en: LABEL_EN.manipulated_media, hi: LABEL_HI.manipulated_media, color: "var(--blood-text)", Icon: Crop },
   synthetic_media: { en: LABEL_EN.synthetic_media, hi: LABEL_HI.synthetic_media, color: "var(--blood-text)", Icon: Cpu },
   coordinated_campaign: { en: LABEL_EN.coordinated_campaign, hi: LABEL_HI.coordinated_campaign, color: "var(--v-coordinated-campaign)", Icon: Network },
+  false_claim: { en: LABEL_EN.false_claim, hi: LABEL_HI.false_claim, color: "var(--v-false-claim)", Icon: FileX },
 };
 
 export const AGENT: Record<AgentName, { title: string; does: string; Icon: LucideIcon }> = {

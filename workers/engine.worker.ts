@@ -34,6 +34,8 @@ import type {
 } from "./protocol";
 // Feature-tab layers: read-only wrappers over the engine.
 import { readStance } from "@/engine/claims/stance";
+import { relevantChecks, type LiveFactCheck } from "@/engine/claims/live";
+import type { FactCheckSearch } from "@/app/api/factcheck/route";
 import { borrowMeaning, groupMarkers, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
@@ -164,9 +166,9 @@ function context(id: string): StoryContext {
   };
 }
 
-async function verify(id: string, cause: VerificationRecord["cause"], onEvent: (e: RouterEvent) => void = () => {}): Promise<VerificationRecord> {
+async function verify(id: string, cause: VerificationRecord["cause"], onEvent: (e: RouterEvent) => void = () => {}, live?: StoryContext["live"]): Promise<VerificationRecord> {
   const events: RouterEvent[] = [];
-  const result = await verifyStory(context(id), (e) => {
+  const result = await verifyStory({ ...context(id), live }, (e) => {
     events.push(e);
     onEvent(e);
   });
@@ -176,18 +178,51 @@ async function verify(id: string, cause: VerificationRecord["cause"], onEvent: (
 }
 
 /** Verify one new version: the upload alone, with its parent in the journey so the change is visible. */
-async function verifyBranch(storyId: string, postId: string, onEvent: (e: RouterEvent) => void): Promise<VerificationRecord> {
+async function verifyBranch(storyId: string, postId: string, onEvent: (e: RouterEvent) => void, live?: StoryContext["live"]): Promise<VerificationRecord> {
   const lin = engine!.lineage(storyId)!;
   const parentId = lin.edges.find((e) => e.childId === postId)?.parentId;
   const both = engine!.enginePostsOf(parentId ? [parentId, postId] : [postId]);
   const journey = buildJourney(buildLineage(both) ?? { rootId: both[0].post.id, edges: [] }, both.map((p) => p.post));
-  const ctx: StoryContext = { ...context(storyId), posts: both.filter((p) => p.post.id === postId), journey };
+  const ctx: StoryContext = { ...context(storyId), posts: both.filter((p) => p.post.id === postId), journey, live };
   const events: RouterEvent[] = [];
   const result = await verifyStory(ctx, (e) => {
     events.push(e);
     onEvent(e);
   });
   return { storyId, result, events, ranAt: Date.now(), cause: "upload_branch", branchPostId: postId };
+}
+
+/**
+ * Published fact-checks about an upload's text, from fact-checkers worldwide (our /api/factcheck,
+ * which searches Google's Fact Check Tools). Only the text goes out. Each record's claim is read
+ * by the same meaning model as the post, when it is loaded, to decide whether it is the same claim.
+ */
+async function liveSearch(postId: string, text: string, embedding: Float32Array | null, onStage: (s: UploadStage) => void): Promise<NonNullable<StoryContext["live"]>> {
+  const none = (status: "unavailable" | "failed", note: string) => ({ status, postId, searched: 0, matches: [], note });
+  if (!text.trim()) return none("unavailable", "There was no text to search fact-checks for.");
+  onStage({ stage: "verify", line: "Searching fact-checkers worldwide" });
+  let r: FactCheckSearch;
+  try {
+    const res = await fetch(new URL("/api/factcheck", self.location.origin), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(12_000) });
+    if (!res.ok) return none("failed", `The fact-check search answered ${res.status}.`);
+    r = (await res.json()) as FactCheckSearch;
+  } catch (e) {
+    return none("failed", `The fact-check search could not be reached (${(e as Error).message}).`);
+  }
+  if (!r.available) return none("unavailable", r.note ?? "Live fact-check search is not set up on this server.");
+  if (r.note && !r.matches.length) return none("failed", r.note);
+  const records: (LiveFactCheck & { embedding: Float32Array | null })[] = [];
+  for (const m of r.matches) {
+    let e: Float32Array | null = null;
+    if (embedding)
+      try {
+        e = await embed(m.claim, () => {});
+      } catch {
+        /* Without the model, the words decide. */
+      }
+    records.push({ ...m, embedding: e });
+  }
+  return { status: "ok", postId, searched: r.matches.length, matches: relevantChecks({ text, embedding }, records, nameWords), note: null };
 }
 
 const isHindi = (t: string) => /[ऀ-ॿ]/.test(t);
@@ -421,11 +456,12 @@ ${input.video.transcript}`.trim() : text;
       if (prior) {
         // A new version is checked on its own: its parent shows what changed but lends it no credibility.
         onStage({ stage: "verify", line: stance.stance === "refutes" ? `Your upload disputes the story ("${stance.cue}"), so the agents check it on its own` : stance.stance === "discusses" ? "Your upload asks about the story, so the agents check it on its own" : "Your upload changes the story, so the agents check your version on its own" });
-        rec = await verifyBranch(storyId, post.id, onEvent);
+        rec = await verifyBranch(storyId, post.id, onEvent, await liveSearch(post.id, heard, embedding, onStage));
         outcome = "reverified";
       } else {
+        const live = await liveSearch(post.id, heard, embedding, onStage);
         onStage({ stage: "verify", line: "Verifying your upload" });
-        rec = await verify(storyId, "upload_new", onEvent);
+        rec = await verify(storyId, "upload_new", onEvent, live);
         outcome = "verified";
       }
     }
@@ -511,6 +547,8 @@ ${input.video.transcript}`.trim() : text;
     // (same rule as borrowing) share one group marker, a fixed random direction that matches nothing else, so
     // they cluster together instead of each starting a story of its own. It is a grouping, not a meaning.
     const bare = rows.map((r, i) => i).filter((i) => !embeddings[i]);
+    // Real meaning vectors only (group markers are not meanings), for comparing with fact-checks.
+    const real = embeddings.slice();
     const noMeaning = bare.length;
     if (bare.length) {
       const markers = groupMarkers(bare.map((i) => rows[i].text), linker, nameWords, dim);
@@ -552,8 +590,11 @@ ${input.video.transcript}`.trim() : text;
       detail(storyId, true);
       timelines.delete(storyId);
       onStage({ stage: "verify", line: `Checking ${counts.size > 1 ? `story ${stories.length + 1} of ${counts.size}` : "the story"} with your ${count} ${count === 1 ? "post" : "posts"}` });
-      const rec = await verify(storyId, "upload_batch", (event) => onStage({ stage: "agent", event }));
       const created = !before.has(storyId);
+      // A story the batch started is new to Echelon: look its claim up with fact-checkers too.
+      const first = created ? posts.find((p) => engine!.clusterer.resolve(landed[posts.indexOf(p)]) === storyId) : undefined;
+      const live = first ? await liveSearch(first.id, first.text, real[posts.indexOf(first)] ?? null, onStage) : undefined;
+      const rec = await verify(storyId, "upload_batch", (event) => onStage({ stage: "agent", event }), live);
       const story = summarize(storyId, summaries.get(storyId)?.fromUpload ?? true);
       summaries.set(storyId, story);
       stories.push({ storyId, count, created, story, verification: rec });

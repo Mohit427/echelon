@@ -77,6 +77,7 @@ export function EvidenceBoard() {
   const fc = find("fact_check_match");
   const fcRec = fc?.artifacts.matchedItemId ? analysis.factChecks.find((f) => f.id === fc.artifacts.matchedItemId) : undefined;
   const fcPost = fc ? posts.get(fc.postIds[0]) : undefined;
+  const live = ev.find((e) => e.signal === "live_fact_check");
 
   const byAgent = Object.keys(AGENT).map((name) => ({ name: name as keyof typeof AGENT, items: ev.filter((e) => e.agent === name) })).filter((g) => g.items.length);
 
@@ -123,7 +124,7 @@ export function EvidenceBoard() {
       <Panel
         id="ev-claim"
         title="The claim against published fact-checks"
-        sub={`Claim Check compared every version of this story with ${analysis.factChecks.length} articles from the fictional Velmora Fact Desk, by meaning and by shared words.`}
+        sub={`Claim Check compared every version of this story with ${analysis.factChecks.length} articles from the fictional Velmora Fact Desk, by meaning and by shared words${live ? ", and searched real fact-checkers for your upload" : ""}.`}
       >
         {fc && fcRec && fcPost ? (
           <div className="grid gap-4 md:grid-cols-2">
@@ -147,7 +148,32 @@ export function EvidenceBoard() {
             </div>
           </div>
         ) : (
-          <p className="text-[14px] text-dim">No published fact-check matches this story. That says nothing either way.</p>
+          <p className="text-[14px] text-dim">No article from the fictional desk matches this story. That says nothing either way.</p>
+        )}
+        {live && (
+          <div className="mt-6 border-t border-line pt-5">
+            <p className="mb-2 text-[12px] text-faint">Fact-checkers worldwide, searched with the text of your upload (Google Fact Check Tools)</p>
+            {live.status !== "ok" ? (
+              <p className="text-[14px] text-dim">Not checked: {live.reason}</p>
+            ) : live.artifacts.source ? (
+              <div className="rounded-lg bg-ink-800 p-4 ring-1 ring-line">
+                <p className="text-[12px] text-faint">
+                  {live.artifacts.source.publisher}
+                  {live.artifacts.source.reviewDate && `, ${live.artifacts.source.reviewDate.slice(0, 10)}`}
+                </p>
+                <p className="mt-1 text-[14px] font-medium" style={{ color: live.direction === "supports_false" ? "var(--blood-text)" : live.direction === "supports_true" ? "var(--v-likely-authentic)" : "var(--text-dim)" }}>
+                  Rated &ldquo;{live.artifacts.source.rating}&rdquo;
+                </p>
+                <p className="mt-2 text-[14px] leading-relaxed text-text">{live.artifacts.source.claim}</p>
+                <p className="mt-2 text-[13px] leading-relaxed text-dim">{live.reason}</p>
+                <a href={live.artifacts.source.url} target="_blank" rel="noopener noreferrer nofollow" className="mt-3 inline-block text-[13px] text-acid underline-offset-2 hover:underline">
+                  Read the fact-check
+                </a>
+              </div>
+            ) : (
+              <p className="text-[14px] text-dim">{live.reason}</p>
+            )}
+          </div>
         )}
       </Panel>
 

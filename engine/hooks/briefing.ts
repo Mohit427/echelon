@@ -47,6 +47,7 @@ const SEVERITY: Partial<Record<VerdictLabel, number>> = {
   synthetic_media: 0.9,
   manipulated_media: 0.85,
   missing_context: 0.7,
+  false_claim: 0.8,
 };
 
 /** A short, quotable form of the claim: first sentence, no shouting prefix, at most ~80 characters. */

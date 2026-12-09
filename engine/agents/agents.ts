@@ -291,6 +291,9 @@ export const claimCheck: AgentRun = {
       );
     }
 
+    // Fact-checkers worldwide, for an upload: published reviews found by searching its text.
+    if (ctx.live) out.push(liveEvidence(ctx.live, ctx.posts.find((p) => p.post.id === ctx.live!.postId)?.post.text ?? "", log));
+
     // A date that changed between versions of the same story.
     const dated = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.includes("date_edit"));
     if (dated.length) {
@@ -315,6 +318,54 @@ export const claimCheck: AgentRun = {
     return out;
   },
 };
+
+function liveEvidence(live: NonNullable<StoryContext["live"]>, text: string, log: (l: string) => void): Evidence {
+  if (live.status !== "ok") {
+    log(`fact-checkers worldwide: not searched (${live.note ?? live.status})`);
+    return notChecked("claim_check", "live_fact_check", live.note ?? "The live fact-check search did not run.");
+  }
+  const rated = live.matches.filter((m) => m.verdict !== null);
+  const b = rated[0];
+  if (!b) {
+    const unrated = live.matches[0];
+    log(`fact-checkers worldwide: ${live.searched} reviews found, ${unrated ? "none with a clear rating" : "none about this claim"}`);
+    return evidence({
+      id: "claim_check:live_fact_check",
+      agent: "claim_check",
+      signal: "live_fact_check",
+      value: unrated?.url ?? null,
+      direction: "neutral",
+      strength: 0,
+      status: "ok",
+      reason: unrated
+        ? `${unrated.publisher} reviewed a claim like this ("${unrated.claim.slice(0, 160)}") and rated it "${unrated.rating}", which is neither true nor false. That does not count either way.`
+        : `Searched published fact-checks from fact-checkers worldwide (${live.searched} reviews came back for these words); none is about this claim. That says nothing either way.`,
+      artifacts: unrated ? { source: { publisher: unrated.publisher, url: unrated.url, rating: unrated.rating, claim: unrated.claim, reviewDate: unrated.reviewDate, site: unrated.site } } : {},
+      postIds: [],
+    });
+  }
+  const s = readStance(text);
+  const refutes = s.stance === "refutes";
+  const agrees = (b.verdict === "true") !== refutes;
+  const base = Math.min(0.9, 0.4 + 0.5 * b.relevance) * (b.verdict === "misleading" ? 0.8 : 1) * (s.stance === "discusses" ? 0.5 : 1);
+  const when = b.reviewDate ? ` on ${b.reviewDate.slice(0, 10)}` : "";
+  const how = b.by === "meaning" ? "matched by meaning" : "matched by shared words only, which is weaker";
+  log(`fact-checkers worldwide: ${b.publisher} rated a matching claim "${b.rating}" (${how})`);
+  return evidence({
+    id: "claim_check:live_fact_check",
+    agent: "claim_check",
+    signal: "live_fact_check",
+    value: b.url,
+    direction: agrees ? "supports_true" : "supports_false",
+    strength: Math.round(base * 1000) / 1000,
+    status: "ok",
+    reason:
+      `${b.publisher} reviewed the claim "${b.claim.slice(0, 200)}"${when} and rated it "${b.rating}" (${how}).` +
+      (refutes ? ` This post disputes that claim ("${s.cue}"), so it ${agrees ? "agrees with" : "contradicts"} the fact-check.` : s.stance === "discusses" ? ` This post asks about the claim rather than stating it, so it counts for less.` : ""),
+    artifacts: { stance: s.stance, source: { publisher: b.publisher, url: b.url, rating: b.rating, claim: b.claim, reviewDate: b.reviewDate, site: b.site } },
+    postIds: [live.postId],
+  });
+}
 
 /* ───────────────────────── Source reputation ───────────────────────── */
 

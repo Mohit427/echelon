@@ -7,6 +7,8 @@ export const VerdictLabel = z.enum([
   "manipulated_media",
   "synthetic_media",
   "coordinated_campaign",
+  /** A matching published fact-check rates the claim false or misleading, and that is the strongest evidence. */
+  "false_claim",
 ]);
 export type VerdictLabel = z.infer<typeof VerdictLabel>;
 

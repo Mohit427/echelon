@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 // The seed demo must work with every hosted service down: block anything that is not this app.
 test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  // Never search real fact-checkers from tests: by default the search reports it is not set up.
+  await page.route("**/api/factcheck", (route) => route.fulfill({ json: { available: false, matches: [], queries: [], note: "Live fact-check search is not set up on this server." } }));
 });
 
 async function ready(page: Page) {
@@ -55,6 +57,25 @@ test("Case File, offline: a file of genuine local news checks out", async ({ pag
   const banner = page.getByRole("status").filter({ hasText: "genuine-news.csv" });
   await expect(banner).toContainText("They started this case file.");
   await expect(banner).toContainText("Likely authentic");
+});
+
+test("Case File: a claim real fact-checkers rated false is called fact-checked false (search answer supplied by the test)", async ({ page }) => {
+  await page.route("**/api/factcheck", (route) =>
+    route.fulfill({
+      json: {
+        available: true,
+        queries: ["NASA confirms earth dark six days December"],
+        note: null,
+        matches: [{ claim: "NASA confirms earth will go dark for 6 days in December", claimant: null, claimDate: null, publisher: "Example Fact Check", site: "example.org", url: "https://example.org/nasa-dark", title: null, rating: "Pants on Fire", reviewDate: "2020-11-20T00:00:00Z", lang: "en" }],
+      },
+    }),
+  );
+  await page.goto("/case");
+  await ready(page);
+  await page.getByLabel("Text of the forward").fill("NASA confirms the earth will go dark for six days in December. Forward to everyone!");
+  await page.getByRole("button", { name: "Find its story" }).click();
+  await expect(page.getByText("A new case file was born from your item.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Fact-checked false" })).toBeVisible();
 });
 
 test("Try to fool it keeps the link for a small edit and breaks it for a new claim", async ({ page }) => {
