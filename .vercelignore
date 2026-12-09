@@ -1,0 +1,12 @@
+# Never upload: secrets, local artefacts, real-brand screenshots, video output.
+.env
+.env.*
+!.env.example
+Screenshot*.png
+brag-output*
+test-results
+playwright-report
+.impeccable
+.next
+node_modules
+tsconfig.tsbuildinfo
