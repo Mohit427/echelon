@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Boot } from "@/components/war-room/Boot";
 import { tickClock } from "@/lib/clock";
+import { getEngine } from "@/lib/engineClient";
 import { useBootWarRoom, useWarRoom } from "@/lib/warRoom";
 import { StatusLine } from "./StatusLine";
 import { TabBar } from "./TabBar";
@@ -19,6 +20,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const phase = useWarRoom((s) => s.phase);
   const simEnd = useWarRoom((s) => s.analysis?.simEnd ?? 0);
   const path = usePathname();
+
+  // Warm the replayed verdicts the briefing and the Forwarder read, once, while the judge looks around.
+  useEffect(() => {
+    if (phase !== "ready" || !simEnd) return;
+    const id = window.setTimeout(() => void getEngine().briefing(simEnd), 300);
+    return () => window.clearTimeout(id);
+  }, [phase, simEnd]);
 
   useEffect(() => {
     if (!simEnd) return;

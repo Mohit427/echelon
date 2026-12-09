@@ -50,3 +50,7 @@ Screenshot*.png
 
 # launch video renders
 /brag-output*/
+
+# Playwright
+/test-results/
+/playwright-report/

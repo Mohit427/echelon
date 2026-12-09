@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
-import { Sparks } from "@/components/fx/Sparks";
-import { WarRoomShell } from "@/components/war-room/WarRoomShell";
+import { Briefing } from "@/components/briefing/Briefing";
 
 export const metadata: Metadata = {
-  title: "War Room · Echelon",
+  title: "Briefing · Echelon",
 };
 
 export default function WarRoomPage() {
-  return (
-    <Sparks>
-      <WarRoomShell />
-    </Sparks>
-  );
+  return <Briefing />;
 }

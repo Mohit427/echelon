@@ -111,7 +111,7 @@ export function DropZone({ big, onResult, className }: { big?: boolean; onResult
               Image or video
             </button>
           )}
-          <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} onChange={(e) => take(e.target.files?.[0])} />
+          <input ref={input} type="file" accept={ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => take(e.target.files?.[0])} />
           <label className="sr-only" htmlFor={big ? "plat-big" : "plat-small"}>
             Where you saw it
           </label>

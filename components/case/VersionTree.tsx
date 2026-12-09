@@ -123,7 +123,8 @@ export function VersionTree({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fitScale = boxSize.w ? Math.max(0.5, Math.min(1, (boxSize.w - 8) / layout.width, (boxSize.h - 8) / layout.height)) : 1;
+  // Width decides; a deep tree may scroll down rather than shrink past readable.
+  const fitScale = boxSize.w ? Math.max(0.5, Math.min(1, (boxSize.w - 8) / layout.width, Math.max(0.8, (boxSize.h - 8) / layout.height))) : 1;
   const scale = fit ? fitScale : 1;
 
   const visible = (s: JourneyStep) => until === null || s.firstT <= until;

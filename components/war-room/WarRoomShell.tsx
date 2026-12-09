@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { ImagePlus } from "lucide-react";
 import { CheckView, fileProblem } from "@/components/upload/CheckView";
 import { AgentTheatre } from "@/components/verdict/AgentTheatre";
@@ -49,7 +50,7 @@ export function WarRoomShell() {
       }}
     >
       <header className="flex h-12 shrink-0 items-center gap-5 border-b border-line px-5">
-        <h1 className="text-[14px] font-medium text-text">Briefing</h1>
+        <h1 className="text-[14px] font-medium text-text">All data</h1>
         {analysis && (
           <span className="hidden text-[13px] text-dim md:inline">
             Simulated morning, {clockIST(analysis.simStart)} to {clockIST(analysis.simEnd)} IST · {nf.format(analysis.totalPosts)} posts on three
@@ -57,15 +58,13 @@ export function WarRoomShell() {
           </span>
         )}
         {phase === "ready" && (
-          <button
-            type="button"
-            onClick={() => startChecking()}
-            aria-pressed={checking}
+          <Link
+            href="/case"
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium text-acid ring-1 ring-acid/50 hover:bg-acid/10"
           >
             <ImagePlus className="size-4" aria-hidden />
             Check evidence
-          </button>
+          </Link>
         )}
       </header>
 

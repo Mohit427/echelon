@@ -19,7 +19,8 @@
     "data:showcase": "tsx scripts/export-showcase.ts",
     "eval:verdicts": "tsx scripts/eval-verdicts.ts",
     "data:factchecks": "tsx scripts/precompute-factchecks.ts",
-    "eval:timeline": "tsx scripts/eval-timeline.ts"
+    "eval:timeline": "tsx scripts/eval-timeline.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/node": "^26.6.11",

@@ -58,5 +58,3 @@ export async function clearMyAdditions() {
   window.location.reload();
 }
 
-// Inspection handle for tests and debugging (read-only use).
-if (typeof window !== "undefined") (window as unknown as { __echelon: unknown }).__echelon = { useWarRoom, useCaseDrop };
