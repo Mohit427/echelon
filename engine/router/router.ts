@@ -7,6 +7,7 @@ import type { AgentName, Evidence, Verdict } from "../contracts";
 import { AGENTS } from "../agents/agents";
 import { notChecked, type AgentRun, type StoryContext } from "../agents/types";
 import { features, judge, misleadingProbability } from "../judge/judge";
+import { runPlanner, type AgentStep } from "../agent/planner";
 
 export type AgentStatus = "waiting" | "running" | "ok" | "not_checked" | "error" | "skipped";
 
@@ -16,12 +17,15 @@ export type RouterEvent =
   | { type: "log"; agent: AgentName; line: string }
   | { type: "done"; agent: AgentName; status: AgentStatus; evidence: Evidence[]; ms: number }
   | { type: "meter"; misleading: number; agentsDone: number }
+  | { type: "step"; step: AgentStep }
   | { type: "verdict"; verdict: Verdict };
 
 export interface VerificationResult {
   evidence: Evidence[];
   verdict: Verdict;
   agents: { name: AgentName; title: string; status: AgentStatus; ms: number; log: string[] }[];
+  /** The planner's tool chain, step by step (empty when no tools or officials were given). */
+  trace: AgentStep[];
 }
 
 function statusOf(ev: Evidence[]): AgentStatus {
@@ -54,6 +58,13 @@ export async function verifyStory(ctx: StoryContext, onEvent: (e: RouterEvent) =
   const evidence: Evidence[] = [];
   const runs: VerificationResult["agents"] = [];
   let done = 0;
+  // The planner's chains first: what the tools found is evidence like any agent's.
+  let trace: AgentStep[] = [];
+  if (ctx.tools || ctx.officials) {
+    const r = await runPlanner(ctx, (step) => onEvent({ type: "step", step }));
+    evidence.push(...r.evidence);
+    trace = r.trace;
+  }
   for (const { agent, applies } of plan) {
     if (!applies) {
       runs.push({ name: agent.name, title: agent.title, status: "skipped", ms: 0, log: ["nothing to check in this story"] });
@@ -72,9 +83,9 @@ export async function verifyStory(ctx: StoryContext, onEvent: (e: RouterEvent) =
     evidence.push(...ev);
     runs.push({ name: agent.name, title: agent.title, status, ms, log });
     onEvent({ type: "done", agent: agent.name, status, evidence: ev, ms });
-    onEvent({ type: "meter", misleading: misleadingProbability(features(evidence)), agentsDone: ++done });
+    onEvent({ type: "meter", misleading: misleadingProbability(features(evidence), ctx.weights), agentsDone: ++done });
   }
-  const verdict = judge(evidence);
+  const verdict = judge(evidence, ctx.weights);
   onEvent({ type: "verdict", verdict });
-  return { evidence, verdict, agents: runs };
+  return { evidence, verdict, agents: runs, trace };
 }

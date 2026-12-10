@@ -10,7 +10,7 @@ import type { Analysis, BatchResult, LoadProgress, StoryDetail, StorySummary, Up
 export type StoryTab = "verdict" | "journey";
 
 /** Readable pace for replaying a recorded agent run, per event type (ms). */
-const PACE = { plan: 200, start: 260, log: 340, done: 320, meter: 120, verdict: 500 } as const;
+const PACE = { plan: 200, start: 260, log: 340, done: 320, meter: 120, step: 240, verdict: 500 } as const;
 
 interface UploadDraft {
   text: string;

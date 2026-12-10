@@ -2,6 +2,8 @@ import type { Account, AgentName, Evidence, Post } from "../contracts";
 import type { Journey } from "../lineage/journey";
 import type { EnginePost } from "../narratives/features";
 import type { LiveMatch } from "../claims/live";
+import type { ToolClient } from "../agent/tools";
+import type { JudgeWeights } from "../judge/judge";
 
 export interface ArchiveImage {
   id: string;
@@ -57,6 +59,16 @@ export interface StoryContext {
    * status "unavailable" when the search is not set up, "failed" when it could not be reached.
    */
   live?: { status: "ok" | "unavailable" | "failed"; postId: string; searched: number; matches: LiveMatch[]; note: string | null };
+  /** The tool service (or its replay), for the planner's media chains. */
+  tools?: ToolClient;
+  /** Near-duplicate index namespace: one per feed. */
+  namespace?: string;
+  /** Meaning vectors for text the tools read (OCR, transcripts). */
+  embed?: (text: string) => Promise<Float32Array | null>;
+  /** Judge weights to use (default: the seed's). Feeds use weights trained on the dev feed. */
+  weights?: JudgeWeights;
+  /** Posts by official (verified) accounts seen so far in this feed, for the contradiction check. */
+  officials?: () => { postId: string; handle: string; text: string; embedding: Float32Array }[];
 }
 
 export interface AgentRun {

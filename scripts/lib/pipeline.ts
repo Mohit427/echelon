@@ -19,6 +19,7 @@ import { FEED_CLUSTER_CONFIG, type ClusterConfig } from "../../engine/narratives
 import { EntityLinker } from "../../engine/narratives/entities";
 import type { ImageFeature } from "../../engine/narratives/features";
 import { verifyStory, type VerificationResult } from "../../engine/router/router";
+import { httpTools, memoTools, recordTools, replayTools, type ReplayFile, type ToolClient } from "../../engine/agent/tools";
 import { EchelonEngine } from "../../engine/runtime/engine";
 import { GAZETTEER } from "../../simulator/world";
 
@@ -107,8 +108,48 @@ export function isStory(engine: EchelonEngine, id: string, minPosts: number): bo
   return st.members.length >= minPosts && st.entityCounts.size > 0;
 }
 
-export async function verifyNarrative(engine: EchelonEngine, id: string, ctx: { archive: ArchiveImage[]; factChecks: FactCheckRecord[]; simStart: number }): Promise<VerificationResult> {
+/** Posts by verified accounts the engine has read so far: what the contradiction check compares against. */
+export function officialsOf(engine: EchelonEngine) {
+  return () => {
+    const out: { postId: string; handle: string; text: string; embedding: Float32Array }[] = [];
+    for (const n of engine.clusterer.narratives.values())
+      for (const m of n.members) {
+        const a = engine.accounts.get(m.post.authorId);
+        if (a?.verified && m.post.text.trim()) out.push({ postId: m.post.id, handle: a.handle, text: m.post.text, embedding: m.f.embedding });
+      }
+    return out;
+  };
+}
+
+export interface VerifyContext {
+  archive: ArchiveImage[];
+  factChecks: FactCheckRecord[];
+  simStart: number;
+  tools?: ToolClient;
+  namespace?: string;
+  embed?: (t: string) => Promise<Float32Array | null>;
+  officials?: ReturnType<typeof officialsOf>;
+}
+
+export async function verifyNarrative(engine: EchelonEngine, id: string, ctx: VerifyContext): Promise<VerificationResult> {
   const st = engine.clusterer.narratives.get(id)!;
   const journey = buildJourney(engine.lineage(id)!, st.members.map((m) => m.post));
-  return verifyStory({ storyId: id, posts: st.members, journey, accounts: engine.accounts, simStart: ctx.simStart, archive: ctx.archive, factChecks: ctx.factChecks });
+  return verifyStory({ storyId: id, posts: st.members, journey, accounts: engine.accounts, ...ctx });
+}
+
+/**
+ * The tool client for a run: "live" (the service at TOOLS_URL, recorded so the run can be replayed),
+ * "replay" (a recorded file), or "none". "auto" uses the service when it answers, else the replay file
+ * when there is one, else none.
+ */
+export async function toolsFor(mode: string, replayPath: string, mediaBase: string): Promise<{ client: ToolClient | undefined; recorder: (ToolClient & { file(): ReplayFile }) | null; mode: string }> {
+  const url = process.env.TOOLS_URL ?? "http://127.0.0.1:8765";
+  const up = mode === "none" || mode === "replay" ? false : await fetch(`${url}/health`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok, () => false);
+  if (up) {
+    const rec = recordTools(httpTools(url, (src) => localPath(src, mediaBase)));
+    return { client: memoTools(rec), recorder: rec, mode: "live" };
+  }
+  if (mode === "live") throw new Error(`The tool service is not answering at ${url}. Start it: services/tools/.venv/Scripts/python -m uvicorn app:app --app-dir services/tools --port 8765`);
+  if (mode !== "none" && fs.existsSync(replayPath)) return { client: memoTools(replayTools(JSON.parse(fs.readFileSync(replayPath, "utf8")))), recorder: null, mode: "replay" };
+  return { client: undefined, recorder: null, mode: "none" };
 }

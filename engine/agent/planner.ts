@@ -1,0 +1,258 @@
+/**
+ * The planner: a fixed set of rules (not a language model) that picks the next tool from what a
+ * story carries and what the last tool found, and writes every step to the agent trace.
+ *
+ *   text      claim → contradiction with what official accounts in the feed said
+ *   image     near-duplicate search → AI-image probe → OCR → (words changed from the earlier
+ *             copy? the words' claim against the officials) → metadata and C2PA
+ *   video     the image chain on a keyframe → transcript → claim check; face swap and lip sync
+ *             are not checked yet (finale)
+ *   audio     transcript → claim check; synthetic voice is not checked yet (finale)
+ *
+ * A tool that cannot answer leaves a not-checked step and a not-checked evidence record, never a
+ * guess. At most 10 steps per media item and 30 per story.
+ */
+import type { AgentName, Evidence } from "../contracts";
+import { evidence, notChecked, type StoryContext } from "../agents/types";
+import { contentStems, contradiction, type ContradictionResult, type Statement } from "../claims/contradiction";
+import { readStance } from "../claims/stance";
+import { ToolUnavailable } from "./tools";
+
+export interface AgentStep {
+  i: number;
+  agent: AgentName;
+  tool: string;
+  /** The post or media file the step looked at. */
+  on: string;
+  input: string;
+  output: string;
+  status: "ok" | "not_checked" | "error";
+  ms: number;
+}
+
+export interface PlannerResult {
+  evidence: Evidence[];
+  trace: AgentStep[];
+}
+
+const MAX_PER_ITEM = 10;
+const MAX_PER_STORY = 30;
+const FINALE = "comes with the finale build (F1)";
+
+/**
+ * The AI-image probe counts as evidence only once it calls 5% or fewer real photos AI-made.
+ * Measured 2026-12-10 (services/tools/heads/ai_image_metrics.json and docs/eval): 22% on held-out
+ * generators, and 0.63 to 0.96 on four of six real CC0 camera photos. Until F2 retrains it, it runs and is shown, never counted.
+ */
+export const AI_PROBE = {
+  counted: false,
+  why: "on our tests it calls about one real photo in four AI-made, so it cannot be evidence yet.",
+};
+
+const words = (t: string) => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+function wordOverlap(a: string, b: string): number {
+  const A = new Set(words(a));
+  const B = new Set(words(b));
+  if (!A.size || !B.size) return 0;
+  let n = 0;
+  for (const w of A) if (B.has(w)) n++;
+  return n / Math.max(A.size, B.size);
+}
+const quote = (t: string, n = 80) => `“${t.replace(/\s+/g, " ").trim().slice(0, n)}${t.length > n ? "…" : ""}”`;
+
+export async function runPlanner(ctx: StoryContext, onStep: (s: AgentStep) => void = () => {}): Promise<PlannerResult> {
+  const trace: AgentStep[] = [];
+  const ev = new Map<string, Evidence>();
+  const add = (e: Evidence) => {
+    const old = ev.get(e.id);
+    if (!old || e.strength > old.strength || (old.status !== "ok" && e.status === "ok")) ev.set(e.id, e);
+  };
+  const officials = ctx.officials?.() ?? [];
+  const officialIds = new Set(officials.map((o) => o.postId));
+  // Stems in a fifth or more of official posts (the city, the agencies' names) do not tie a claim to a denial.
+  const df = new Map<string, number>();
+  for (const o of officials) for (const w of contentStems(o.text)) df.set(w, (df.get(w) ?? 0) + 1);
+  const common = new Set([...df].filter(([, n]) => officials.length >= 5 && n >= officials.length * 0.2).map(([w]) => w));
+
+  async function step<T>(agent: AgentName, tool: string, on: string, input: string, run: () => Promise<T>, describe: (r: T) => string): Promise<T | null> {
+    if (trace.length >= MAX_PER_STORY) return null;
+    const t0 = performance.now();
+    const s: AgentStep = { i: trace.length + 1, agent, tool, on, input, output: "", status: "ok", ms: 0 };
+    try {
+      const r = await run();
+      s.output = describe(r);
+      return r;
+    } catch (e) {
+      s.status = e instanceof ToolUnavailable ? "not_checked" : "error";
+      s.output = (e as Error).message;
+      return null;
+    } finally {
+      s.ms = Math.round(performance.now() - t0);
+      trace.push(s);
+      onStep(s);
+    }
+  }
+
+  const contradictionEvidence = (r: ContradictionResult, from: string): Evidence =>
+    evidence({
+      id: "claim_check:contradiction",
+      agent: "claim_check",
+      signal: "contradiction",
+      value: Math.round(r.cosine * 1000) / 1000,
+      direction: r.kind === "refuted" ? "supports_false" : "supports_true",
+      // Never 1.0 from one check: a denial is strong, a confirmation by a near-identical official post less so.
+      strength: r.kind === "refuted" ? Math.min(0.85, 0.6 + (r.cosine - 0.85) * 3) : 0.5,
+      status: "ok",
+      reason:
+        r.kind === "refuted"
+          ? `The official account @${r.official.handle} denies what ${from} claim: ${quote(r.official.text, 110)}`
+          : `The official account @${r.official.handle} says what ${from} say: ${quote(r.official.text, 110)}`,
+      postIds: [r.claim.postId, r.official.postId].filter((x) => !x.startsWith("ocr:") && !x.startsWith("transcript:")),
+    });
+
+  // ── Text: what the story's posts claim, against what officials said ──
+  if (ctx.officials) {
+    const counts = new Map<string, { n: number; s: Statement }>();
+    for (const p of ctx.posts) {
+      if (officialIds.has(p.post.id) || words(p.post.text).length < 4 || readStance(p.post.text).stance !== "repeats") continue;
+      const k = p.post.text.trim();
+      const c = counts.get(k);
+      if (c) c.n++;
+      else counts.set(k, { n: 1, s: { postId: p.post.id, text: k, embedding: p.f.embedding } });
+    }
+    const claims = [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 8).map((c) => c.s);
+    const r = await step(
+      "claim_check",
+      "contradiction",
+      ctx.storyId,
+      `${claims.length} distinct claims against ${officials.length} official posts`,
+      async () => contradiction(claims, officials, common),
+      (r) => (r ? `${r.kind === "refuted" ? "denied" : "confirmed"} by @${r.official.handle} (meaning ${r.cosine.toFixed(2)}; shared words ${r.shared?.join(", ")})` : "no official post says the same thing or denies it"),
+    );
+    if (r) add(contradictionEvidence(r, "the posts"));
+  }
+
+  // ── Media ──
+  type M = { sha: string; src: string; type: "image" | "video" | "audio"; postId: string; t: number; count: number };
+  const media = new Map<string, M>();
+  for (const p of ctx.posts)
+    for (const m of p.post.media) {
+      const x = media.get(m.sha256);
+      if (x) x.count++;
+      else media.set(m.sha256, { sha: m.sha256, src: m.src, type: m.type, postId: p.post.id, t: p.t, count: 1 });
+    }
+  // The earliest first (so a later copy finds it), then the most shared; four files at most.
+  const files = [...media.values()].sort((a, b) => b.count - a.count).slice(0, 4).sort((a, b) => a.t - b.t);
+  if (files.length && !ctx.tools) {
+    add(notChecked("media_forensics", "tool_service", "The media tools (near-duplicate search, AI-image probe, OCR, metadata, transcript) are not connected here."));
+    return { evidence: [...ev.values()], trace };
+  }
+  const tools = ctx.tools!;
+  const ns = ctx.namespace ?? "default";
+
+  const claimCheckText = async (text: string, kind: "ocr" | "transcript", on: string, postId: string) => {
+    if (!ctx.officials || !ctx.embed || words(text).length < 4) return;
+    const emb = await ctx.embed(text);
+    if (!emb) return;
+    const r = await step(
+      "claim_check",
+      "contradiction",
+      on,
+      `${kind === "ocr" ? "words in the image" : "words spoken"}: ${quote(text, 60)}`,
+      async () => contradiction([{ postId: `${kind}:${postId}`, text, embedding: emb }], officials, common),
+      (r) => (r ? `${r.kind === "refuted" ? "denied" : "confirmed"} by @${r.official.handle} (meaning ${r.cosine.toFixed(2)})` : "no official post says the same thing or denies it"),
+    );
+    if (r) add({ ...contradictionEvidence(r, kind === "ocr" ? "the words in the image" : "the speech"), postIds: [postId, r.official.postId] });
+  };
+
+  for (const m of files) {
+    const before = trace.length;
+    const left = () => trace.length - before < MAX_PER_ITEM;
+    const name = m.src.split(/[\\/]/).pop()!;
+    if (m.type === "image" || m.type === "video") {
+      const nd = await step("provenance", "near_duplicate", name, "search everything seen so far", () => tools.nearDuplicate({ namespace: ns, id: m.sha, src: m.src }), (r) =>
+        r.matches.length ? `${r.matches.length} similar: closest ${r.matches[0].cosine.toFixed(2)}` : "nothing similar seen before",
+      );
+      const ai = left() ? await step("media_forensics", "ai_image", name, m.type === "video" ? "keyframe" : "whole image", () => tools.aiImage(m.src), (r) => `p(AI) ${r.p_ai.toFixed(2)}`) : null;
+      if (ai)
+        add(
+          evidence({
+            id: `media_forensics:ai_image:${m.sha.slice(0, 12)}`,
+            agent: "media_forensics",
+            signal: "ai_image_detector",
+            value: ai.p_ai,
+            direction: AI_PROBE.counted && ai.p_ai >= 0.5 ? "supports_false" : "neutral",
+            strength: AI_PROBE.counted && ai.p_ai >= 0.5 ? Math.min(0.7, (ai.p_ai - 0.5) * 1.5) : 0,
+            status: "ok",
+            reason: AI_PROBE.counted
+              ? `The AI-image probe gives ${Math.round(ai.p_ai * 100)}% that ${m.type === "video" ? "a frame of the video" : "the image"} was generated.`
+              : `The AI-image probe gives ${Math.round(ai.p_ai * 100)}%, shown but not counted: ${AI_PROBE.why}`,
+            postIds: [m.postId],
+          }),
+        );
+      const ocr = left() ? await step("claim_check", "ocr", name, "read words in the image", () => tools.ocr(m.src), (r) => (r.words ? `${r.words} words (confidence ${r.confidence}): ${quote(r.text, 50)}` : "no words")) : null;
+      if (ocr && ocr.words >= 4 && ocr.confidence >= 60) {
+        // Words changed against an earlier near-identical image: someone edited the text.
+        const prev = nd?.matches.find((x) => x.cosine >= 0.9 && media.get(x.id) && media.get(x.id)!.t < m.t);
+        if (prev && left()) {
+          const p = media.get(prev.id)!;
+          const before = await step("claim_check", "ocr", p.src.split(/[\\/]/).pop()!, "read words in the earlier copy", () => tools.ocr(p.src), (r) => (r.words ? `${r.words} words: ${quote(r.text, 50)}` : "no words"));
+          if (before && before.words >= 4) {
+            const overlap = wordOverlap(before.text, ocr.text);
+            if (overlap < 0.75)
+              add(
+                evidence({
+                  id: "media_forensics:image_text_changed",
+                  agent: "media_forensics",
+                  signal: "image_text_changed",
+                  value: Math.round(overlap * 100) / 100,
+                  direction: "supports_false",
+                  strength: 0.8,
+                  status: "ok",
+                  reason: `The same image appeared earlier with different words: ${quote(before.text, 70)} became ${quote(ocr.text, 70)}.`,
+                  postIds: [p.postId, m.postId],
+                }),
+              );
+          }
+        }
+        if (left()) await claimCheckText(ocr.text, "ocr", name, m.postId);
+      }
+      const meta = left() ? await step("provenance", "metadata", name, "camera metadata and C2PA", () => tools.metadata(m.src), (r) => (r.c2pa.present ? `C2PA from ${r.c2pa.claimGenerator ?? "unknown"}` : Object.keys(r.exif).some((k) => /Make|Model|Software|Date/.test(k)) ? "camera metadata present" : "no camera metadata, no C2PA")) : null;
+      if (meta) {
+        const gen = meta.c2pa.claimGenerator ?? "";
+        const aiMade = meta.c2pa.present && (/firefly|dall|openai|midjourney|stable|imagen|gemini|runway|sora/i.test(gen) || (meta.c2pa.actions ?? []).some((a) => /trainedAlgorithmic|c2pa\.created/.test(a ?? "")) && /ai|gen/i.test(gen));
+        const software = String(meta.exif.Software ?? meta.exif.CreatorTool ?? "");
+        add(
+          evidence({
+            id: `provenance:c2pa:${m.sha.slice(0, 12)}`,
+            agent: "provenance",
+            signal: "c2pa",
+            value: meta.c2pa.present ? gen || "present" : "absent",
+            direction: aiMade ? "supports_false" : meta.c2pa.present && meta.c2pa.valid ? "supports_true" : "neutral",
+            strength: aiMade ? 0.75 : meta.c2pa.present && meta.c2pa.valid ? 0.3 : 0,
+            status: "ok",
+            reason: aiMade
+              ? `The file's content credentials say a generator made it (${gen}).`
+              : meta.c2pa.present
+                ? `The file carries content credentials from ${gen || "an unnamed tool"}${meta.c2pa.valid ? ", and they check out" : ", but they do not validate"}.`
+                : `No content credentials${software ? `; the metadata names ${software}` : " and no camera metadata"}. Most shared files lose both, so this says little.`,
+            postIds: [m.postId],
+          }),
+        );
+      }
+    }
+    if (m.type === "video") {
+      for (const sig of ["face_swap", "lip_sync"]) add(notChecked("media_forensics", sig, `${sig === "face_swap" ? "Face-swap" : "Lip-sync"} checks on video ${FINALE}.`, [m.postId]));
+      trace.push({ i: trace.length + 1, agent: "media_forensics", tool: "face_swap, lip_sync", on: name, input: "faces in the keyframes", output: `not checked: ${FINALE}`, status: "not_checked", ms: 0 });
+    }
+    if (m.type === "video" || m.type === "audio") {
+      const tr = left() ? await step("claim_check", "transcript", name, "speech to text", () => tools.transcript(m.src), (r) => (r.text ? `${r.lang}: ${quote(r.text, 60)}` : "no speech")) : null;
+      if (tr && tr.text) await claimCheckText(tr.text, "transcript", name, m.postId);
+    }
+    if (m.type === "audio") {
+      add(notChecked("media_forensics", "synthetic_voice", `The synthetic-voice check ${FINALE}.`, [m.postId]));
+      trace.push({ i: trace.length + 1, agent: "media_forensics", tool: "synthetic_voice", on: name, input: "4-second windows", output: `not checked: ${FINALE}`, status: "not_checked", ms: 0 });
+    }
+  }
+  return { evidence: [...ev.values()], trace };
+}
