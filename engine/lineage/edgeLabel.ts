@@ -51,9 +51,13 @@ export function labelEdge(parent: EnginePost, child: EnginePost): MutationLabel[
     else labels.push("reencode");
   }
 
-  if (cp.lang !== pp.lang) {
+  const pText = Boolean(pp.text.trim());
+  const cText = Boolean(cp.text.trim());
+  // A photo shared on its own, without words, changes no words: no translation, no new caption.
+  // (A language is only read from words, so an empty post's language means nothing.)
+  if (pText && cText && cp.lang !== pp.lang) {
     labels.push("translation");
-  } else if (pp.text.trim() && cp.text.trim()) {
+  } else if (pText && cText) {
     const pd = dateTokens(pp.text).join("|");
     const cd = dateTokens(cp.text).join("|");
     const dist = tokenDistance(pp.text, cp.text);
@@ -63,7 +67,8 @@ export function labelEdge(parent: EnginePost, child: EnginePost): MutationLabel[
     if (pd !== cd && pd && cd && stripped <= 0.5) labels.push("date_edit");
     // A different caption beyond the date itself.
     if (stripped > 0.35 && dist > 0.35) labels.push("recaption");
-  } else if (!pp.text.trim() !== !cp.text.trim()) {
+  } else if (!pText && cText) {
+    // A bare photo given a caption: the words are new.
     labels.push("recaption");
   }
 

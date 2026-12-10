@@ -32,6 +32,17 @@ describe("labelEdge", () => {
     expect(labelEdge(parent, reenc)).toEqual(["reencode"]);
     expect(labelEdge(parent, ep({ text: "same", axis: 0, images: [base] }))).toEqual(["copy"]);
   });
+  it("labels a photo dropped again without words as a copy, not a translation or a new caption", () => {
+    // Bug: a seed photo re-dropped with no caption read as "Translated" (an empty post counts as English) or "Re-captioned".
+    const base = { sha256: "a".repeat(64), phash: 0n, variants: [0n], aspect: 1.333 };
+    const hindi = ep({ text: "ओल्ड पोर्ट के पास नावें पलटीं, 40 मछुआरे लापता", lang: "hi", axis: 0, images: [base] });
+    const english = ep({ text: "Boats capsized off Old Port, 40 fishermen missing", axis: 0, images: [base] });
+    const bare = () => ep({ text: "", lang: "en", axis: 0, images: [base] });
+    expect(labelEdge(hindi, bare())).toEqual(["copy"]);
+    expect(labelEdge(english, bare())).toEqual(["copy"]);
+    // The other way round the words are new: a bare photo given a caption is re-captioned.
+    expect(labelEdge(bare(), english)).toEqual(["recaption"]);
+  });
 });
 
 describe("buildLineage", () => {
