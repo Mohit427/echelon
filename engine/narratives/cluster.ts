@@ -49,6 +49,19 @@ export const DEFAULT_CLUSTER_CONFIG: ClusterConfig = {
   anchorMinMembers: 3,
 };
 
+/**
+ * For feeds read with names learned from the words (engine/narratives/autonames.ts): a city's
+ * own place and agency names turn up in many unrelated stories, so a shared name counts for
+ * less and meaning for more. Tuned on the dev feed (scripts/tune-cluster.ts), checked on validation.
+ */
+export const FEED_CLUSTER_CONFIG: ClusterConfig = {
+  ...DEFAULT_CLUSTER_CONFIG,
+  wEmbedding: 0.6,
+  wEntity: 0.1,
+  cosFloor: 0.85,
+  joinThreshold: 0.4,
+};
+
 export interface NarrativeState {
   id: string;
   status: "candidate" | "active" | "merged";

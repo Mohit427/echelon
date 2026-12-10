@@ -17,8 +17,10 @@ export interface FeatureTools {
   embed(text: string): Promise<Float32Array | null>;
   /** Place, organisation, event and topic names in the words. */
   link(text: string): string[];
-  /** Fingerprints of one image (or a video's keyframe), or null when its bytes cannot be read. */
+  /** Fingerprints of one image, or null when its bytes cannot be read. */
   image?(src: string, mediaId: string): Promise<ImageFeature | null>;
+  /** Fingerprints of a video's keyframe, or null when it cannot be decoded. */
+  video?(src: string, mediaId: string): Promise<ImageFeature | null>;
 }
 
 export interface Ingested {
@@ -80,15 +82,16 @@ export async function ingestItems(engine: EchelonEngine, items: FeedItem[], tool
   for (const item of items.slice().sort((a, b) => Date.parse(a.t) - Date.parse(b.t))) {
     const notes: string[] = [];
     const images: ImageFeature[] = [];
-    if (tools.image)
-      for (const [i, m] of item.media.entries()) {
-        if (m.type !== "image") continue;
-        const f = await tools.image(m.src, `${item.id}-m${i}`).catch(() => null);
-        if (f) images.push(f);
-        else notes.push(`Could not read the image ${m.src}, so it has no fingerprint.`);
+    for (const [i, m] of item.media.entries()) {
+      const read = m.type === "image" ? tools.image : m.type === "video" ? tools.video : undefined;
+      if (!read) {
+        notes.push(`The ${m.type} ${m.src} is not fingerprinted yet (${m.type === "audio" ? "voice checks come with the tool service" : "no reader on this host"}).`);
+        continue;
       }
-    const nonImage = item.media.filter((m) => m.type !== "image");
-    if (nonImage.length) notes.push(`${nonImage.map((m) => m.type).join(" and ")} is not fingerprinted yet (keyframes and audio come with the tool service).`);
+      const f = await read(m.src, `${item.id}-m${i}`).catch(() => null);
+      if (f) images.push(f);
+      else notes.push(`Could not read the ${m.type} ${m.src}, so it has no fingerprint.`);
+    }
     let embedding = item.text.trim() ? await tools.embed(item.text).catch(() => null) : null;
     if (item.text.trim() && !embedding) notes.push("The meaning model could not run, so only fingerprints and names were compared.");
     embedding ??= new Float32Array(tools.dim);

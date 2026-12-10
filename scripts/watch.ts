@@ -18,21 +18,16 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import sharp from "sharp";
 import { adaptFeed, readMediaFolder, guessMapping } from "../engine/feed/adapter";
 import type { FeedMapping } from "../engine/feed/schema";
-import { ingestItems, type FeatureTools } from "../engine/feed/ingest";
-import { EchelonEngine } from "../engine/runtime/engine";
-import { EntityLinker } from "../engine/narratives/entities";
+import { ingestItems } from "../engine/feed/ingest";
 import { buildJourney } from "../engine/lineage/journey";
 import { verifyStory } from "../engine/router/router";
-import { cropVariantHashes, dhash64, phash64, trimUniformBorders } from "../engine/fingerprint/image";
 import { WatchLoop, summarizeCoverage, type WatchSource } from "../engine/watch/loop";
 import { fileStateStore, fileTailSource, folderSource } from "../engine/watch/node";
 import { httpSource } from "../engine/watch/sources";
-import { GAZETTEER } from "../simulator/world";
+import { emptyEngine, nodeTools, ROOT } from "./lib/pipeline";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
 const opt = (k: string) => {
   const i = args.indexOf(`--${k}`);
@@ -71,28 +66,9 @@ async function main() {
     }
   }
 
-  // ── Tools: the meaning model, names, image fingerprints ──
-  const linker = new EntityLinker(GAZETTEER);
-  type Extract = (t: string, o: object) => Promise<{ data: Float32Array }>;
-  const extractor: Extract | null = flag("no-model")
-    ? null
-    : ((await (await import("@huggingface/transformers")).pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8" })) as unknown as Extract);
-  const tools: FeatureTools = {
-    dim: 384,
-    embed: async (t) => (extractor ? Float32Array.from((await extractor("query: " + t, { pooling: "mean", normalize: true })).data) : null),
-    link: (t) => linker.link(t),
-    image: async (src, mediaId) => {
-      const bytes = /^https?:/.test(src) ? Buffer.from(await (await fetch(src, { signal: AbortSignal.timeout(8000) })).arrayBuffer()) : fs.readFileSync(src);
-      const { data, info } = await sharp(bytes).grayscale().raw().toBuffer({ resolveWithObject: true });
-      const gray = trimUniformBorders({ width: info.width, height: info.height, data: new Uint8Array(data) });
-      const { createHash } = await import("node:crypto");
-      return { mediaId, sha256: createHash("sha256").update(bytes).digest("hex"), phash: phash64(gray), dhash: dhash64(gray), variants: cropVariantHashes(gray), aspect: gray.width / gray.height };
-    },
-  };
-
-  // ── An engine with no seed: everything it knows comes from this feed ──
-  const empty = { simStart: new Date().toISOString(), simEnd: new Date().toISOString(), accounts: [], posts: [] };
-  const engine = new EchelonEngine(empty, { model: "Xenova/multilingual-e5-small", dim: 384, scale: 1, order: [], posts: {}, images: {} }, new Int8Array(0));
+  // ── Tools and an engine with no seed: the same pipeline the eval harness scores ──
+  const tools = await nodeTools({ model: !flag("no-model"), mediaBase: isDir ? feed : isUrl ? ROOT : path.dirname(path.resolve(feed)) });
+  const engine = emptyEngine();
   const archive = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/hash-index.json"), "utf8"));
   const factChecks = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/factchecks.json"), "utf8")).records;
 
@@ -110,7 +86,7 @@ async function main() {
     source,
     async (items, feedNow) => {
       const res = await ingestItems(engine, items, tools);
-    fs.appendFileSync(logPath, items.map((i) => JSON.stringify(i)).join("\n") + "\n");
+      fs.appendFileSync(logPath, items.map((i) => JSON.stringify(i)).join("\n") + "\n");
       for (const r of res) for (const n of r.notes) console.log(`  · ${r.item.id}: ${n}`);
       // Every story these items touched is verified again, as a whole.
       const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
