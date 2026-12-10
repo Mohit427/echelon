@@ -46,3 +46,19 @@ describe("seed data", () => {
     for (const s of engine.narratives().slice(0, 10)) Narrative.parse(engine.narrative(s.id));
   });
 });
+
+describe("the call over the verdict kinds", () => {
+  it("maps every kind to one of four calls, and abstaining always needs a human", async () => {
+    const { callOf } = await import("../contracts/call");
+    const { VerdictLabel } = await import("../contracts/verdict");
+    expect(callOf("coordinated_campaign", false)).toBe("fake");
+    expect(callOf("synthetic_media", false)).toBe("fake");
+    expect(callOf("manipulated_media", false)).toBe("fake");
+    expect(callOf("false_claim", false)).toBe("fake");
+    expect(callOf("false_claim", false, "misleading")).toBe("misleading");
+    expect(callOf("missing_context", false)).toBe("misleading");
+    expect(callOf("likely_authentic", false)).toBe("looks_real");
+    expect(callOf("unverified", false)).toBe("needs_human");
+    for (const l of VerdictLabel.options) expect(callOf(l, true)).toBe("needs_human");
+  });
+});
