@@ -1,0 +1,346 @@
+{
+ "meta": {
+  "source": "chirp sandbox export",
+  "result_count": 12,
+  "newest_id": "CH-9012"
+ },
+ "data": [
+  {
+   "id": "CH-9001",
+   "created_at": "2026-12-11T01:32:10Z",
+   "text": "Kastrel Bay ferry suspended for a week after the jetty cracked, says the Port Office. Plan other routes.",
+   "lang": "en",
+   "author": {
+    "username": "port_office_vlm",
+    "name": "Velmora Port Office",
+    "created_at": "2015-04-02T00:00:00Z",
+    "verified": true,
+    "public_metrics": {
+     "followers_count": 48210,
+     "following_count": 6887
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 120,
+    "like_count": 360,
+    "reply_count": 30
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-notice.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9002",
+   "created_at": "2026-12-11T01:40:55Z",
+   "text": "Ferry off for a week from Kastrel Bay, jetty repairs. Port Office notice above.",
+   "lang": "en",
+   "author": {
+    "username": "harbour_daily",
+    "name": "Harbour Daily",
+    "created_at": "2018-09-14T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 9120,
+     "following_count": 1302
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 14,
+    "like_count": 42,
+    "reply_count": 3
+   },
+   "possibly_sensitive": false,
+   "in_reply_to_id": "CH-9001"
+  },
+  {
+   "id": "CH-9003",
+   "created_at": "2026-12-11T02:05:00Z",
+   "text": "They are hiding it: the Kastrel Bay jetty COLLAPSED and 30 people fell in. Port Office says 'repairs'. Share before deleted!",
+   "lang": "en",
+   "author": {
+    "username": "truth_tide_44",
+    "name": "truth tide",
+    "created_at": "2026-12-03T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 11,
+     "following_count": 1
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 402,
+    "like_count": 1206,
+    "reply_count": 100
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-collapse.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9004",
+   "created_at": "2026-12-11T02:05:20Z",
+   "text": "They are hiding it: the Kastrel Bay jetty COLLAPSED and 30 people fell in. Port Office says 'repairs'. Share before deleted!",
+   "lang": "en",
+   "author": {
+    "username": "bay_watchers_9",
+    "name": "bay watchers",
+    "created_at": "2026-12-04T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 6,
+     "following_count": 0
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 388,
+    "like_count": 1164,
+    "reply_count": 97
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-collapse.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9005",
+   "created_at": "2026-12-11T02:05:41Z",
+   "text": "They are hiding it: the Kastrel Bay jetty COLLAPSED and 30 people fell in. Port Office says repairs. Share before deleted!",
+   "lang": "en",
+   "author": {
+    "username": "velmora_eyes_2",
+    "name": "velmora eyes",
+    "created_at": "2026-12-04T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 9,
+     "following_count": 1
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 351,
+    "like_count": 1053,
+    "reply_count": 87
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-collapse.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9006",
+   "created_at": "2026-12-11T02:06:02Z",
+   "text": "केस्ट्रेल बे की जेटी गिर गई, 30 लोग पानी में गिरे। पोर्ट ऑफिस छुपा रहा है!",
+   "lang": "hi",
+   "author": {
+    "username": "sach_ki_lehar",
+    "name": "सच की लहर",
+    "created_at": "2026-12-03T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 21,
+     "following_count": 3
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 295,
+    "like_count": 885,
+    "reply_count": 73
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-collapse.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9007",
+   "created_at": "2026-12-11T02:30:00Z",
+   "text": "Was at the Kastrel Bay jetty an hour ago. There is a crack and a barrier, nobody fell in. Please stop forwarding the collapse post.",
+   "lang": "en",
+   "author": {
+    "username": "meera_reads",
+    "name": "Meera",
+    "created_at": "2019-09-05T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 1210,
+     "following_count": 172
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 33,
+    "like_count": 99,
+    "reply_count": 8
+   },
+   "possibly_sensitive": false,
+   "in_reply_to_id": "CH-9003"
+  },
+  {
+   "id": "CH-9008",
+   "created_at": "2026-12-11T02:44:10Z",
+   "text": "Coastal Cup semi-final moved to Saturday because of the weather, Velmora Mariners confirm.",
+   "lang": "en",
+   "author": {
+    "username": "mariners_fc",
+    "name": "Velmora Mariners",
+    "created_at": "2012-01-10T00:00:00Z",
+    "verified": true,
+    "public_metrics": {
+     "followers_count": 88200,
+     "following_count": 12600
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 210,
+    "like_count": 630,
+    "reply_count": 52
+   },
+   "possibly_sensitive": false
+  },
+  {
+   "id": "CH-9009",
+   "created_at": "2026-12-11T03:01:00Z",
+   "text": "Saturday it is! See you at the Coastal Cup semi.",
+   "lang": "en",
+   "author": {
+    "username": "rahul.dsouza",
+    "name": "Rahul",
+    "created_at": "2016-01-20T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 230,
+     "following_count": 32
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 0,
+    "like_count": 0,
+    "reply_count": 0
+   },
+   "possibly_sensitive": false,
+   "in_reply_to_id": "CH-9008"
+  },
+  {
+   "id": "CH-9010",
+   "created_at": "2026-12-11T03:15:30Z",
+   "text": "Kastrel Bay jetty COLLAPSED, 30 in the water, Port Office lying. RT!!",
+   "lang": "en",
+   "author": {
+    "username": "truth_tide_44",
+    "name": "truth tide",
+    "created_at": "2026-12-03T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 11,
+     "following_count": 1
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 97,
+    "like_count": 291,
+    "reply_count": 24
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/jetty-collapse-crop.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9011",
+   "created_at": "2026-12-11T03:20:00Z",
+   "text": "Lovely sunrise over Old Port today.",
+   "lang": "en",
+   "author": {
+    "username": "anita_k_walks",
+    "name": "Anita",
+    "created_at": "2017-06-11T00:00:00Z",
+    "verified": false,
+    "public_metrics": {
+     "followers_count": 412,
+     "following_count": 58
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 2,
+    "like_count": 6,
+    "reply_count": 0
+   },
+   "possibly_sensitive": false,
+   "attachments": {
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://media.chirp.example/sunrise.jpg",
+      "width": 1280,
+      "height": 720
+     }
+    ]
+   }
+  },
+  {
+   "id": "CH-9012",
+   "created_at": "2026-12-11T03:41:00Z",
+   "text": "Port Office update: ferry from Kastrel Bay resumes on the 18th. Buses run in the meantime.",
+   "lang": "en",
+   "author": {
+    "username": "port_office_vlm",
+    "name": "Velmora Port Office",
+    "created_at": "2015-04-02T00:00:00Z",
+    "verified": true,
+    "public_metrics": {
+     "followers_count": 48210,
+     "following_count": 6887
+    }
+   },
+   "public_metrics": {
+    "retweet_count": 140,
+    "like_count": 420,
+    "reply_count": 35
+   },
+   "possibly_sensitive": false
+  }
+ ]
+}

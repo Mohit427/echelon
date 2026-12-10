@@ -1,0 +1,11 @@
+msg_id,sent_at,group,sender,sender_joined,message,forwarded_times,msg_type,attachment,lang
+RL-501,2026-12-11T07:02:00+05:30,Velmora Residents 3,jan_awaaz_vlm,2026-11-29,"URGENT: Kastrel Bay jetty collapsed, 30 people in the water, Port Office hiding it. Forward to all groups!",42,forwarded,,en
+RL-502,2026-12-11T07:02:40+05:30,Ashvali Parents,jan_awaaz_vlm,2026-11-29,"URGENT: Kastrel Bay jetty collapsed, 30 people in the water, Port Office hiding it. Forward to all groups!",42,forwarded,,en
+RL-503,2026-12-11T07:03:05+05:30,Old Port Traders,tannery_voice88,2026-11-27,"URGENT: Kastrel Bay jetty collapsed, 30 people in the water, Port Office hiding it. Forward to all groups!",40,forwarded,,en
+RL-504,2026-12-11T07:10:00+05:30,Velmora Residents 3,priya_m,2017-02-11,Is this true? My uncle takes that ferry.,0,text,,en
+RL-505,2026-12-11T07:21:00+05:30,Velmora Residents 3,port_office_vlm,2015-04-02,Port Office: the Kastrel Bay jetty has a crack and is closed for repairs. Nobody was hurt. Ferry resumes on the 18th.,3,text,notice-18th.jpg,en
+RL-506,2026-12-11T07:30:00+05:30,Dunmere Ridge Walkers,sach_ki_lehar,2026-12-03,"केस्ट्रेल बे जेटी हादसा: 30 लोग लापता, सरकार चुप। सबको भेजो!",37,forwarded,,hi
+RL-507,2026-12-11T07:31:00+05:30,Dunmere Ridge Walkers,sach_ki_lehar,2026-12-03,,12,voice,jetty-voice-note.ogg,hi
+RL-508,2026-12-11T07:45:00+05:30,Ashvali Parents,neha_t,2018-07-30,"Reminder: the school sports day in Ashvali is on Friday, bring water bottles.",1,text,,en
+RL-509,2026-12-11T08:05:00+05:30,Old Port Traders,fisher_coop,2013-05-19,"Fishing co-op: boats are going out as usual today, the jetty crack does not affect the north harbour.",5,text,,en
+RL-510,2026-12-11T08:20:00+05:30,Velmora Residents 3,bazaar_bachao,2026-11-27,"Kastrel Bay jetty collapse: Port Office lying, 30 in water. Forward!!",39,forwarded,,en
