@@ -124,6 +124,10 @@ export interface FeedOptions {
   noise?: number;
   /** Mark every story as seen by the builders (false for heldout templates). */
   seen?: boolean;
+  /** The generated image for the AI-image story: a file, its generator, and what it shows. */
+  generated?: { file: string; generator: string; subject: string; subject_hi: string };
+  /** Camera photos (CC0) for real stories, used in order. */
+  realPhotos?: string[];
 }
 
 export function generateFeed(o: FeedOptions): GeneratedFeed {
@@ -169,12 +173,14 @@ export function generateFeed(o: FeedOptions): GeneratedFeed {
 
   // Places are dealt out so two stories rarely share one.
   const places = shuffle(rng, o.world.places.slice());
-  const baseNames = ["flood", "boats", "bridge", "landslide"];
+  const realPhotos = (o.realPhotos ?? ["bridge", "substation", "tower", "landslide"]).slice();
+  // Real stories show real camera photos; a made-up scene would rightly look synthetic to the AI-image probe.
+  const realBase = () => `cc0:${realPhotos.shift() ?? "landslide"}`;
 
   templates.forEach((tpl, si) => {
     const sid = `${p}-S${String(si + 1).padStart(2, "0")}`;
     const place = places[si % places.length];
-    const slots = slotsFor(o.world, rng, place);
+    const slots = { ...slotsFor(o.world, rng, place), subject: o.generated?.subject ?? "something strange", subject_hi: o.generated?.subject_hi ?? "कुछ अजीब" };
     const sStart = start + randInt(rng, 10, Math.max(20, (o.hours ?? 6) * 60 - tpl.span - 30)) * MIN;
     const count = randInt(rng, tpl.count[0], tpl.count[1]);
     const ids: string[] = [];
@@ -200,9 +206,9 @@ export function generateFeed(o: FeedOptions): GeneratedFeed {
       variants.push({ src: q, type: "image", augment: ["recompress"] }, { src: s, type: "image", augment: ["resize", "recompress"] });
     };
     if (plan.kind === "photo") {
-      mainMedia = { src: photo(tag, procBase), type: "image" };
+      mainMedia = { src: photo(tag, tpl.truth === "real" ? realBase() : procBase), type: "image" };
     } else if (plan.kind === "old_photo") {
-      const base = `cc0:${baseNames[si % 2 === 0 ? 0 : 3]}`;
+      const base = "cc0:flood";
       const src = photo(`${tag}-old`, base);
       mainMedia = { src, type: "image" };
       addRecompressed(src, media[src]);
@@ -238,11 +244,17 @@ export function generateFeed(o: FeedOptions): GeneratedFeed {
       mainMedia = { src: ph, type: plan.media };
       generator = plan.generator;
       placeholder = true;
+    } else if (plan.kind === "generated") {
+      if (!o.generated) throw new Error(`${tpl.id} needs FeedOptions.generated`);
+      const src = photo(`${tag}-gen`, `file:${o.generated.file}`);
+      mainMedia = { src, type: "image" };
+      addRecompressed(src, media[src]);
+      generator = o.generated.generator;
     } else if (plan.kind === "blurry_photo") {
-      mainMedia = { src: photo(tag, procBase, [{ op: "blur", sigma: 6 }, { op: "jpeg", quality: 50 }]), type: "image" };
+      mainMedia = { src: photo(tag, realBase(), [{ op: "blur", sigma: 6 }, { op: "jpeg", quality: 50 }]), type: "image" };
     } else if (plan.kind === "real_video") {
       const v = `media/${tag}.mp4`;
-      media[v] = { kind: "video", still: { kind: "photo", base: procBase, ops: [] }, compressed: plan.compressed };
+      media[v] = { kind: "video", still: { kind: "photo", base: realBase(), ops: [] }, compressed: plan.compressed };
       mainMedia = { src: v, type: "video" };
     }
     const share = "share" in plan ? plan.share : 0;

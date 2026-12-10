@@ -1,0 +1,29 @@
+{
+  "clip": {
+    "arch": "ViT-B-32",
+    "pretrained": "openai",
+    "repo": "timm/vit_base_patch32_clip_224.openai",
+    "revision": null,
+    "version": "CLIP ViT-B/32 (OpenAI weights)",
+    "licence": "MIT"
+  },
+  "whisper": {
+    "repo": "Systran/faster-whisper-small",
+    "revision": null,
+    "version": "faster-whisper small int8",
+    "licence": "MIT"
+  },
+  "tesseract": {
+    "version": "5.4.0.20240606 (UB Mannheim build), tessdata_best eng+hin",
+    "licence": "Apache-2.0"
+  },
+  "exiftool": {
+    "version": "13.67",
+    "sha256": "659efe69bd57751854193c1a05d40f09489db82d9b8157ae95754a0c2ff0d182",
+    "licence": "Artistic/GPL"
+  },
+  "c2pa": {
+    "version": "c2pa-python",
+    "licence": "MIT/Apache-2.0"
+  }
+}

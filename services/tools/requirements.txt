@@ -1,0 +1,14 @@
+# Tool service (CPU). Install: py -3.12 -m venv services/tools/.venv && services/tools/.venv/Scripts/pip install -r services/tools/requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.*
+open_clip_torch==2.*
+faster-whisper==1.*
+faiss-cpu==1.*
+fastapi==0.*
+uvicorn==0.*
+c2pa-python==0.*
+pytesseract==0.3.*
+pillow
+numpy
+scikit-learn
+python-multipart

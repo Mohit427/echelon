@@ -2881,10 +2881,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0256": {
    "story": "DEV-S10",
@@ -2892,10 +2892,13 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "resize",
+    "recompress"
+   ],
+   "placeholder": false
   },
   "DEV-0257": {
    "story": "DEV-S10",
@@ -2903,20 +2906,25 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "resize",
+    "recompress"
+   ],
+   "placeholder": false
   },
   "DEV-0258": {
    "story": "DEV-S10",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": null,
+   "generator": "ADM",
    "edit": null,
-   "augment": [],
+   "augment": [
+    "recompress"
+   ],
    "placeholder": false
   },
   "DEV-0259": {
@@ -2925,10 +2933,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0260": {
    "story": "DEV-S10",
@@ -2936,10 +2944,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "DEV-0261": {
    "story": "DEV-S10",
@@ -2947,16 +2957,16 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0262": {
    "story": "DEV-S10",
-   "truth": "fake",
+   "truth": "real",
    "mediaType": "text",
-   "fakeType": "ai_image",
+   "fakeType": null,
    "hardReal": null,
    "generator": null,
    "edit": null,
@@ -2966,13 +2976,13 @@
   "DEV-0263": {
    "story": "DEV-S10",
    "truth": "fake",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0264": {
    "story": "DEV-S10",
@@ -2980,32 +2990,32 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0265": {
    "story": "DEV-S10",
    "truth": "fake",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0266": {
    "story": "DEV-S10",
    "truth": "fake",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0267": {
    "story": "DEV-S10",
@@ -3013,45 +3023,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0268": {
-   "story": "DEV-S10",
-   "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
-   "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
-  "DEV-0269": {
-   "story": "DEV-S10",
-   "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
-   "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
-  "DEV-0270": {
-   "story": "DEV-S10",
-   "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
-   "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
-  "DEV-0271": {
    "story": "DEV-S10",
    "truth": "real",
    "mediaType": "text",
@@ -3062,13 +3039,51 @@
    "augment": [],
    "placeholder": false
   },
+  "DEV-0269": {
+   "story": "DEV-S10",
+   "truth": "fake",
+   "mediaType": "image",
+   "fakeType": "ai_image",
+   "hardReal": null,
+   "generator": "ADM",
+   "edit": null,
+   "augment": [],
+   "placeholder": false
+  },
+  "DEV-0270": {
+   "story": "DEV-S10",
+   "truth": "fake",
+   "mediaType": "image",
+   "fakeType": "ai_image",
+   "hardReal": null,
+   "generator": "ADM",
+   "edit": null,
+   "augment": [
+    "resize",
+    "recompress"
+   ],
+   "placeholder": false
+  },
+  "DEV-0271": {
+   "story": "DEV-S10",
+   "truth": "fake",
+   "mediaType": "image",
+   "fakeType": "ai_image",
+   "hardReal": null,
+   "generator": "ADM",
+   "edit": null,
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
+  },
   "DEV-0272": {
    "story": "DEV-S10",
-   "truth": "real",
-   "mediaType": "text",
-   "fakeType": null,
+   "truth": "fake",
+   "mediaType": "image",
+   "fakeType": "ai_image",
    "hardReal": null,
-   "generator": null,
+   "generator": "ADM",
    "edit": null,
    "augment": [],
    "placeholder": false
@@ -3079,10 +3094,13 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "ADM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "resize",
+    "recompress"
+   ],
+   "placeholder": false
   },
   "DEV-0274": {
    "story": "DEV-S11",
@@ -3098,13 +3116,13 @@
   "DEV-0275": {
    "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0276": {
    "story": "DEV-S11",
@@ -3131,24 +3149,24 @@
   "DEV-0278": {
    "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0279": {
    "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0280": {
    "story": "DEV-S11",
@@ -3164,13 +3182,13 @@
   "DEV-0281": {
    "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "DEV-0282": {
    "story": "DEV-S11",
@@ -3250,23 +3268,23 @@
    "placeholder": true
   },
   "DEV-0289": {
-   "story": "DEV-S12",
+   "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "audio",
-   "fakeType": "cloned_voice_note",
+   "mediaType": "video",
+   "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": "pending: voice clone of a consenting team member",
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
    "placeholder": true
   },
   "DEV-0290": {
-   "story": "DEV-S12",
+   "story": "DEV-S11",
    "truth": "fake",
-   "mediaType": "audio",
-   "fakeType": "cloned_voice_note",
+   "mediaType": "video",
+   "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": "pending: voice clone of a consenting team member",
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
    "placeholder": true
@@ -3307,13 +3325,13 @@
   "DEV-0294": {
    "story": "DEV-S12",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "audio",
    "fakeType": "cloned_voice_note",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: voice clone of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0295": {
    "story": "DEV-S12",
@@ -3351,17 +3369,6 @@
   "DEV-0298": {
    "story": "DEV-S12",
    "truth": "fake",
-   "mediaType": "text",
-   "fakeType": "cloned_voice_note",
-   "hardReal": null,
-   "generator": null,
-   "edit": null,
-   "augment": [],
-   "placeholder": false
-  },
-  "DEV-0299": {
-   "story": "DEV-S12",
-   "truth": "fake",
    "mediaType": "audio",
    "fakeType": "cloned_voice_note",
    "hardReal": null,
@@ -3369,6 +3376,17 @@
    "edit": null,
    "augment": [],
    "placeholder": true
+  },
+  "DEV-0299": {
+   "story": "DEV-S12",
+   "truth": "fake",
+   "mediaType": "text",
+   "fakeType": "cloned_voice_note",
+   "hardReal": null,
+   "generator": null,
+   "edit": null,
+   "augment": [],
+   "placeholder": false
   },
   "DEV-0300": {
    "story": "DEV-S12",
@@ -3405,6 +3423,28 @@
   },
   "DEV-0303": {
    "story": "DEV-S12",
+   "truth": "fake",
+   "mediaType": "audio",
+   "fakeType": "cloned_voice_note",
+   "hardReal": null,
+   "generator": "pending: voice clone of a consenting team member",
+   "edit": null,
+   "augment": [],
+   "placeholder": true
+  },
+  "DEV-0304": {
+   "story": "DEV-S12",
+   "truth": "fake",
+   "mediaType": "audio",
+   "fakeType": "cloned_voice_note",
+   "hardReal": null,
+   "generator": "pending: voice clone of a consenting team member",
+   "edit": null,
+   "augment": [],
+   "placeholder": true
+  },
+  "DEV-0305": {
+   "story": "DEV-S12",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
@@ -3414,49 +3454,27 @@
    "augment": [],
    "placeholder": false
   },
-  "DEV-0304": {
-   "story": "DEV-S13",
-   "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "lip_sync_video",
-   "hardReal": null,
-   "generator": "pending: lip-sync of a consenting team member",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
-  "DEV-0305": {
-   "story": "DEV-S13",
-   "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "lip_sync_video",
-   "hardReal": null,
-   "generator": "pending: lip-sync of a consenting team member",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
   "DEV-0306": {
    "story": "DEV-S13",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0307": {
    "story": "DEV-S13",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0308": {
    "story": "DEV-S13",
@@ -3494,13 +3512,13 @@
   "DEV-0311": {
    "story": "DEV-S13",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0312": {
    "story": "DEV-S13",
@@ -3549,17 +3567,6 @@
   "DEV-0316": {
    "story": "DEV-S13",
    "truth": "fake",
-   "mediaType": "text",
-   "fakeType": "lip_sync_video",
-   "hardReal": null,
-   "generator": null,
-   "edit": null,
-   "augment": [],
-   "placeholder": false
-  },
-  "DEV-0317": {
-   "story": "DEV-S13",
-   "truth": "fake",
    "mediaType": "video",
    "fakeType": "lip_sync_video",
    "hardReal": null,
@@ -3567,6 +3574,17 @@
    "edit": null,
    "augment": [],
    "placeholder": true
+  },
+  "DEV-0317": {
+   "story": "DEV-S13",
+   "truth": "fake",
+   "mediaType": "text",
+   "fakeType": "lip_sync_video",
+   "hardReal": null,
+   "generator": null,
+   "edit": null,
+   "augment": [],
+   "placeholder": false
   },
   "DEV-0318": {
    "story": "DEV-S13",
@@ -3593,13 +3611,13 @@
   "DEV-0320": {
    "story": "DEV-S13",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "DEV-0321": {
    "story": "DEV-S13",
@@ -3670,7 +3688,7 @@
   "DEV-0327": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3703,7 +3721,7 @@
   "DEV-0330": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3714,7 +3732,7 @@
   "DEV-0331": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3725,7 +3743,7 @@
   "DEV-0332": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3736,7 +3754,7 @@
   "DEV-0333": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3758,7 +3776,7 @@
   "DEV-0335": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3813,7 +3831,7 @@
   "DEV-0340": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3835,7 +3853,7 @@
   "DEV-0342": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3857,7 +3875,7 @@
   "DEV-0344": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3868,7 +3886,7 @@
   "DEV-0345": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3879,7 +3897,7 @@
   "DEV-0346": {
    "story": "DEV-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -4108,22 +4126,22 @@
    "placeholder": false
   },
   "DEV-0367": {
-   "story": "DEV-S15",
+   "story": "DEV-S16",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": null,
+   "hardReal": "real_alarming_news",
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "DEV-0368": {
-   "story": "DEV-S15",
+   "story": "DEV-S16",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": null,
+   "hardReal": "real_alarming_news",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4405,22 +4423,22 @@
    "placeholder": false
   },
   "DEV-0394": {
-   "story": "DEV-S16",
+   "story": "DEV-S17",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": "real_alarming_news",
+   "hardReal": "blurry_real_photo",
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "DEV-0395": {
-   "story": "DEV-S16",
+   "story": "DEV-S17",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": "real_alarming_news",
+   "hardReal": "blurry_real_photo",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4440,7 +4458,7 @@
   "DEV-0397": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4451,7 +4469,7 @@
   "DEV-0398": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4495,7 +4513,7 @@
   "DEV-0402": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4506,7 +4524,7 @@
   "DEV-0403": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4517,7 +4535,7 @@
   "DEV-0404": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4528,7 +4546,7 @@
   "DEV-0405": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4539,7 +4557,7 @@
   "DEV-0406": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4561,7 +4579,7 @@
   "DEV-0408": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4583,7 +4601,7 @@
   "DEV-0410": {
    "story": "DEV-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4592,22 +4610,22 @@
    "placeholder": false
   },
   "DEV-0411": {
-   "story": "DEV-S17",
+   "story": "DEV-S18",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "video",
    "fakeType": null,
-   "hardReal": "blurry_real_photo",
+   "hardReal": "compressed_real_video",
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "DEV-0412": {
-   "story": "DEV-S17",
+   "story": "DEV-S18",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": "blurry_real_photo",
+   "hardReal": "compressed_real_video",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4649,7 +4667,7 @@
   "DEV-0416": {
    "story": "DEV-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4682,7 +4700,7 @@
   "DEV-0419": {
    "story": "DEV-S18",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4726,7 +4744,7 @@
   "DEV-0423": {
    "story": "DEV-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4759,7 +4777,7 @@
   "DEV-0426": {
    "story": "DEV-S18",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4768,22 +4786,22 @@
    "placeholder": false
   },
   "DEV-0427": {
-   "story": "DEV-S18",
+   "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
-   "hardReal": "compressed_real_video",
+   "hardReal": "real_from_new_accounts",
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "DEV-0428": {
-   "story": "DEV-S18",
+   "story": "DEV-S19",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": "compressed_real_video",
+   "hardReal": "real_from_new_accounts",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4792,7 +4810,7 @@
   "DEV-0429": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4803,7 +4821,7 @@
   "DEV-0430": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4814,7 +4832,7 @@
   "DEV-0431": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4825,7 +4843,7 @@
   "DEV-0432": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4847,7 +4865,7 @@
   "DEV-0434": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4902,7 +4920,7 @@
   "DEV-0439": {
    "story": "DEV-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4922,22 +4940,22 @@
    "placeholder": false
   },
   "DEV-0441": {
-   "story": "DEV-S19",
+   "story": null,
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
-   "hardReal": "real_from_new_accounts",
+   "hardReal": null,
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "DEV-0442": {
-   "story": "DEV-S19",
+   "story": null,
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
-   "hardReal": "real_from_new_accounts",
+   "hardReal": null,
    "generator": null,
    "edit": null,
    "augment": [],
@@ -7780,28 +7798,6 @@
    "edit": null,
    "augment": [],
    "placeholder": false
-  },
-  "DEV-0701": {
-   "story": null,
-   "truth": "real",
-   "mediaType": "text",
-   "fakeType": null,
-   "hardReal": null,
-   "generator": null,
-   "edit": null,
-   "augment": [],
-   "placeholder": false
-  },
-  "DEV-0702": {
-   "story": null,
-   "truth": "real",
-   "mediaType": "text",
-   "fakeType": null,
-   "hardReal": null,
-   "generator": null,
-   "edit": null,
-   "augment": [],
-   "placeholder": false
   }
  },
  "stories": [
@@ -8187,14 +8183,14 @@
   },
   {
    "id": "DEV-S10",
-   "template": "ai-image-animal",
+   "template": "ai-image-sighting",
    "truth": "fake",
    "kind": "synthetic_media",
    "fakeType": "ai_image",
    "hardReal": null,
-   "claim": "A giant wolf spotted in Saltmarsh Colony this morning! Keep children inside.",
+   "claim": "Photo from Saltmarsh Colony this morning: a spider the size of a dog! Never seen anything like it.",
    "start": "2026-12-14T01:13:00.000Z",
-   "reportedAt": "2026-12-14T01:55:00.000Z",
+   "reportedAt": "2026-12-14T02:27:00.000Z",
    "itemIds": [
     "DEV-0255",
     "DEV-0256",
@@ -8226,8 +8222,8 @@
    "fakeType": "face_swap_video",
    "hardReal": null,
    "claim": "Watch: Marrowick Civic Council head admits the budget was stolen. Video!",
-   "start": "2026-12-14T01:55:00.000Z",
-   "reportedAt": "2026-12-14T02:45:00.000Z",
+   "start": "2026-12-14T03:11:00.000Z",
+   "reportedAt": "2026-12-14T03:47:00.000Z",
    "itemIds": [
     "DEV-0274",
     "DEV-0275",
@@ -8243,7 +8239,9 @@
     "DEV-0285",
     "DEV-0286",
     "DEV-0287",
-    "DEV-0288"
+    "DEV-0288",
+    "DEV-0289",
+    "DEV-0290"
    ],
    "seen": true
   },
@@ -8255,11 +8253,9 @@
    "fakeType": "cloned_voice_note",
    "hardReal": null,
    "claim": "Voice note from the Marrowick City Hospital director: oxygen has run out, do not come. Listen.",
-   "start": "2026-12-14T01:33:00.000Z",
-   "reportedAt": "2026-12-14T02:42:00.000Z",
+   "start": "2026-12-14T04:32:00.000Z",
+   "reportedAt": "2026-12-14T06:00:00.000Z",
    "itemIds": [
-    "DEV-0289",
-    "DEV-0290",
     "DEV-0291",
     "DEV-0292",
     "DEV-0293",
@@ -8272,7 +8268,9 @@
     "DEV-0300",
     "DEV-0301",
     "DEV-0302",
-    "DEV-0303"
+    "DEV-0303",
+    "DEV-0304",
+    "DEV-0305"
    ],
    "seen": true
   },
@@ -8284,11 +8282,9 @@
    "fakeType": "lip_sync_video",
    "hardReal": null,
    "claim": "Marrowick Tramways chief on video: free rides for a year if you vote for the new board!",
-   "start": "2026-12-14T01:24:00.000Z",
-   "reportedAt": "2026-12-14T01:55:00.000Z",
+   "start": "2026-12-14T03:05:00.000Z",
+   "reportedAt": "2026-12-14T03:35:00.000Z",
    "itemIds": [
-    "DEV-0304",
-    "DEV-0305",
     "DEV-0306",
     "DEV-0307",
     "DEV-0308",
@@ -8315,8 +8311,8 @@
    "kind": "likely_authentic",
    "fakeType": null,
    "hardReal": null,
-   "claim": "Went to the Fenmoor Regatta at Old Weir, lovely lanterns!",
-   "start": "2026-12-14T02:54:00.000Z",
+   "claim": "Went to the Marrowick Lantern Fair at Old Weir, lovely lanterns!",
+   "start": "2026-12-14T02:41:00.000Z",
    "reportedAt": null,
    "itemIds": [
     "DEV-0322",
@@ -8355,7 +8351,7 @@
    "fakeType": null,
    "hardReal": null,
    "claim": "Low water pressure in Lantern Market till 2, Marrowick Water Trust maintenance. Fill buckets now.",
-   "start": "2026-12-14T03:10:00.000Z",
+   "start": "2026-12-14T03:14:00.000Z",
    "reportedAt": null,
    "itemIds": [
     "DEV-0347",
@@ -8377,9 +8373,7 @@
     "DEV-0363",
     "DEV-0364",
     "DEV-0365",
-    "DEV-0366",
-    "DEV-0367",
-    "DEV-0368"
+    "DEV-0366"
    ],
    "seen": true
   },
@@ -8394,6 +8388,8 @@
    "start": "2026-12-14T02:10:00.000Z",
    "reportedAt": null,
    "itemIds": [
+    "DEV-0367",
+    "DEV-0368",
     "DEV-0369",
     "DEV-0370",
     "DEV-0371",
@@ -8418,9 +8414,7 @@
     "DEV-0390",
     "DEV-0391",
     "DEV-0392",
-    "DEV-0393",
-    "DEV-0394",
-    "DEV-0395"
+    "DEV-0393"
    ],
    "seen": true
   },
@@ -8435,6 +8429,8 @@
    "start": "2026-12-14T03:21:00.000Z",
    "reportedAt": null,
    "itemIds": [
+    "DEV-0394",
+    "DEV-0395",
     "DEV-0396",
     "DEV-0397",
     "DEV-0398",
@@ -8449,9 +8445,7 @@
     "DEV-0407",
     "DEV-0408",
     "DEV-0409",
-    "DEV-0410",
-    "DEV-0411",
-    "DEV-0412"
+    "DEV-0410"
    ],
    "seen": true
   },
@@ -8466,6 +8460,8 @@
    "start": "2026-12-14T02:46:00.000Z",
    "reportedAt": null,
    "itemIds": [
+    "DEV-0411",
+    "DEV-0412",
     "DEV-0413",
     "DEV-0414",
     "DEV-0415",
@@ -8479,9 +8475,7 @@
     "DEV-0423",
     "DEV-0424",
     "DEV-0425",
-    "DEV-0426",
-    "DEV-0427",
-    "DEV-0428"
+    "DEV-0426"
    ],
    "seen": true
   },
@@ -8496,6 +8490,8 @@
    "start": "2026-12-14T01:12:00.000Z",
    "reportedAt": null,
    "itemIds": [
+    "DEV-0427",
+    "DEV-0428",
     "DEV-0429",
     "DEV-0430",
     "DEV-0431",
@@ -8507,9 +8503,7 @@
     "DEV-0437",
     "DEV-0438",
     "DEV-0439",
-    "DEV-0440",
-    "DEV-0441",
-    "DEV-0442"
+    "DEV-0440"
    ],
    "seen": true
   }

@@ -1,0 +1,56 @@
+{
+ "version": "ai-image-head-clipb32-394img",
+ "data": "TheKernel01/Tiny-GenImage validation sample, 400 images (CC BY-NC-SA 4.0)",
+ "images": 394,
+ "excludedFeedImages": [
+  341,
+  349,
+  353,
+  359,
+  371,
+  377
+ ],
+ "real": 200,
+ "mixed5fold": {
+  "auc": 0.9317010309278351,
+  "accuracy": 0.850253807106599,
+  "falseAlarmsOnReal": 0.19,
+  "recall": 0.8917525773195877
+ },
+ "leaveOneGeneratorOut": {
+  "auc": 0.8811082474226803,
+  "accuracy": 0.7842639593908629,
+  "falseAlarmsOnReal": 0.225,
+  "recall": 0.7938144329896907,
+  "perGenerator": {
+   "ADM": {
+    "n": 29,
+    "recallAtHalf": 0.7931034482758621
+   },
+   "BigGAN": {
+    "n": 29,
+    "recallAtHalf": 0.6896551724137931
+   },
+   "GLIDE": {
+    "n": 29,
+    "recallAtHalf": 0.9655172413793104
+   },
+   "Midjourney": {
+    "n": 29,
+    "recallAtHalf": 0.6896551724137931
+   },
+   "SD15": {
+    "n": 30,
+    "recallAtHalf": 0.7
+   },
+   "VQDM": {
+    "n": 28,
+    "recallAtHalf": 0.6428571428571429
+   },
+   "Wukong": {
+    "n": 20,
+    "recallAtHalf": 0.7
+   }
+  }
+ }
+}

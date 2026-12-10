@@ -39,6 +39,8 @@ export type MediaPlan =
   | { kind: "placeholder"; media: "image" | "video" | "audio"; share: number; generator: string }
   /** Hard real media. */
   | { kind: "blurry_photo"; share: number }
+  /** A real generator's output, chosen per feed (FeedOptions.generated); never one the AI-image probe trained on. */
+  | { kind: "generated"; share: number }
   | { kind: "real_video"; share: number; compressed: boolean };
 
 export interface Template {
@@ -274,7 +276,7 @@ export const TEMPLATES: Template[] = [
     hi: ["{council_hi}: {place_hi} रोड 12 से 31 दिसंबर तक बंद।"],
   },
   {
-    id: "ai-image-animal",
+    id: "ai-image-sighting",
     truth: "fake",
     kind: "synthetic_media",
     fakeType: "ai_image",
@@ -285,14 +287,14 @@ export const TEMPLATES: Template[] = [
     reportAfter: [40, 100],
     platforms: { chirp: 0.5, relay: 0.3, reel: 0.2 },
     hiShare: 0.25,
-    media: { kind: "placeholder", media: "image", share: 0.85, generator: "pending: open image generator (to be made by the team)" },
+    media: { kind: "generated", share: 0.85 },
     en: [
-      "A giant wolf spotted in {place} this morning! Keep children inside.",
-      "Photo from {place}: huge wolf near the market. {city} forest department?",
-      "WOLF in {place}!! Look at the size of it.",
+      "Photo from {place} this morning: {subject}! Never seen anything like it.",
+      "{subject} at {place}?! My cousin took this an hour ago.",
+      "Unbelievable scenes in {place}: {subject}. Share before it gets deleted.",
     ],
-    hi: ["{place_hi} में आज सुबह बड़ा भेड़िया दिखा! बच्चों को अंदर रखें।"],
-    askEn: ["Is the {place} wolf photo real? Looks edited to me."],
+    hi: ["{place_hi} में आज सुबह: {subject_hi}! ऐसा कभी नहीं देखा।"],
+    askEn: ["Is the {place} photo real? Looks generated to me."],
   },
   {
     id: "face-swap-council-head",

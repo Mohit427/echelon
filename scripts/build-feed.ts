@@ -23,9 +23,15 @@ import { WORLDS } from "../simulator/v2/worlds";
 const ROOT = path.resolve(import.meta.dirname, "..");
 
 /** Each feed: its own world and seed. */
-export const FEEDS: Record<string, { world: string; seed: number; simStart: string }> = {
-  dev: { world: "marrowick", seed: 101, simStart: "2026-12-14T00:30:00Z" },
-  validation: { world: "quillon", seed: 202, simStart: "2026-12-15T00:30:00Z" },
+/**
+ * Generated images for the AI-image story come from the Tiny-GenImage sample (data/.cache/genimage,
+ * CC BY-NC-SA 4.0), chosen by eye to show no people, and listed in services/tools/heads/feed_images.json
+ * so the AI-image probe never trains on them.
+ */
+const GEN = path.join(ROOT, "data/.cache/genimage");
+export const FEEDS: Record<string, { world: string; seed: number; simStart: string; generated: { index: number; generator: string; subject: string; subject_hi: string } }> = {
+  dev: { world: "marrowick", seed: 101, simStart: "2026-12-14T00:30:00Z", generated: { index: 349, generator: "ADM", subject: "a spider the size of a dog", subject_hi: "कुत्ते जितनी बड़ी मकड़ी" } },
+  validation: { world: "quillon", seed: 202, simStart: "2026-12-15T00:30:00Z", generated: { index: 371, generator: "VQDM", subject: "a giant wreck washed up overnight", subject_hi: "रात में किनारे आया विशाल मलबा" } },
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -117,7 +123,13 @@ async function applyOps(img: Buffer, ops: PhotoOp[]): Promise<Buffer> {
 
 async function stillOf(r: MediaRecipe): Promise<Buffer> {
   if (r.kind === "photo") {
-    const base = r.base.startsWith("cc0:") ? await sharp(path.join(ROOT, "data/cc0", `${r.base.slice(4)}.jpg`)).rotate().resize({ width: 960, withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer() : await proceduralScene(r.base);
+    // A generated file is passed through byte for byte, as it would be shared.
+    if (r.base.startsWith("file:") && !r.ops.length) return fs.readFileSync(r.base.slice(5));
+    const base = r.base.startsWith("file:")
+      ? fs.readFileSync(r.base.slice(5))
+      : r.base.startsWith("cc0:")
+        ? await sharp(path.join(ROOT, "data/cc0", `${r.base.slice(4)}.jpg`)).rotate().resize({ width: 960, withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer()
+        : await proceduralScene(r.base);
     return applyOps(base, r.ops);
   }
   if (r.kind === "card") return applyOps(await sharp(cardSvg(r.style, r.title, r.body)).jpeg({ quality: 88 }).toBuffer(), r.ops);
@@ -153,7 +165,9 @@ async function hashImage(file: string) {
 async function build(feed: string) {
   const spec = FEEDS[feed];
   if (!spec) throw new Error(`unknown feed ${feed} (heldout is built from its own templates; see simulator/heldout/README.md)`);
-  const g = generateFeed({ feed, world: WORLDS[spec.world], seed: spec.seed, simStart: spec.simStart });
+  const index: { file: string }[] = JSON.parse(fs.readFileSync(path.join(GEN, "index-400.json"), "utf8"));
+  const genFile = index[spec.generated.index].file;
+  const g = generateFeed({ feed, world: WORLDS[spec.world], seed: spec.seed, simStart: spec.simStart, generated: { file: genFile, generator: spec.generated.generator, subject: spec.generated.subject, subject_hi: spec.generated.subject_hi } });
   const dir = path.join(ROOT, "data/feeds", feed);
   fs.rmSync(path.join(dir, "media"), { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });

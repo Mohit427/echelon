@@ -2991,10 +2991,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "VAL-0266": {
    "story": "VAL-S10",
@@ -3002,21 +3004,21 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0267": {
    "story": "VAL-S10",
    "truth": "fake",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0268": {
    "story": "VAL-S10",
@@ -3024,21 +3026,21 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0269": {
    "story": "VAL-S10",
-   "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
+   "truth": "real",
+   "mediaType": "text",
+   "fakeType": null,
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0270": {
    "story": "VAL-S10",
@@ -3057,10 +3059,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0272": {
    "story": "VAL-S10",
@@ -3068,10 +3070,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0273": {
    "story": "VAL-S10",
@@ -3079,18 +3081,18 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0274": {
    "story": "VAL-S10",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": null,
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
    "placeholder": false
@@ -3098,21 +3100,21 @@
   "VAL-0275": {
    "story": "VAL-S10",
    "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
-   "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
-  "VAL-0276": {
-   "story": "VAL-S10",
-   "truth": "fake",
    "mediaType": "text",
    "fakeType": "ai_image",
    "hardReal": null,
    "generator": null,
+   "edit": null,
+   "augment": [],
+   "placeholder": false
+  },
+  "VAL-0276": {
+   "story": "VAL-S10",
+   "truth": "fake",
+   "mediaType": "image",
+   "fakeType": "ai_image",
+   "hardReal": null,
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
    "placeholder": false
@@ -3120,24 +3122,24 @@
   "VAL-0277": {
    "story": "VAL-S10",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": null,
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
    "placeholder": false
   },
   "VAL-0278": {
    "story": "VAL-S10",
-   "truth": "fake",
-   "mediaType": "image",
-   "fakeType": "ai_image",
+   "truth": "real",
+   "mediaType": "text",
+   "fakeType": null,
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0279": {
    "story": "VAL-S10",
@@ -3145,10 +3147,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0280": {
    "story": "VAL-S10",
@@ -3156,10 +3158,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "VAL-0281": {
    "story": "VAL-S10",
@@ -3167,10 +3171,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "VAL-0282": {
    "story": "VAL-S10",
@@ -3178,10 +3184,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0283": {
    "story": "VAL-S10",
@@ -3189,10 +3195,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "VAL-0284": {
    "story": "VAL-S10",
@@ -3200,10 +3208,10 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0285": {
    "story": "VAL-S10",
@@ -3211,10 +3219,12 @@
    "mediaType": "image",
    "fakeType": "ai_image",
    "hardReal": null,
-   "generator": "pending: open image generator (to be made by the team)",
+   "generator": "VQDM",
    "edit": null,
-   "augment": [],
-   "placeholder": true
+   "augment": [
+    "recompress"
+   ],
+   "placeholder": false
   },
   "VAL-0286": {
    "story": "VAL-S11",
@@ -3230,13 +3240,13 @@
   "VAL-0287": {
    "story": "VAL-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "VAL-0288": {
    "story": "VAL-S11",
@@ -3318,13 +3328,13 @@
   "VAL-0295": {
    "story": "VAL-S11",
    "truth": "fake",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0296": {
    "story": "VAL-S11",
@@ -3340,13 +3350,13 @@
   "VAL-0297": {
    "story": "VAL-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: face swap of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "VAL-0298": {
    "story": "VAL-S11",
@@ -3362,54 +3372,54 @@
   "VAL-0299": {
    "story": "VAL-S11",
    "truth": "fake",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": "face_swap_video",
+   "hardReal": null,
+   "generator": "pending: face swap of a consenting team member",
+   "edit": null,
+   "augment": [],
+   "placeholder": true
+  },
+  "VAL-0300": {
+   "story": "VAL-S12",
+   "truth": "fake",
+   "mediaType": "text",
+   "fakeType": "cloned_voice_note",
    "hardReal": null,
    "generator": null,
    "edit": null,
    "augment": [],
    "placeholder": false
   },
-  "VAL-0300": {
-   "story": "VAL-S11",
-   "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "face_swap_video",
-   "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
-  },
   "VAL-0301": {
-   "story": "VAL-S11",
+   "story": "VAL-S12",
    "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "face_swap_video",
+   "mediaType": "audio",
+   "fakeType": "cloned_voice_note",
    "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
+   "generator": "pending: voice clone of a consenting team member",
    "edit": null,
    "augment": [],
    "placeholder": true
   },
   "VAL-0302": {
-   "story": "VAL-S11",
+   "story": "VAL-S12",
    "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "face_swap_video",
+   "mediaType": "audio",
+   "fakeType": "cloned_voice_note",
    "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
+   "generator": "pending: voice clone of a consenting team member",
    "edit": null,
    "augment": [],
    "placeholder": true
   },
   "VAL-0303": {
-   "story": "VAL-S11",
+   "story": "VAL-S12",
    "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "face_swap_video",
+   "mediaType": "audio",
+   "fakeType": "cloned_voice_note",
    "hardReal": null,
-   "generator": "pending: face swap of a consenting team member",
+   "generator": "pending: voice clone of a consenting team member",
    "edit": null,
    "augment": [],
    "placeholder": true
@@ -3505,13 +3515,13 @@
   "VAL-0312": {
    "story": "VAL-S12",
    "truth": "fake",
-   "mediaType": "audio",
+   "mediaType": "text",
    "fakeType": "cloned_voice_note",
    "hardReal": null,
-   "generator": "pending: voice clone of a consenting team member",
+   "generator": null,
    "edit": null,
    "augment": [],
-   "placeholder": true
+   "placeholder": false
   },
   "VAL-0313": {
    "story": "VAL-S12",
@@ -3571,6 +3581,17 @@
   "VAL-0318": {
    "story": "VAL-S12",
    "truth": "fake",
+   "mediaType": "text",
+   "fakeType": "cloned_voice_note",
+   "hardReal": null,
+   "generator": null,
+   "edit": null,
+   "augment": [],
+   "placeholder": false
+  },
+  "VAL-0319": {
+   "story": "VAL-S12",
+   "truth": "fake",
    "mediaType": "audio",
    "fakeType": "cloned_voice_note",
    "hardReal": null,
@@ -3579,7 +3600,7 @@
    "augment": [],
    "placeholder": true
   },
-  "VAL-0319": {
+  "VAL-0320": {
    "story": "VAL-S12",
    "truth": "real",
    "mediaType": "text",
@@ -3589,17 +3610,6 @@
    "edit": null,
    "augment": [],
    "placeholder": false
-  },
-  "VAL-0320": {
-   "story": "VAL-S13",
-   "truth": "fake",
-   "mediaType": "video",
-   "fakeType": "lip_sync_video",
-   "hardReal": null,
-   "generator": "pending: lip-sync of a consenting team member",
-   "edit": null,
-   "augment": [],
-   "placeholder": true
   },
   "VAL-0321": {
    "story": "VAL-S13",
@@ -3734,10 +3744,10 @@
    "placeholder": true
   },
   "VAL-0333": {
-   "story": "VAL-S14",
-   "truth": "real",
+   "story": "VAL-S13",
+   "truth": "fake",
    "mediaType": "text",
-   "fakeType": null,
+   "fakeType": "lip_sync_video",
    "hardReal": null,
    "generator": null,
    "edit": null,
@@ -3745,42 +3755,42 @@
    "placeholder": false
   },
   "VAL-0334": {
-   "story": "VAL-S14",
-   "truth": "real",
-   "mediaType": "image",
-   "fakeType": null,
+   "story": "VAL-S13",
+   "truth": "fake",
+   "mediaType": "video",
+   "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "VAL-0335": {
-   "story": "VAL-S14",
-   "truth": "real",
-   "mediaType": "text",
-   "fakeType": null,
+   "story": "VAL-S13",
+   "truth": "fake",
+   "mediaType": "video",
+   "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "VAL-0336": {
-   "story": "VAL-S14",
-   "truth": "real",
-   "mediaType": "text",
-   "fakeType": null,
+   "story": "VAL-S13",
+   "truth": "fake",
+   "mediaType": "video",
+   "fakeType": "lip_sync_video",
    "hardReal": null,
-   "generator": null,
+   "generator": "pending: lip-sync of a consenting team member",
    "edit": null,
    "augment": [],
-   "placeholder": false
+   "placeholder": true
   },
   "VAL-0337": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3791,7 +3801,7 @@
   "VAL-0338": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3802,7 +3812,7 @@
   "VAL-0339": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3846,7 +3856,7 @@
   "VAL-0343": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3879,7 +3889,7 @@
   "VAL-0346": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3890,7 +3900,7 @@
   "VAL-0347": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3912,7 +3922,7 @@
   "VAL-0349": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3934,7 +3944,7 @@
   "VAL-0351": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -3978,7 +3988,7 @@
   "VAL-0355": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -4000,7 +4010,7 @@
   "VAL-0357": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -4022,7 +4032,7 @@
   "VAL-0359": {
    "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -4031,7 +4041,7 @@
    "placeholder": false
   },
   "VAL-0360": {
-   "story": "VAL-S15",
+   "story": "VAL-S14",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
@@ -4042,9 +4052,9 @@
    "placeholder": false
   },
   "VAL-0361": {
-   "story": "VAL-S15",
+   "story": "VAL-S14",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": null,
    "generator": null,
@@ -4583,7 +4593,7 @@
   "VAL-0410": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4605,7 +4615,7 @@
   "VAL-0412": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4616,7 +4626,7 @@
   "VAL-0413": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4638,7 +4648,7 @@
   "VAL-0415": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4649,7 +4659,7 @@
   "VAL-0416": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4682,7 +4692,7 @@
   "VAL-0419": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4704,7 +4714,7 @@
   "VAL-0421": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4726,7 +4736,7 @@
   "VAL-0423": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4737,7 +4747,7 @@
   "VAL-0424": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4748,7 +4758,7 @@
   "VAL-0425": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4759,7 +4769,7 @@
   "VAL-0426": {
    "story": "VAL-S17",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "generator": null,
@@ -4768,11 +4778,11 @@
    "placeholder": false
   },
   "VAL-0427": {
-   "story": "VAL-S17",
+   "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
-   "hardReal": "blurry_real_photo",
+   "hardReal": "compressed_real_video",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4792,7 +4802,7 @@
   "VAL-0429": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4847,7 +4857,7 @@
   "VAL-0434": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4869,7 +4879,7 @@
   "VAL-0436": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4880,7 +4890,7 @@
   "VAL-0437": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4891,7 +4901,7 @@
   "VAL-0438": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4902,7 +4912,7 @@
   "VAL-0439": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "video",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4913,7 +4923,7 @@
   "VAL-0440": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4924,7 +4934,7 @@
   "VAL-0441": {
    "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "generator": null,
@@ -4933,11 +4943,11 @@
    "placeholder": false
   },
   "VAL-0442": {
-   "story": "VAL-S19",
+   "story": "VAL-S18",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "video",
    "fakeType": null,
-   "hardReal": "real_from_new_accounts",
+   "hardReal": "compressed_real_video",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -4946,7 +4956,7 @@
   "VAL-0443": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4968,7 +4978,7 @@
   "VAL-0445": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -4990,7 +5000,7 @@
   "VAL-0447": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -5012,7 +5022,7 @@
   "VAL-0449": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -5023,7 +5033,7 @@
   "VAL-0450": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -5045,7 +5055,7 @@
   "VAL-0452": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "image",
+   "mediaType": "text",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -5078,7 +5088,7 @@
   "VAL-0455": {
    "story": "VAL-S19",
    "truth": "real",
-   "mediaType": "text",
+   "mediaType": "image",
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "generator": null,
@@ -5098,11 +5108,11 @@
    "placeholder": false
   },
   "VAL-0457": {
-   "story": null,
+   "story": "VAL-S19",
    "truth": "real",
    "mediaType": "text",
    "fakeType": null,
-   "hardReal": null,
+   "hardReal": "real_from_new_accounts",
    "generator": null,
    "edit": null,
    "augment": [],
@@ -7956,6 +7966,17 @@
    "edit": null,
    "augment": [],
    "placeholder": false
+  },
+  "VAL-0717": {
+   "story": null,
+   "truth": "real",
+   "mediaType": "text",
+   "fakeType": null,
+   "hardReal": null,
+   "generator": null,
+   "edit": null,
+   "augment": [],
+   "placeholder": false
   }
  },
  "stories": [
@@ -8351,14 +8372,14 @@
   },
   {
    "id": "VAL-S10",
-   "template": "ai-image-animal",
+   "template": "ai-image-sighting",
    "truth": "fake",
    "kind": "synthetic_media",
    "fakeType": "ai_image",
    "hardReal": null,
-   "claim": "A giant wolf spotted in Sundial Square this morning! Keep children inside.",
+   "claim": "Photo from Sundial Square this morning: a giant wreck washed up overnight! Never seen anything like it.",
    "start": "2026-12-15T03:30:00.000Z",
-   "reportedAt": "2026-12-15T04:11:00.000Z",
+   "reportedAt": "2026-12-15T04:32:00.000Z",
    "itemIds": [
     "VAL-0265",
     "VAL-0266",
@@ -8392,8 +8413,8 @@
    "fakeType": "face_swap_video",
    "hardReal": null,
    "claim": "Watch: Quillon City Council head admits the budget was stolen. Video!",
-   "start": "2026-12-15T03:59:00.000Z",
-   "reportedAt": "2026-12-15T05:23:00.000Z",
+   "start": "2026-12-15T04:29:00.000Z",
+   "reportedAt": "2026-12-15T05:45:00.000Z",
    "itemIds": [
     "VAL-0286",
     "VAL-0287",
@@ -8408,11 +8429,7 @@
     "VAL-0296",
     "VAL-0297",
     "VAL-0298",
-    "VAL-0299",
-    "VAL-0300",
-    "VAL-0301",
-    "VAL-0302",
-    "VAL-0303"
+    "VAL-0299"
    ],
    "seen": true
   },
@@ -8424,9 +8441,13 @@
    "fakeType": "cloned_voice_note",
    "hardReal": null,
    "claim": "Voice note from the Elsbeth General Hospital director: oxygen has run out, do not come. Listen.",
-   "start": "2026-12-15T03:25:00.000Z",
-   "reportedAt": "2026-12-15T04:49:00.000Z",
+   "start": "2026-12-15T04:10:00.000Z",
+   "reportedAt": "2026-12-15T05:08:00.000Z",
    "itemIds": [
+    "VAL-0300",
+    "VAL-0301",
+    "VAL-0302",
+    "VAL-0303",
     "VAL-0304",
     "VAL-0305",
     "VAL-0306",
@@ -8442,7 +8463,8 @@
     "VAL-0316",
     "VAL-0317",
     "VAL-0318",
-    "VAL-0319"
+    "VAL-0319",
+    "VAL-0320"
    ],
    "seen": true
   },
@@ -8454,10 +8476,9 @@
    "fakeType": "lip_sync_video",
    "hardReal": null,
    "claim": "Quillon Rail chief on video: free rides for a year if you vote for the new board!",
-   "start": "2026-12-15T01:46:00.000Z",
-   "reportedAt": "2026-12-15T02:35:00.000Z",
+   "start": "2026-12-15T02:32:00.000Z",
+   "reportedAt": "2026-12-15T03:54:00.000Z",
    "itemIds": [
-    "VAL-0320",
     "VAL-0321",
     "VAL-0322",
     "VAL-0323",
@@ -8469,7 +8490,11 @@
     "VAL-0329",
     "VAL-0330",
     "VAL-0331",
-    "VAL-0332"
+    "VAL-0332",
+    "VAL-0333",
+    "VAL-0334",
+    "VAL-0335",
+    "VAL-0336"
    ],
    "seen": true
   },
@@ -8480,14 +8505,10 @@
    "kind": "likely_authentic",
    "fakeType": null,
    "hardReal": null,
-   "claim": "Went to the Quillon Kite Week at Pinegate, lovely lanterns!",
-   "start": "2026-12-15T02:04:00.000Z",
+   "claim": "Went to the Amber Wharf Night Market at Pinegate, lovely lanterns!",
+   "start": "2026-12-15T00:59:00.000Z",
    "reportedAt": null,
    "itemIds": [
-    "VAL-0333",
-    "VAL-0334",
-    "VAL-0335",
-    "VAL-0336",
     "VAL-0337",
     "VAL-0338",
     "VAL-0339",
@@ -8510,7 +8531,9 @@
     "VAL-0356",
     "VAL-0357",
     "VAL-0358",
-    "VAL-0359"
+    "VAL-0359",
+    "VAL-0360",
+    "VAL-0361"
    ],
    "seen": true
   },
@@ -8522,11 +8545,9 @@
    "fakeType": null,
    "hardReal": null,
    "claim": "Low water pressure in Mill Causeway till 2, Quillon Water Company maintenance. Fill buckets now.",
-   "start": "2026-12-15T02:28:00.000Z",
+   "start": "2026-12-15T02:58:00.000Z",
    "reportedAt": null,
    "itemIds": [
-    "VAL-0360",
-    "VAL-0361",
     "VAL-0362",
     "VAL-0363",
     "VAL-0364",
@@ -8556,7 +8577,7 @@
    "fakeType": null,
    "hardReal": "real_alarming_news",
    "claim": "URGENT: Quillon Water Company says boil water in Rook Street until further notice. Main burst. Please share.",
-   "start": "2026-12-15T03:15:00.000Z",
+   "start": "2026-12-15T03:09:00.000Z",
    "reportedAt": null,
    "itemIds": [
     "VAL-0380",
@@ -8599,7 +8620,7 @@
    "fakeType": null,
    "hardReal": "blurry_real_photo",
    "claim": "Tram stuck at Sundial Square, sorry for the blurry photo, taken from the bus.",
-   "start": "2026-12-15T04:28:00.000Z",
+   "start": "2026-12-15T01:00:00.000Z",
    "reportedAt": null,
    "itemIds": [
     "VAL-0409",
@@ -8619,8 +8640,7 @@
     "VAL-0423",
     "VAL-0424",
     "VAL-0425",
-    "VAL-0426",
-    "VAL-0427"
+    "VAL-0426"
    ],
    "seen": true
   },
@@ -8632,9 +8652,10 @@
    "fakeType": null,
    "hardReal": "compressed_real_video",
    "claim": "Clip from the Amber Wharf Night Market today, forwarded many times so the quality is bad.",
-   "start": "2026-12-15T01:01:00.000Z",
+   "start": "2026-12-15T01:43:00.000Z",
    "reportedAt": null,
    "itemIds": [
+    "VAL-0427",
     "VAL-0428",
     "VAL-0429",
     "VAL-0430",
@@ -8648,7 +8669,8 @@
     "VAL-0438",
     "VAL-0439",
     "VAL-0440",
-    "VAL-0441"
+    "VAL-0441",
+    "VAL-0442"
    ],
    "seen": true
   },
@@ -8660,10 +8682,9 @@
    "fakeType": null,
    "hardReal": "real_from_new_accounts",
    "claim": "Just moved to Quillon, a big tree fell across Amber Wharf this morning.",
-   "start": "2026-12-15T02:12:00.000Z",
+   "start": "2026-12-15T01:54:00.000Z",
    "reportedAt": null,
    "itemIds": [
-    "VAL-0442",
     "VAL-0443",
     "VAL-0444",
     "VAL-0445",
@@ -8677,7 +8698,8 @@
     "VAL-0453",
     "VAL-0454",
     "VAL-0455",
-    "VAL-0456"
+    "VAL-0456",
+    "VAL-0457"
    ],
    "seen": true
   }

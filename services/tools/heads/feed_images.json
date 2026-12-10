@@ -1,0 +1,6 @@
+{
+ "note": "Tiny-GenImage sample indexes used as media in the simulated feeds (data/.cache/genimage/index-400.json). The AI-image head never trains on them.",
+ "dev": [349],
+ "validation": [371],
+ "reservedForHeldout": [353, 377, 359, 341]
+}

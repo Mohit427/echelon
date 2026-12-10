@@ -62,3 +62,8 @@ Screenshot*.png
 /data/feeds/heldout/
 /simulator/answer-keys/heldout.json
 heldout.tgz
+
+# Tool service venv and model cache
+/services/tools/.venv/
+/services/tools/.models/
+/services/tools/__pycache__/
