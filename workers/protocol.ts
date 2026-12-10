@@ -3,6 +3,7 @@ import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabe
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
 import type { Briefing, ForwarderPath, MatchResult, MutationOutcome } from "@/engine/hooks";
+import type { CoverageCounts, CoverageSummary, Flag } from "@/engine/watch/loop";
 
 export interface LoadProgress {
   /** 0..1, computed from bytes actually received and work actually done. */
@@ -172,6 +173,26 @@ export interface EngineApi {
   forwarder(storyId: string, groupIds: string[]): Promise<ForwarderPath | null>;
   hindiVersion(storyId: string): MutationOutcome | null;
   pulse(t: number): Pulse | null;
+  /** What the watch loop has read and checked so far. */
+  coverage(): CoverageView | null;
+}
+
+/** The watch loop's coverage, for the War Room. Every number is counted, none estimated. */
+export interface CoverageView {
+  /** What is being watched, in words. */
+  source: string;
+  /** Feed time read per step of the replay clock. */
+  stepMinutes: number;
+  reads: number;
+  counts: CoverageCounts;
+  summary: CoverageSummary;
+  /** Time to flag is measured per story by replaying its checks; this says how many are done. */
+  flagProgress: { measured: number; total: number };
+  flags: (Flag & { claim: string })[];
+  /** Posts the person dropped in (single uploads and batch rows), checked as they arrived. */
+  drops: number;
+  /** False when the feed has no report times, so "flagged before first report" cannot be measured. */
+  hasReportTimes: boolean;
 }
 
 /** What the monitor had seen by one moment of the simulated morning. */

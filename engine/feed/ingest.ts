@@ -113,3 +113,21 @@ function hexOf(s: string): string {
   }
   return out;
 }
+
+/** A post the engine already holds (the seed feed), seen as a feed item, so it is read and counted like any other. */
+export function feedItemFromPost(post: Post, account: Account | undefined): FeedItem {
+  const kind = post.media[0]?.type;
+  return {
+    id: post.id,
+    platform: post.platform,
+    type: post.relation === "forward" ? "forward" : kind === "video" ? "video" : kind === "audio" ? "audio" : kind === "image" ? "image" : "text",
+    author: { handle: account?.handle ?? post.authorId, createdAt: account?.createdAt ?? null, followers: account?.followers ?? null, verified: account?.verified ?? null },
+    text: post.text,
+    media: post.media.map((m) => ({ src: m.src, type: m.type })),
+    t: post.createdAt,
+    forwardCount: post.forwardCount,
+    replyTo: post.parentId,
+    lang: post.text.trim() ? post.lang : null,
+    extra: {},
+  };
+}

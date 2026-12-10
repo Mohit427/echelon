@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ImagePlus, LayoutDashboard } from "lucide-react";
 import { Sparks } from "@/components/fx/Sparks";
 import { HowChecked } from "@/components/shell/HowChecked";
+import { Coverage } from "@/components/briefing/Coverage";
 import { WarRoomShell } from "@/components/war-room/WarRoomShell";
 import { useClock } from "@/lib/clock";
 import { getEngine } from "@/lib/engineClient";
@@ -170,6 +171,8 @@ export function Briefing() {
             ))}
           </div>
         </figure>
+
+        <Coverage />
 
         <div className="mt-[min(3rem,5vh)] flex justify-center">
           <button type="button" onClick={() => setData(true)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] text-dim ring-1 ring-line hover:text-text">

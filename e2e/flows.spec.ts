@@ -11,10 +11,12 @@ async function ready(page: Page) {
   await expect(page.getByText(/Monitoring Chirp · Relay · Reel · [\d,]+ posts/)).toBeVisible({ timeout: 90_000 });
 }
 
-test("landing shows the four tabs and reaches each in one click", async ({ page }) => {
+test("landing shows the tabs and reaches each in one click", async ({ page }) => {
   await page.goto("/");
-  const nav = page.getByLabel("The four tabs");
-  for (const name of ["Briefing", "Case File", "Try to fool it", "Play the Forwarder"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+  const nav = page.getByLabel("The tabs");
+  for (const name of ["Briefing", "Case File", "Try to fool it"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+  // Play the Forwarder is parked: out of the tabs, still reachable by its address (tested below).
+  await expect(nav.getByRole("link", { name: "Play the Forwarder" })).toHaveCount(0);
   await nav.getByRole("link", { name: "Case File" }).click();
   await expect(page).toHaveURL(/\/case$/);
   await ready(page);
@@ -87,6 +89,18 @@ test("Try to fool it keeps the link for a small edit and breaks it for a new cla
   await page.getByLabel("The fake, edit it").fill("Velmora Metro will run extra trains on Monday for the festival.");
   await expect(page.getByText("Link broken. This now reads as a new story.")).toBeVisible();
   await expect(page.getByText("Meaning Not checked")).toBeVisible();
+});
+
+test("the coverage panel counts every post the watch loop read", async ({ page }) => {
+  await page.goto("/war-room");
+  await ready(page);
+  const panel = page.getByRole("region", { name: "What the watch loop read" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText("Posts read, each once")).toBeVisible();
+  await expect(panel.getByText("Not measured")).toBeVisible();
+  // Time to flag is measured in the background; it finishes within a minute.
+  await expect(panel.getByText(/Measuring:/)).toHaveCount(0, { timeout: 60_000 });
+  await expect(panel.getByText(/median/)).toBeVisible();
 });
 
 test("the Forwarder is caught at the engine's hop, with a bilingual card", async ({ page }) => {

@@ -39,7 +39,10 @@ import type { FactCheckSearch } from "@/app/api/factcheck/route";
 import { borrowMeaning, groupMarkers, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
-import type { MatchInput, MatchReply, Pulse } from "./protocol";
+import type { CoverageView, MatchInput, MatchReply, Pulse } from "./protocol";
+import { feedItemFromPost } from "@/engine/feed/ingest";
+import { WatchLoop, summarizeCoverage } from "@/engine/watch/loop";
+import { replaySource } from "@/engine/watch/sources";
 
 let engine: EchelonEngine | null = null;
 let archive: ArchiveImage[] = [];
@@ -61,6 +64,13 @@ const promotedAt = new Map<string, number>();
 const timelines = new Map<string, StoryTimeline>();
 const elaCache = new Map<string, ReturnType<typeof errorLevel>>();
 let uploads = 0;
+/** The watch loop that reads the feed; for the seed, a replay of the simulated morning on its clock. */
+let watch: WatchLoop | null = null;
+const WATCH_STEP = 10 * 60_000;
+/** Stories whose time to flag has been measured (their checks replayed), out of the stories verified at boot. */
+const flagMeasured = new Set<string>();
+let bootStories: string[] = [];
+let drops = 0;
 
 /** A story names a place or organisation and has enough posts to have a shape. */
 const MIN_STORY_POSTS = 8;
@@ -225,6 +235,38 @@ async function liveSearch(postId: string, text: string, embedding: Float32Array 
   return { status: "ok", postId, searched: r.matches.length, matches: relevantChecks({ text, embedding }, records, nameWords), note: null };
 }
 
+/** Replays a story's checks through the morning: when it was spotted and first flagged. */
+async function timelineOf(id: string): Promise<StoryTimeline | null> {
+  if (!engine) return null;
+  const d = detail(id);
+  if (!d) return null;
+  const all = engine.enginePostsOf(d.posts.map((p) => p.id)).sort((a, b) => a.t - b.t);
+  // Spotted: earliest activation among the narratives that make up this story (merges included).
+  let spottedT: number | null = null;
+  for (const [nid, t] of promotedAt) if (engine.clusterer.resolve(nid) === id && (spottedT === null || t < spottedT)) spottedT = t;
+  const STEP = 5 * 60_000;
+  const { points, flagged } = await replayVerdicts(all, context(id), STEP);
+  const tl: StoryTimeline = { spottedT, flaggedT: flagged?.t ?? null, flaggedLabel: flagged?.label ?? null, points, stepMs: STEP };
+  timelines.set(id, tl);
+  // The first check that flagged it is the story's time to flag, for coverage. Seed stories only: uploads land after the morning.
+  if (bootStories.includes(id) && !flagMeasured.has(id)) {
+    flagMeasured.add(id);
+    if (flagged && watch) watch.recordFlag({ storyId: id, firstPostT: all[0].t, flaggedT: flagged.t, reportedT: null, label: flagged.label });
+  }
+  return tl;
+}
+const timelineRuns = new Map<string, Promise<StoryTimeline | null>>();
+
+/** After boot, measure every story's time to flag in the background, one at a time, for coverage. */
+async function measureFlags(gen: number) {
+  for (const id of bootStories) {
+    if (gen !== bootGen) return;
+    await api.timeline(id);
+    await yieldToEvents();
+  }
+}
+let bootGen = 0;
+
 const isHindi = (t: string) => /[ऀ-ॿ]/.test(t);
 
 const api: EngineApi = {
@@ -266,18 +308,30 @@ const api: EngineApi = {
     promotedAt.clear();
     timelines.clear();
 
-    // Read the morning in slices of simulated time so progress is real and the worker stays responsive.
+    // The watch loop reads the morning as a feed, ten simulated minutes per read, so every post is
+    // read once, in time order, and counted; progress is real and the worker stays responsive.
     simStart = Date.parse(seed.simStart);
     simEnd = Date.parse(seed.simEnd);
-    const step = 10 * 60_000;
-    for (let t = simStart + step; ; t += step) {
-      for (const ev of engine.advanceTo(Math.min(t, simEnd))) if (ev.type === "promoted") promotedAt.set(ev.narrativeId, ev.t);
+    flagMeasured.clear();
+    drops = 0;
+    const accountOf = new Map(seed.accounts.map((a) => [a.id, a]));
+    const eng = engine;
+    watch = new WatchLoop(
+      replaySource("seed", seed.posts.map((p) => feedItemFromPost(p, accountOf.get(p.authorId))), { start: simStart, stepMs: WATCH_STEP, end: simEnd }),
+      (items, now) => {
+        for (const ev of eng.advanceTo(now)) if (ev.type === "promoted") promotedAt.set(ev.narrativeId, ev.t);
+        return { screened: items.map((i) => i.id) };
+      },
+      { maxPerRead: Number.MAX_SAFE_INTEGER },
+    );
+    for (;;) {
+      const r = await watch.tick();
       onProgress({
         progress: 0.34 + (0.4 * engine.ingestedCount) / engine.posts.length,
         line: `Reading posts: ${engine.ingestedCount.toLocaleString("en-IN")} of ${engine.posts.length.toLocaleString("en-IN")}`,
       });
       await yieldToEvents();
-      if (t >= simEnd) break;
+      if (r.done) break;
     }
     engine.runAll();
 
@@ -301,12 +355,16 @@ const api: EngineApi = {
       summaries.set(ids[i], summarize(ids[i]));
     }
     const ms = Math.round(performance.now() - t0);
+    for (const id of ids) watch.markDeepChecked(detail(id)!.posts.map((p) => p.id));
+    bootStories = ids;
 
     const stories = ids.map((id) => summaries.get(id)!);
     // Ranked by reach: posts, then platforms.
     stories.sort((a, b) => b.posts - a.posts || b.platforms.length - a.platforms.length);
     onProgress({ progress: 1, line: `Verified ${stories.length} stories` });
 
+    const gen = ++bootGen;
+    setTimeout(() => void measureFlags(gen), 0);
     return {
       simStart,
       simEnd,
@@ -333,27 +391,23 @@ const api: EngineApi = {
     return records.get(id) ?? null;
   },
 
-  async timeline(id: string) {
+  timeline(id: string) {
     const hit = timelines.get(id);
-    if (hit) return hit;
-    if (!engine) return null;
-    const d = detail(id);
-    if (!d) return null;
-    const all = engine.enginePostsOf(d.posts.map((p) => p.id)).sort((a, b) => a.t - b.t);
-    // Spotted: earliest activation among the narratives that make up this story (merges included).
-    let spottedT: number | null = null;
-    for (const [nid, t] of promotedAt) if (engine.clusterer.resolve(nid) === id && (spottedT === null || t < spottedT)) spottedT = t;
-    const STEP = 5 * 60_000;
-    const { points, flagged } = await replayVerdicts(all, context(id), STEP);
-    const tl: StoryTimeline = { spottedT, flaggedT: flagged?.t ?? null, flaggedLabel: flagged?.label ?? null, points, stepMs: STEP };
-    timelines.set(id, tl);
-    return tl;
+    if (hit) return Promise.resolve(hit);
+    // One replay per story at a time, whether the page or the background measurement asked first.
+    let p = timelineRuns.get(id);
+    if (!p) {
+      p = timelineOf(id).finally(() => timelineRuns.delete(id));
+      timelineRuns.set(id, p);
+    }
+    return p;
   },
 
   async upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult> {
     if (!engine || !linker) throw new Error("The engine is not ready yet");
     const text = input.text.trim().slice(0, 2000);
     const n = ++uploads;
+    drops++;
     const media: Post["media"] = [];
     const images: ImageFeature[] = [];
 
@@ -496,6 +550,7 @@ ${input.video.transcript}`.trim() : text;
     const offset = simEnd + (uploads + 1) * 60_000 - rows[0].t;
     uploads += Math.ceil((rows[rows.length - 1].t - rows[0].t) / 60_000) + 2;
     const before = new Set(summaries.keys());
+    drops += rows.length;
 
     // One account per handle. Its creation date moves by the same shift, so its age when posting is kept.
     const accounts = new Map<string, Account>();
@@ -602,6 +657,23 @@ ${input.video.transcript}`.trim() : text;
     if (modelFailed && noMeaning) onStage({ stage: "embed", line: `The meaning model could not load (${modelFailed}); ${noMeaning} of ${rows.length} posts were grouped by wording and names only` });
     // Group markers are not meanings: only real or borrowed vectors are kept for the next visit.
     return { posts, accounts: [...accounts.values()], embeddings: embeddings.map((e, i) => (bare.includes(i) ? null : e)), noMeaning, stories };
+  },
+
+  coverage(): CoverageView | null {
+    if (!watch || !engine) return null;
+    const counts = watch.coverage();
+    const claimOf = (id: string) => summaries.get(id)?.claim ?? "";
+    return {
+      source: "A replay of the simulated morning on Chirp, Relay and Reel, read as a live feed",
+      stepMinutes: WATCH_STEP / 60_000,
+      reads: counts.ticks,
+      counts,
+      summary: summarizeCoverage(counts),
+      flagProgress: { measured: flagMeasured.size, total: bootStories.length },
+      flags: counts.flags.map((f) => ({ ...f, claim: claimOf(f.storyId) })).sort((a, b) => a.flaggedT - b.flaggedT),
+      drops,
+      hasReportTimes: false,
+    };
   },
 
   // ───── Feature-tab layers. Each reads the engine and returns data; none changes engine state. ─────

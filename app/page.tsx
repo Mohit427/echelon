@@ -124,12 +124,11 @@ export default function Home() {
               </a>
             ))}
           </div>
-          <div className="ml-auto hidden items-center gap-1 rounded-full p-1 text-[14px] ring-1 ring-line md:flex xl:ml-0" aria-label="The four tabs">
+          <div className="ml-auto hidden items-center gap-1 rounded-full p-1 text-[14px] ring-1 ring-line md:flex xl:ml-0" aria-label="The tabs">
             {[
               ["/war-room", "Briefing"],
               ["/case", "Case File"],
               ["/mutate", "Try to fool it"],
-              ["/forwarder", "Play the Forwarder"],
             ].map(([href, label]) => (
               <a key={href} href={href} className="cursor-target rounded-full px-3 py-1.5 text-dim transition-colors hover:bg-ink-800 hover:text-text" data-cursor-label="OPEN">
                 {label}
@@ -137,7 +136,7 @@ export default function Home() {
             ))}
           </div>
           <WarpLink href="/war-room" className="ml-auto inline-flex h-9 items-center rounded-full bg-acid px-4 text-[14px] font-semibold text-void hover:brightness-110 md:ml-0">
-            Open the War Room
+            Start watching
           </WarpLink>
         </nav>
       </header>
@@ -176,7 +175,7 @@ export default function Home() {
                   was changed, so it only has to be checked once.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Cta href="/war-room">Open the War Room</Cta>
+                  <Cta href="/war-room">Start watching</Cta>
                   <Cta href="#story" ghost>
                     Watch one story
                   </Cta>

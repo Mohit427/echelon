@@ -96,8 +96,13 @@ async function main() {
   const archive = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/hash-index.json"), "utf8"));
   const factChecks = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/factchecks.json"), "utf8")).records;
 
+  // Items read so far, one per line, so a restart rebuilds the engine's memory before it resumes the cursor.
+  const statePath = opt("state") ?? path.join(ROOT, "data/.cache/watch-state.json");
+  const logPath = statePath.replace(/\.json$/, "") + ".items.jsonl";
+  if (flag("fresh")) fs.rmSync(logPath, { force: true });
+
   const source: WatchSource = isUrl ? httpSource("http", feed, { mapping }) : isDir ? folderSource(feed, { mapping }) : fileTailSource(feed, { mapping });
-  const store = fileStateStore(opt("state") ?? path.join(ROOT, "data/.cache/watch-state.json"));
+  const store = fileStateStore(statePath);
   const verdictOf = new Map<string, string>();
   let firstT = Infinity;
 
@@ -105,6 +110,7 @@ async function main() {
     source,
     async (items, feedNow) => {
       const res = await ingestItems(engine, items, tools);
+    fs.appendFileSync(logPath, items.map((i) => JSON.stringify(i)).join("\n") + "\n");
       for (const r of res) for (const n of r.notes) console.log(`  · ${r.item.id}: ${n}`);
       // Every story these items touched is verified again, as a whole.
       const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
@@ -135,7 +141,12 @@ async function main() {
       },
     },
   );
-  if (!flag("fresh") && (await loop.restore())) console.log(`Resuming ${source.name} from its saved cursor (${loop.coverage().seen} items already read).`);
+  if (!flag("fresh") && (await loop.restore())) {
+    // Rebuild memory from the items already read: placed into stories again, not checked again.
+    const old = fs.existsSync(logPath) ? fs.readFileSync(logPath, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+    await ingestItems(engine, old, tools);
+    console.log(`Resuming ${source.name} from its saved cursor (${loop.coverage().seen} items already read, ${old.length} restored into memory).`);
+  }
 
   if (flag("follow")) {
     console.log(`Watching ${source.name}. Ctrl+C to stop.`);

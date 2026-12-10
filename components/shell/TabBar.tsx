@@ -8,10 +8,10 @@ export const TABS = [
   { href: "/war-room", label: "Briefing" },
   { href: "/case", label: "Case File" },
   { href: "/mutate", label: "Try to fool it" },
-  { href: "/forwarder", label: "Play the Forwarder" },
+  // Play the Forwarder (/forwarder) is parked: the page still works, it is just not in the tabs.
 ] as const;
 
-/** The four feature tabs. The active mark slides between tabs as one element. */
+/** The feature tabs. The active mark slides between tabs as one element. */
 export function TabBar({ className }: { className?: string }) {
   const path = usePathname();
   return (
