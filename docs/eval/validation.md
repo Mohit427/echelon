@@ -1,6 +1,6 @@
 # Eval: validation feed (quillon)
 
-Generated 2026-12-10T13:08:42.358Z by `npm run eval -- --feed validation`. Do not edit by hand.
+Generated 2026-12-10T13:16:33.463Z by `npm run eval -- --feed validation`. Do not edit by hand.
 
 Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stories verified by the agents, 258 checks. Read 5 simulated minutes at a time.
 
@@ -121,7 +121,27 @@ Stories overall: precision 100.0%, recall 61.5%, false alarms on real stories 0.
 
 ## Triage
 
-Not built yet: the triage queue arrives in R3.
+Top 5 of the queue: 5 of 5 fake or misleading. Top 10: 10 of 10.
+
+| # | Story | Lane | Priority | Posts | Why | Truth |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 1 | N-049 | Flagged | 0.45 | 12 | health harm; 12 posts reaching about 166k followers. | fake or misleading |
+| 2 | N-037 | Flagged | 0.424 | 38 | health harm, urgent wording; 91% likely misleading. | fake or misleading |
+| 3 | N-035 | Flagged | 0.402 | 19 | about a disaster; 89% likely misleading. | fake or misleading |
+| 4 | N-025 | Flagged | 0.36 | 38 | 93% likely misleading; 38 posts reaching about 148k followers. | fake or misleading |
+| 5 | N-019 | Flagged | 0.331 | 24 | 93% likely misleading; 24 posts reaching about 107k followers. | fake or misleading |
+| 6 | N-009 | Needs a human | 0.312 | 15 | health harm; 15 posts reaching about 169k followers. | fake or misleading |
+| 7 | N-011 | Flagged | 0.288 | 34 | 91% likely misleading; public services, urgent wording. | fake or misleading |
+| 8 | N-031 | Flagged | 0.273 | 30 | 30 posts reaching about 70k followers; 77% likely misleading. | fake or misleading |
+| 9 | N-046 | Needs a human | 0.264 | 25 | about a disaster; 25 posts reaching about 18k followers. | fake or misleading |
+| 10 | N-028 | Flagged | 0.254 | 24 | 24 posts reaching about 109k followers; 67% likely misleading. | fake or misleading |
+| 11 | N-033 | Needs a human | 0.238 | 16 | about an election; 16 posts reaching about 6k followers. | fake or misleading |
+| 12 | N-040 | Needs a human | 0.154 | 3 | public services; 3 posts reaching about 3k followers. | real |
+| 13 | N-044 | Needs a human | 0.137 | 4 | public services; the checks disagree. | real |
+| 14 | N-050 | Needs a human | 0.123 | 14 | 14 posts reaching about 9k followers; the checks disagree. | fake or misleading |
+| 15 | N-042 | Needs a human | 0.121 | 19 | 19 posts reaching about 13k followers; the checks disagree. | fake or misleading |
+| 16 | N-022 | Needs a human | 0.114 | 13 | 13 posts reaching about 8k followers; the checks disagree. | real |
+| 17 | N-007 | Needs a human | 0.111 | 19 | 19 posts reaching about 11k followers; the checks disagree. | real |
 
 ## Detector bench
 
@@ -140,7 +160,7 @@ Each signal over the final check of every verified story: how often it ran, and 
 | coordination/hop_speed | 22 | 0 | 0 of 13 | 0 of 5 |
 | coordination/posting_time_entropy | 20 | 2 | 0 of 13 | 0 of 5 |
 | coordination/templated_text | 22 | 0 | 0 of 13 | 0 of 5 |
-| media_forensics/ai_image_detector | 21 | 10 | 0 of 24 | 0 of 7 |
+| media_forensics/ai_image_detector | 21 | 0 | 0 of 17 | 0 of 4 |
 | media_forensics/face_swap | 0 | 13 | 0 of 9 | 0 of 4 |
 | media_forensics/image_text_changed | 1 | 0 | 1 of 1 | 0 of 0 |
 | media_forensics/lip_sync | 0 | 3 | 0 of 2 | 0 of 1 |

@@ -1,7 +1,7 @@
 {
  "feed": "dev",
  "world": "marrowick",
- "generatedAt": "2026-12-10T13:07:36.826Z",
+ "generatedAt": "2026-12-10T13:15:31.533Z",
  "judgeWeights": "judge-feed-dev-2026-12-10",
  "setup": {
   "stepMinutes": 5,
@@ -1209,17 +1209,267 @@
   "medianMinutesToFlag": 26
  },
  "triage": {
-  "status": "not built yet",
-  "note": "The triage queue arrives in R3; top-10 and top-20 are measured then."
+  "queue": [
+   {
+    "storyId": "N-028",
+    "lane": "flagged",
+    "priority": 0.542,
+    "harm": "health",
+    "posts": 26,
+    "why": "health harm, urgent wording; 94% likely misleading.",
+    "factors": {
+     "harm": 1,
+     "reach": 0.8769041096611042,
+     "growth": 0,
+     "confidence": 0.9353232489683772,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-046",
+    "lane": "flagged",
+    "priority": 0.443,
+    "harm": "health",
+    "posts": 15,
+    "why": "health harm; 15 posts reaching about 136k followers.",
+    "factors": {
+     "harm": 1,
+     "reach": 0.8559465916244551,
+     "growth": 0,
+     "confidence": 0.76577388775096,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-014",
+    "lane": "flagged",
+    "priority": 0.402,
+    "harm": "disaster",
+    "posts": 20,
+    "why": "about a disaster, urgent wording; 89% likely misleading.",
+    "factors": {
+     "harm": 0.98,
+     "reach": 0.6750890699233539,
+     "growth": 0,
+     "confidence": 0.8879927522675749,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-029",
+    "lane": "flagged",
+    "priority": 0.379,
+    "harm": "disaster",
+    "posts": 25,
+    "why": "about a disaster; 81% likely misleading.",
+    "factors": {
+     "harm": 0.9,
+     "reach": 0.7532652928851012,
+     "growth": 0,
+     "confidence": 0.8086094594024013,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-035",
+    "lane": "flagged",
+    "priority": 0.354,
+    "harm": "elections",
+    "posts": 20,
+    "why": "about an election; 74% likely misleading.",
+    "factors": {
+     "harm": 1,
+     "reach": 0.6828299157611307,
+     "growth": 0,
+     "confidence": 0.7423984562785724,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-039",
+    "lane": "flagged",
+    "priority": 0.337,
+    "harm": "public_services",
+    "posts": 35,
+    "why": "92% likely misleading; 35 posts reaching about 114k followers.",
+    "factors": {
+     "harm": 0.6171428571428571,
+     "reach": 0.8441686226510029,
+     "growth": 0,
+     "confidence": 0.9195146975717372,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-042",
+    "lane": "needs_human",
+    "priority": 0.309,
+    "harm": "health",
+    "posts": 24,
+    "why": "health harm; 24 posts reaching about 149k followers.",
+    "factors": {
+     "harm": 1,
+     "reach": 0.8625123031830793,
+     "growth": 0,
+     "confidence": 0.5,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-045",
+    "lane": "flagged",
+    "priority": 0.294,
+    "harm": "public_services",
+    "posts": 21,
+    "why": "87% likely misleading; 21 posts reaching about 31k followers.",
+    "factors": {
+     "harm": 0.6,
+     "reach": 0.7503430371261843,
+     "growth": 0.047619047619047616,
+     "confidence": 0.8668685079307307,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-043",
+    "lane": "flagged",
+    "priority": 0.277,
+    "harm": "public_services",
+    "posts": 34,
+    "why": "89% likely misleading; public services, urgent wording.",
+    "factors": {
+     "harm": 0.7058823529411764,
+     "reach": 0.6001258582732697,
+     "growth": 0,
+     "confidence": 0.892814672752695,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-023",
+    "lane": "flagged",
+    "priority": 0.266,
+    "harm": "public_services",
+    "posts": 31,
+    "why": "31 posts reaching about 49k followers; 77% likely misleading.",
+    "factors": {
+     "harm": 0.6,
+     "reach": 0.7837341141356843,
+     "growth": 0,
+     "confidence": 0.76577388775096,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-003",
+    "lane": "needs_human",
+    "priority": 0.191,
+    "harm": "public_services",
+    "posts": 19,
+    "why": "19 posts reaching about 11k followers; public services.",
+    "factors": {
+     "harm": 0.6,
+     "reach": 0.675953711080596,
+     "growth": 0.15789473684210525,
+     "confidence": 0.5,
+     "newStory": true
+    },
+    "truth": "real"
+   },
+   {
+    "storyId": "N-030",
+    "lane": "flagged",
+    "priority": 0.188,
+    "harm": "public_services",
+    "posts": 6,
+    "why": "87% likely misleading; public services.",
+    "factors": {
+     "harm": 0.6,
+     "reach": 0.44073976491130645,
+     "growth": 0,
+     "confidence": 0.8670690256840561,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-009",
+    "lane": "needs_human",
+    "priority": 0.178,
+    "harm": "public_services",
+    "posts": 17,
+    "why": "17 posts reaching about 6k followers; public services.",
+    "factors": {
+     "harm": 0.6,
+     "reach": 0.6324727429690936,
+     "growth": 0.11764705882352941,
+     "confidence": 0.5,
+     "newStory": true
+    },
+    "truth": "real"
+   },
+   {
+    "storyId": "N-036",
+    "lane": "needs_human",
+    "priority": 0.123,
+    "harm": "other",
+    "posts": 17,
+    "why": "17 posts reaching about 11k followers; the checks disagree.",
+    "factors": {
+     "harm": 0.3588235294117647,
+     "reach": 0.6740115250781523,
+     "growth": 0,
+     "confidence": 0.5,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-017",
+    "lane": "needs_human",
+    "priority": 0.115,
+    "harm": "other",
+    "posts": 19,
+    "why": "19 posts reaching about 11k followers; the checks disagree.",
+    "factors": {
+     "harm": 0.32105263157894737,
+     "reach": 0.6769527155266495,
+     "growth": 0,
+     "confidence": 0.5,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   }
+  ],
+  "top5": {
+   "k": 5,
+   "items": 5,
+   "fakeOrMisleading": 5
+  },
+  "top10": {
+   "k": 10,
+   "items": 10,
+   "fakeOrMisleading": 10
+  }
  },
  "detectorBench": {
   "media_forensics/ai_image_detector": {
    "ok": 23,
-   "notChecked": 10,
+   "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
-   "fakeStories": 26,
-   "realStories": 7
+   "fakeStories": 19,
+   "realStories": 4
   },
   "provenance/c2pa": {
    "ok": 23,

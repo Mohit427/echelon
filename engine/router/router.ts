@@ -20,6 +20,9 @@ export type RouterEvent =
   | { type: "step"; step: AgentStep }
   | { type: "verdict"; verdict: Verdict };
 
+/** Planner tools and the agent signals whose "not checked" notes they replace. */
+const PLANNER_COVERS: Record<string, string> = { ai_image: "ai_image_detector", transcript: "audio_transcript" };
+
 export interface VerificationResult {
   evidence: Evidence[];
   verdict: Verdict;
@@ -84,6 +87,11 @@ export async function verifyStory(ctx: StoryContext, onEvent: (e: RouterEvent) =
     runs.push({ name: agent.name, title: agent.title, status, ms, log });
     onEvent({ type: "done", agent: agent.name, status, evidence: ev, ms });
     onEvent({ type: "meter", misleading: misleadingProbability(features(evidence), ctx.weights), agentsDone: ++done });
+  }
+  // When the planner ran a check, the agents' older "not checked" notes about it no longer hold.
+  if (trace.length) {
+    const ran = new Set(trace.filter((s) => s.status === "ok").map((s) => PLANNER_COVERS[s.tool]).filter(Boolean));
+    for (let i = evidence.length - 1; i >= 0; i--) if (evidence[i].status === "not_checked" && ran.has(evidence[i].signal)) evidence.splice(i, 1);
   }
   const verdict = judge(evidence, ctx.weights);
   onEvent({ type: "verdict", verdict });

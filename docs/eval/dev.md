@@ -1,6 +1,6 @@
 # Eval: dev feed (marrowick)
 
-Generated 2026-12-10T13:07:36.826Z by `npm run eval -- --feed dev`. Do not edit by hand.
+Generated 2026-12-10T13:15:31.533Z by `npm run eval -- --feed dev`. Do not edit by hand.
 
 Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stories verified by the agents, 268 checks. Read 5 simulated minutes at a time.
 
@@ -121,7 +121,25 @@ Stories overall: precision 100.0%, recall 69.2%, false alarms on real stories 0.
 
 ## Triage
 
-Not built yet: the triage queue arrives in R3.
+Top 5 of the queue: 5 of 5 fake or misleading. Top 10: 10 of 10.
+
+| # | Story | Lane | Priority | Posts | Why | Truth |
+| ---: | --- | --- | ---: | ---: | --- | --- |
+| 1 | N-028 | Flagged | 0.542 | 26 | health harm, urgent wording; 94% likely misleading. | fake or misleading |
+| 2 | N-046 | Flagged | 0.443 | 15 | health harm; 15 posts reaching about 136k followers. | fake or misleading |
+| 3 | N-014 | Flagged | 0.402 | 20 | about a disaster, urgent wording; 89% likely misleading. | fake or misleading |
+| 4 | N-029 | Flagged | 0.379 | 25 | about a disaster; 81% likely misleading. | fake or misleading |
+| 5 | N-035 | Flagged | 0.354 | 20 | about an election; 74% likely misleading. | fake or misleading |
+| 6 | N-039 | Flagged | 0.337 | 35 | 92% likely misleading; 35 posts reaching about 114k followers. | fake or misleading |
+| 7 | N-042 | Needs a human | 0.309 | 24 | health harm; 24 posts reaching about 149k followers. | fake or misleading |
+| 8 | N-045 | Flagged | 0.294 | 21 | 87% likely misleading; 21 posts reaching about 31k followers. | fake or misleading |
+| 9 | N-043 | Flagged | 0.277 | 34 | 89% likely misleading; public services, urgent wording. | fake or misleading |
+| 10 | N-023 | Flagged | 0.266 | 31 | 31 posts reaching about 49k followers; 77% likely misleading. | fake or misleading |
+| 11 | N-003 | Needs a human | 0.191 | 19 | 19 posts reaching about 11k followers; public services. | real |
+| 12 | N-030 | Flagged | 0.188 | 6 | 87% likely misleading; public services. | fake or misleading |
+| 13 | N-009 | Needs a human | 0.178 | 17 | 17 posts reaching about 6k followers; public services. | real |
+| 14 | N-036 | Needs a human | 0.123 | 17 | 17 posts reaching about 11k followers; the checks disagree. | fake or misleading |
+| 15 | N-017 | Needs a human | 0.115 | 19 | 19 posts reaching about 11k followers; the checks disagree. | fake or misleading |
 
 ## Detector bench
 
@@ -139,7 +157,7 @@ Each signal over the final check of every verified story: how often it ran, and 
 | coordination/hop_speed | 21 | 0 | 0 of 13 | 0 of 5 |
 | coordination/posting_time_entropy | 20 | 1 | 0 of 13 | 0 of 5 |
 | coordination/templated_text | 21 | 0 | 0 of 13 | 0 of 5 |
-| media_forensics/ai_image_detector | 23 | 10 | 0 of 26 | 0 of 7 |
+| media_forensics/ai_image_detector | 23 | 0 | 0 of 19 | 0 of 4 |
 | media_forensics/face_swap | 0 | 13 | 0 of 9 | 0 of 4 |
 | media_forensics/image_edit_lineage | 2 | 0 | 2 of 2 | 0 of 0 |
 | media_forensics/image_text_changed | 1 | 0 | 1 of 1 | 0 of 0 |

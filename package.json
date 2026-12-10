@@ -23,7 +23,9 @@
     "train:judge": "tsx scripts/train-judge.ts",
     "e2e": "playwright test",
     "watch": "tsx scripts/watch.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "tools": "services/tools/.venv/Scripts/python -m uvicorn app:app --app-dir services/tools --port 8765",
+    "train:judge-feed": "tsx scripts/train-judge-feed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

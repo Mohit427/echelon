@@ -22,6 +22,8 @@ import { callOf, CALL_EN, type Call } from "../engine/contracts/call";
 import { doubtsClaim, readStance } from "../engine/claims/stance";
 import { officialDenial } from "../engine/claims/contradiction";
 import { calibration, confusion, median, rates, CALLS, type Scored } from "../engine/eval/detection";
+import { explain as explainStory } from "../engine/explain/templates";
+import { triage } from "../engine/triage/score";
 import { ingestItems } from "../engine/feed/ingest";
 import { FeedItem } from "../engine/feed/schema";
 import { features, JUDGE, mechanism, misleadingProbability, type JudgeWeights } from "../engine/judge/judge";
@@ -77,6 +79,7 @@ async function main() {
   const checks: Check[] = [];
   const evidenceOf = new Map<string, Evidence[]>();
   const traceOf = new Map<string, VerificationResult["trace"]>();
+  const verdictOf = new Map<string, VerificationResult["verdict"]>();
   const notes = new Map<string, number>();
   let verifications = 0;
 
@@ -97,6 +100,7 @@ async function main() {
     rows.push({ story: [...planted].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null, nid, t, n: members.length, y: bad / members.length, x: f });
     evidenceOf.set(nid, r.evidence);
     traceOf.set(nid, r.trace);
+    verdictOf.set(nid, r.verdict);
   };
 
   const loop = new WatchLoop(
@@ -270,6 +274,52 @@ async function main() {
     }
   }
 
+  // ── Triage: the queue at the end of the morning, and how much of its top is really fake ──
+  const followersOf = new Map(items.map((i) => [i.id, i.author.followers ?? 0]));
+  const queue = triage(
+    [...final].map(([nid, c]) => {
+      const members = engine.clusterer.narratives.get(nid)!.members;
+      return { storyId: nid, call: c.call, probability: c.p, texts: members.map((m) => m.post.text), posts: members.map((m) => ({ t: m.t, followers: followersOf.get(m.post.id) ?? 0, forwards: m.post.forwardCount })) };
+    }),
+    endT,
+  );
+  const truthOfStory = (nid: string) => {
+    const members = engine.clusterer.narratives.get(nid)!.members;
+    return members.filter((m) => truthOf(m.post.id) !== "real").length / members.length >= 0.5;
+  };
+  const atK = (k: number) => {
+    const top = queue.slice(0, k);
+    return top.length ? { k, items: top.length, fakeOrMisleading: top.filter((q) => truthOfStory(q.storyId)).length } : null;
+  };
+  const triageReport = {
+    queue: queue.map((q) => ({ ...q, truth: truthOfStory(q.storyId) ? "fake or misleading" : "real" })),
+    top5: atK(5),
+    top10: atK(10),
+  };
+
+  // ── Replay of every verified story, for the site (R4 deploys in replay mode) ──
+  const reliability = calibration(scored).table;
+  const replayStories = [...final].map(([nid, c]) => {
+    const st = engine.clusterer.narratives.get(nid)!;
+    const ev = evidenceOf.get(nid)!;
+    const trace = traceOf.get(nid)!;
+    return {
+      id: nid,
+      call: c.call,
+      label: c.label,
+      probability: c.p,
+      explanation: explainStory(verdictOf.get(nid)!, ev, trace, reliability),
+      evidence: ev.map((e) => ({ id: e.id, agent: e.agent, signal: e.signal, direction: e.direction, strength: e.strength, status: e.status, reason: e.reason, postIds: e.postIds })),
+      trace,
+      triage: queue.find((q) => q.storyId === nid) ?? null,
+      flaggedAt: checks.filter((x) => x.nid === nid && (x.call === "fake" || x.call === "misleading")).sort((a, b) => a.t - b.t)[0]?.t ?? null,
+      posts: st.members.map((m) => m.post.id),
+    };
+  });
+  const replayOut = path.join(ROOT, "public/data/replay", `${feed}.stories.json`);
+  fs.mkdirSync(path.dirname(replayOut), { recursive: true });
+  fs.writeFileSync(replayOut, JSON.stringify({ feed, judge: J.version, tools: tl.client?.provider ?? null, recordedAt: new Date().toISOString(), stories: replayStories }));
+
   const report = {
     feed,
     world: key.world,
@@ -292,7 +342,7 @@ async function main() {
       withReportTime: withReport.length,
       medianMinutesToFlag: median(fakeStories.flatMap((s) => (s.minutesToFlag === null ? [] : [s.minutesToFlag]))),
     },
-    triage: { status: "not built yet", note: "The triage queue arrives in R3; top-10 and top-20 are measured then." },
+    triage: triageReport,
     detectorBench: bench,
     notChecked: Object.fromEntries([...notes].sort((a, b) => b[1] - a[1])),
   };
@@ -335,7 +385,8 @@ function markdown(r: Report): string {
   for (const s of R.stories.list) L.push(`| ${s.id} | ${s.template} | ${s.truth} | ${s.call === "unchecked" ? "not verified" : CALL_EN[s.call as Call]} | ${s.kind ?? ""} | ${s.p ?? ""} | ${pc(s.gathered)} | ${s.minutesToFlag ?? ""} | ${s.flaggedBeforeReport === null ? "" : s.flaggedBeforeReport ? "yes" : "no"} |`);
   L.push("", `Stories overall: precision ${pc(R.stories.overall.precision)}, recall ${pc(R.stories.overall.recall)}, false alarms on real stories ${pc(R.stories.overall.falseAlarmRate)}.`, "");
   L.push("## Proactivity", "", `${R.proactivity.flagged} of ${R.proactivity.fakeStories} fake or misleading stories flagged; ${R.proactivity.flaggedBeforeReport} of ${R.proactivity.withReportTime} before anyone reported them. Median ${R.proactivity.medianMinutesToFlag ?? "n/a"} minutes from first post to flag.`, "");
-  L.push("## Triage", "", "Not built yet: the triage queue arrives in R3.", "");
+  const T = (r as unknown as { triage: { top5: { k: number; items: number; fakeOrMisleading: number } | null; top10: { k: number; items: number; fakeOrMisleading: number } | null; queue: { storyId: string; lane: string; priority: number; posts: number; why: string; truth: string }[] } }).triage;
+  L.push("## Triage", "", `Top 5 of the queue: ${T.top5 ? `${T.top5.fakeOrMisleading} of ${T.top5.items} fake or misleading` : "empty"}. Top 10: ${T.top10 ? `${T.top10.fakeOrMisleading} of ${T.top10.items}` : "empty"}.`, "", "| # | Story | Lane | Priority | Posts | Why | Truth |", "| ---: | --- | --- | ---: | ---: | --- | --- |", ...T.queue.map((q, i) => `| ${i + 1} | ${q.storyId} | ${q.lane === "flagged" ? "Flagged" : "Needs a human"} | ${q.priority} | ${q.posts} | ${q.why} | ${q.truth} |`), "");
   L.push("## Detector bench", "", "Each signal over the final check of every verified story: how often it ran, and how often it pointed to false (strength 0.5 or more) on fake and on real stories.", "", "| Signal | Ran | Not checked | Pointed false on fake stories | Pointed false on real stories |", "| --- | ---: | ---: | ---: | ---: |");
   for (const [k, b] of Object.entries(R.detectorBench).sort()) L.push(`| ${k} | ${b.ok} | ${b.notChecked} | ${b.pointedFalseOnFake} of ${b.fakeStories} | ${b.pointedFalseOnReal} of ${b.realStories} |`);
   L.push("", "## What could not be checked", "", ...Object.entries(R.notChecked).map(([k, v]) => `- ${v} × ${k}`), "");
