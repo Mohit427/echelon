@@ -22,7 +22,8 @@
     "eval:timeline": "tsx scripts/eval-timeline.ts",
     "train:judge": "tsx scripts/train-judge.ts",
     "e2e": "playwright test",
-    "watch": "tsx scripts/watch.ts"
+    "watch": "tsx scripts/watch.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

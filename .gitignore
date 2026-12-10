@@ -57,3 +57,8 @@ Screenshot*.png
 
 .vercel
 /data/.cache/
+
+# Heldout feed: only the encrypted bundle is committed (simulator/heldout/README.md)
+/data/feeds/heldout/
+/simulator/answer-keys/heldout.json
+heldout.tgz

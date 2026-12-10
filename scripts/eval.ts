@@ -1,0 +1,264 @@
+/**
+ * The eval harness: `npm run eval -- --feed <dev|validation|heldout>`.
+ *
+ * Watches the feed exactly as the agent would (the watch loop on a replay clock, five
+ * simulated minutes per read, stories verified as they grow), then scores what it did
+ * against the answer key, which only this script reads. Writes
+ *   public/data/eval/<feed>.json   every number, for the landing page and the deck
+ *   docs/eval/<feed>.md            the same, as a report
+ * No number is typed by hand anywhere else.
+ *
+ * Options: --no-model (fingerprints and names only), --step <minutes> (default 5), --min-story <n> (default 3)
+ */
+import fs from "node:fs";
+import path from "node:path";
+import type { Evidence } from "../engine/contracts";
+import { callOf, CALL_EN, type Call } from "../engine/contracts/call";
+import { readStance } from "../engine/claims/stance";
+import { calibration, confusion, median, rates, CALLS, type Scored } from "../engine/eval/detection";
+import { ingestItems } from "../engine/feed/ingest";
+import { FeedItem } from "../engine/feed/schema";
+import { features, JUDGE, misleadingProbability } from "../engine/judge/judge";
+import { WatchLoop } from "../engine/watch/loop";
+import { replaySource } from "../engine/watch/sources";
+import type { AnswerKey } from "../simulator/v2/generate";
+import { emptyEngine, isStory, nodeTools, ROOT, verifyNarrative } from "./lib/pipeline";
+
+const args = process.argv.slice(2);
+const opt = (k: string) => {
+  const i = args.indexOf(`--${k}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const feed = opt("feed") ?? "dev";
+const STEP = Number(opt("step") ?? 5) * 60_000;
+const MIN_STORY = Number(opt("min-story") ?? 3);
+
+interface Check {
+  nid: string;
+  t: number;
+  call: Call;
+  p: number;
+  label: string;
+  abstained: boolean;
+}
+
+async function main() {
+  const dir = path.join(ROOT, "data/feeds", feed);
+  const keyPath = path.join(ROOT, "simulator/answer-keys", `${feed}.json`);
+  if (!fs.existsSync(path.join(dir, "feed.jsonl")) || !fs.existsSync(keyPath)) throw new Error(`No ${feed} feed. Build it with: npx tsx scripts/build-feed.ts ${feed}`);
+  const items = fs.readFileSync(path.join(dir, "feed.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => FeedItem.parse(JSON.parse(l)));
+  const key: AnswerKey = JSON.parse(fs.readFileSync(keyPath, "utf8"));
+  const archive = fs.existsSync(path.join(dir, "archive.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "archive.json"), "utf8")) : [];
+  const simStart = Date.parse(key.simStart);
+  const t0 = Date.now();
+
+  const tools = await nodeTools({ model: !args.includes("--no-model"), mediaBase: dir });
+  const engine = emptyEngine();
+  const ctx = { archive, factChecks: [], simStart };
+  const checks: Check[] = [];
+  const evidenceOf = new Map<string, Evidence[]>();
+  const notes = new Map<string, number>();
+  let verifications = 0;
+
+  const check = async (nid: string, t: number) => {
+    const r = await verifyNarrative(engine, nid, ctx);
+    verifications++;
+    const v = r.verdict;
+    checks.push({ nid, t, call: callOf(v.label, v.abstained), p: misleadingProbability(features(r.evidence)), label: v.label, abstained: v.abstained });
+    evidenceOf.set(nid, r.evidence);
+  };
+
+  const loop = new WatchLoop(
+    replaySource(feed, items, { start: simStart, stepMs: STEP, end: Date.parse(key.simEnd) }),
+    async (batch, now) => {
+      const res = await ingestItems(engine, batch, tools);
+      for (const r of res) for (const n of r.notes) notes.set(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>"), (notes.get(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>")) ?? 0) + 1);
+      const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
+      for (const nid of touched) if (isStory(engine, nid, MIN_STORY)) await check(nid, now);
+      return { screened: res.map((r) => r.post.id) };
+    },
+    { maxPerRead: Number.MAX_SAFE_INTEGER },
+  );
+  for (;;) {
+    const r = await loop.tick();
+    process.stdout.write(`\r${feed}: read ${loop.coverage().seen} of ${items.length} · ${verifications} story checks`);
+    if (r.done) break;
+  }
+  tools.flush();
+  // One final check of every story as it stands, after the last merges.
+  const finalIds = [...engine.clusterer.narratives.keys()].filter((id) => isStory(engine, id, MIN_STORY));
+  const endT = Date.parse(key.simEnd);
+  for (const nid of finalIds) await check(nid, endT);
+  console.log(`\n${feed}: ${finalIds.length} stories verified, ${verifications} checks, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+
+  // ── Score every item ──
+  const final = new Map<string, Check>();
+  for (const c of checks) if (c.t === endT) final.set(c.nid, c);
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  const scored: (Scored & { id: string })[] = items.map((it) => {
+    const truth = key.items[it.id].truth;
+    const nid = engine.clusterer.resolve(engine.clusterer.narrativeOf(it.id)!);
+    const c = final.get(nid);
+    if (!c) return { id: it.id, truth, predicted: "unchecked", p: null };
+    // A post that disputes or asks about a flagged story is not spreading it.
+    const stance = readStance(it.text).stance;
+    if ((c.call === "fake" || c.call === "misleading") && stance !== "repeats") return { id: it.id, truth, predicted: "looks_real", p: null };
+    return { id: it.id, truth, predicted: c.call, p: c.p };
+  });
+  const by = <K extends string>(f: (s: (typeof scored)[number]) => K | null) => {
+    const g = new Map<K, Scored[]>();
+    for (const s of scored) {
+      const k = f(s);
+      if (k === null) continue;
+      g.set(k, [...(g.get(k) ?? []), s]);
+    }
+    return Object.fromEntries([...g].sort().map(([k, v]) => [k, rates(v)]));
+  };
+  const overall = rates(scored);
+  const perMediaType = by((s) => itemById.get(s.id)!.type);
+  const perPlatform = by((s) => itemById.get(s.id)!.platform);
+  const recallPerFakeType = by((s) => key.items[s.id].fakeType);
+  const falseAlarmPerHardReal = by((s) => (key.items[s.id].truth === "real" ? key.items[s.id].hardReal : null));
+  const perAugmentation = by((s) => (key.items[s.id].augment.length ? key.items[s.id].augment.join("+") : "none"));
+  const seenVsUnseen = by((s) => {
+    const st = key.stories.find((x) => x.id === key.items[s.id].story);
+    return st ? (st.seen ? "seen" : "unseen") : "no story";
+  });
+  const placeholders = rates(scored.filter((s) => key.items[s.id].placeholder));
+
+  // ── Score every story: the engine story holding most of its items ──
+  const stories = key.stories.map((st) => {
+    const counts = new Map<string, number>();
+    for (const id of st.itemIds) {
+      const nid = engine.clusterer.resolve(engine.clusterer.narrativeOf(id)!);
+      if (final.has(nid)) counts.set(nid, (counts.get(nid) ?? 0) + 1);
+    }
+    const best = [...counts].sort((a, b) => b[1] - a[1])[0];
+    const nid = best?.[0] ?? null;
+    const c = nid ? final.get(nid)! : null;
+    const firstT = Math.min(...st.itemIds.map((id) => Date.parse(itemById.get(id)!.t)));
+    // A flag counts for this story only once its own posts were there to be read.
+    const flagged = nid ? checks.filter((x) => x.t >= firstT && engine.clusterer.resolve(x.nid) === nid && (x.call === "fake" || x.call === "misleading")).sort((a, b) => a.t - b.t)[0] : undefined;
+    const ev = nid ? (evidenceOf.get(nid) ?? []) : [];
+    const signals = ev.filter((e) => e.status === "ok" && e.direction !== "neutral" && e.strength >= 0.3).map((e) => `${e.agent}/${e.signal} ${e.direction === "supports_false" ? "→ false" : "→ true"} ${e.strength.toFixed(2)}`);
+    return {
+      id: st.id,
+      template: st.template,
+      truth: st.truth,
+      fakeType: st.fakeType,
+      hardReal: st.hardReal,
+      seen: st.seen,
+      items: st.itemIds.length,
+      engineStory: nid,
+      /** Share of the story's items that landed in that engine story. */
+      gathered: best ? best[1] / st.itemIds.length : 0,
+      call: c?.call ?? "unchecked",
+      kind: c?.label ?? null,
+      p: c ? Math.round(c.p * 1000) / 1000 : null,
+      flaggedAt: flagged ? new Date(flagged.t).toISOString() : null,
+      minutesToFlag: flagged ? Math.round((flagged.t - firstT) / 60_000) : null,
+      reportedAt: st.reportedAt,
+      flaggedBeforeReport: flagged && st.reportedAt ? flagged.t < Date.parse(st.reportedAt) : null,
+      signals,
+    };
+  });
+  const storyScored: Scored[] = stories.map((s) => ({ truth: s.truth, predicted: s.call as Scored["predicted"], p: s.p }));
+  const fakeStories = stories.filter((s) => s.truth !== "real");
+  const withReport = fakeStories.filter((s) => s.reportedAt);
+
+  // ── Detector bench: what each signal did on fake and on real stories ──
+  const truthOfEngine = new Map(stories.filter((s) => s.engineStory).map((s) => [s.engineStory!, s.truth]));
+  const bench: Record<string, { ok: number; notChecked: number; pointedFalseOnFake: number; pointedFalseOnReal: number; fakeStories: number; realStories: number }> = {};
+  for (const [nid, ev] of evidenceOf) {
+    if (!final.has(nid)) continue;
+    const truth = truthOfEngine.get(nid);
+    for (const e of ev) {
+      const b = (bench[`${e.agent}/${e.signal}`] ??= { ok: 0, notChecked: 0, pointedFalseOnFake: 0, pointedFalseOnReal: 0, fakeStories: 0, realStories: 0 });
+      if (e.status === "ok") b.ok++;
+      else b.notChecked++;
+      if (!truth) continue;
+      if (truth === "real") b.realStories++;
+      else b.fakeStories++;
+      if (e.status === "ok" && e.direction === "supports_false" && e.strength >= 0.5) {
+        if (truth === "real") b.pointedFalseOnReal++;
+        else b.pointedFalseOnFake++;
+      }
+    }
+  }
+
+  const report = {
+    feed,
+    world: key.world,
+    generatedAt: new Date().toISOString(),
+    judgeWeights: JUDGE.placeholder ? "placeholder" : "trained on the seed feed (retraining on dev comes in R3)",
+    setup: { stepMinutes: STEP / 60_000, minStoryPosts: MIN_STORY, meaningModel: !args.includes("--no-model") },
+    counts: { items: items.length, stories: key.stories.length, engineStoriesVerified: finalIds.length, checks: verifications },
+    items: { overall, perMediaType, perPlatform, recallPerFakeType, falseAlarmPerHardReal, perAugmentation, seenVsUnseen, placeholders },
+    confusion: confusion(scored),
+    calibration: calibration(scored),
+    stories: {
+      overall: rates(storyScored),
+      confusion: confusion(storyScored),
+      list: stories,
+    },
+    proactivity: {
+      fakeStories: fakeStories.length,
+      flagged: fakeStories.filter((s) => s.flaggedAt).length,
+      flaggedBeforeReport: withReport.filter((s) => s.flaggedBeforeReport).length,
+      withReportTime: withReport.length,
+      medianMinutesToFlag: median(fakeStories.flatMap((s) => (s.minutesToFlag === null ? [] : [s.minutesToFlag]))),
+    },
+    triage: { status: "not built yet", note: "The triage queue arrives in R3; top-10 and top-20 are measured then." },
+    detectorBench: bench,
+    notChecked: Object.fromEntries([...notes].sort((a, b) => b[1] - a[1])),
+  };
+  const jsonOut = path.join(ROOT, "public/data/eval", `${feed}.json`);
+  fs.mkdirSync(path.dirname(jsonOut), { recursive: true });
+  fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1) + "\n");
+  const mdOut = path.join(ROOT, "docs/eval", `${feed}.md`);
+  fs.mkdirSync(path.dirname(mdOut), { recursive: true });
+  fs.writeFileSync(mdOut, markdown(report));
+  console.log(`Wrote ${path.relative(ROOT, jsonOut)} and ${path.relative(ROOT, mdOut)}`);
+  const pc = (x: number | null) => (x === null ? "n/a" : `${Math.round(x * 100)}%`);
+  console.log(`items: precision ${pc(overall.precision)} · recall ${pc(overall.recall)} · false alarms on real ${pc(overall.falseAlarmRate)} · abstained ${pc(overall.abstainRate)}`);
+  console.log(`stories: ${fakeStories.filter((s) => s.call === "fake" || s.call === "misleading").length} of ${fakeStories.length} fake or misleading flagged; ${stories.filter((s) => s.truth === "real" && (s.call === "fake" || s.call === "misleading")).length} of ${stories.length - fakeStories.length} real flagged`);
+}
+
+type Report = Record<string, unknown> & { feed: string; items: { overall: ReturnType<typeof rates> } };
+function markdown(r: Report): string {
+  const R = r as unknown as {
+    feed: string; world: string; generatedAt: string; judgeWeights: string; counts: Record<string, number>; setup: Record<string, unknown>;
+    items: Record<string, unknown> & { overall: ReturnType<typeof rates> };
+    confusion: Record<string, Record<string, number>>; calibration: ReturnType<typeof calibration>;
+    stories: { overall: ReturnType<typeof rates>; list: { id: string; template: string; truth: string; call: string; kind: string | null; p: number | null; gathered: number; minutesToFlag: number | null; flaggedBeforeReport: boolean | null }[] };
+    proactivity: Record<string, number | null>; detectorBench: Record<string, Record<string, number>>; notChecked: Record<string, number>;
+  };
+  const pc = (x: number | null | undefined) => (x === null || x === undefined ? "n/a" : `${(x * 100).toFixed(1)}%`);
+  const rateRow = (name: string, x: ReturnType<typeof rates>) => `| ${name} | ${x.items} | ${x.positives} | ${pc(x.precision)} | ${pc(x.recall)} | ${pc(x.falseAlarmRate)} | ${pc(x.abstainRate)} |`;
+  const table = (title: string, g: Record<string, ReturnType<typeof rates>>) =>
+    [`### ${title}`, "", "| Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |", ...Object.entries(g).map(([k, v]) => rateRow(k, v)), ""].join("\n");
+  const L: string[] = [];
+  L.push(`# Eval: ${R.feed} feed (${R.world})`, "", `Generated ${R.generatedAt} by \`npm run eval -- --feed ${R.feed}\`. Do not edit by hand.`, "");
+  L.push(`Judge weights: ${R.judgeWeights}. ${R.counts.items} items, ${R.counts.stories} planted stories, ${R.counts.engineStoriesVerified} stories verified by the agents, ${R.counts.checks} checks. Read ${R.setup.stepMinutes} simulated minutes at a time.`, "");
+  L.push("## Items", "", "| Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |", rateRow("All items", R.items.overall), "");
+  for (const [k, title] of [["perMediaType", "By media type"], ["perPlatform", "By platform"], ["recallPerFakeType", "Recall by kind of fake"], ["falseAlarmPerHardReal", "False alarms on hard real items"], ["perAugmentation", "By augmentation"], ["seenVsUnseen", "Seen vs unseen templates and generators"]] as const)
+    L.push(table(title, R.items[k] as Record<string, ReturnType<typeof rates>>));
+  L.push("## Confusion (items)", "", `| True \\ called | ${CALLS.map((c) => (c === "unchecked" ? "Not in a verified story" : CALL_EN[c as Call])).join(" | ")} |`, `| --- | ${CALLS.map(() => "---:").join(" | ")} |`);
+  for (const [t, row] of Object.entries(R.confusion)) L.push(`| ${t === "looks_real" ? "Real" : t[0].toUpperCase() + t.slice(1)} | ${CALLS.map((c) => row[c]).join(" | ")} |`);
+  L.push("", "## Calibration", "", `Expected calibration error over ${R.calibration.n} items in verified stories: ${pc(R.calibration.ece)}.`, "", "| Probability | Items | Mean predicted | Actually fake or misleading |", "| --- | ---: | ---: | ---: |");
+  for (const b of R.calibration.table) L.push(`| ${b.from.toFixed(1)}–${b.to.toFixed(1)} | ${b.n} | ${pc(b.meanP)} | ${pc(b.observed)} |`);
+  L.push("", "## Stories", "", "| Story | Template | Truth | Called | Kind | p | Items gathered | Minutes to flag | Before first report |", "| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |");
+  for (const s of R.stories.list) L.push(`| ${s.id} | ${s.template} | ${s.truth} | ${s.call === "unchecked" ? "not verified" : CALL_EN[s.call as Call]} | ${s.kind ?? ""} | ${s.p ?? ""} | ${pc(s.gathered)} | ${s.minutesToFlag ?? ""} | ${s.flaggedBeforeReport === null ? "" : s.flaggedBeforeReport ? "yes" : "no"} |`);
+  L.push("", `Stories overall: precision ${pc(R.stories.overall.precision)}, recall ${pc(R.stories.overall.recall)}, false alarms on real stories ${pc(R.stories.overall.falseAlarmRate)}.`, "");
+  L.push("## Proactivity", "", `${R.proactivity.flagged} of ${R.proactivity.fakeStories} fake or misleading stories flagged; ${R.proactivity.flaggedBeforeReport} of ${R.proactivity.withReportTime} before anyone reported them. Median ${R.proactivity.medianMinutesToFlag ?? "n/a"} minutes from first post to flag.`, "");
+  L.push("## Triage", "", "Not built yet: the triage queue arrives in R3.", "");
+  L.push("## Detector bench", "", "Each signal over the final check of every verified story: how often it ran, and how often it pointed to false (strength 0.5 or more) on fake and on real stories.", "", "| Signal | Ran | Not checked | Pointed false on fake stories | Pointed false on real stories |", "| --- | ---: | ---: | ---: | ---: |");
+  for (const [k, b] of Object.entries(R.detectorBench).sort()) L.push(`| ${k} | ${b.ok} | ${b.notChecked} | ${b.pointedFalseOnFake} of ${b.fakeStories} | ${b.pointedFalseOnReal} of ${b.realStories} |`);
+  L.push("", "## What could not be checked", "", ...Object.entries(R.notChecked).map(([k, v]) => `- ${v} × ${k}`), "");
+  return L.join("\n");
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

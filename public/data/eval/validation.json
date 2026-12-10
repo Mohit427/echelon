@@ -1,0 +1,1067 @@
+{
+ "feed": "validation",
+ "world": "quillon",
+ "generatedAt": "2026-12-10T12:22:08.877Z",
+ "judgeWeights": "trained on the seed feed (retraining on dev comes in R3)",
+ "setup": {
+  "stepMinutes": 5,
+  "minStoryPosts": 3,
+  "meaningModel": true
+ },
+ "counts": {
+  "items": 716,
+  "stories": 19,
+  "engineStoriesVerified": 20,
+  "checks": 262
+ },
+ "items": {
+  "overall": {
+   "items": 716,
+   "positives": 288,
+   "real": 428,
+   "flagged": 104,
+   "truePositives": 88,
+   "falsePositives": 16,
+   "abstained": 171,
+   "precision": 0.8461538461538461,
+   "recall": 0.3055555555555556,
+   "falseAlarmRate": 0.037383177570093455,
+   "abstainRate": 0.2388268156424581
+  },
+  "perMediaType": {
+   "audio": {
+    "items": 9,
+    "positives": 9,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 6,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0.6666666666666666
+   },
+   "forward": {
+    "items": 102,
+    "positives": 79,
+    "real": 23,
+    "flagged": 23,
+    "truePositives": 23,
+    "falsePositives": 0,
+    "abstained": 29,
+    "precision": 1,
+    "recall": 0.2911392405063291,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.28431372549019607
+   },
+   "image": {
+    "items": 88,
+    "positives": 68,
+    "real": 20,
+    "flagged": 11,
+    "truePositives": 11,
+    "falsePositives": 0,
+    "abstained": 46,
+    "precision": 1,
+    "recall": 0.16176470588235295,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.5227272727272727
+   },
+   "text": {
+    "items": 485,
+    "positives": 106,
+    "real": 379,
+    "flagged": 57,
+    "truePositives": 41,
+    "falsePositives": 16,
+    "abstained": 71,
+    "precision": 0.7192982456140351,
+    "recall": 0.3867924528301887,
+    "falseAlarmRate": 0.04221635883905013,
+    "abstainRate": 0.1463917525773196
+   },
+   "video": {
+    "items": 32,
+    "positives": 26,
+    "real": 6,
+    "flagged": 13,
+    "truePositives": 13,
+    "falsePositives": 0,
+    "abstained": 19,
+    "precision": 1,
+    "recall": 0.5,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.59375
+   }
+  },
+  "perPlatform": {
+   "chirp": {
+    "items": 346,
+    "positives": 121,
+    "real": 225,
+    "flagged": 45,
+    "truePositives": 38,
+    "falsePositives": 7,
+    "abstained": 78,
+    "precision": 0.8444444444444444,
+    "recall": 0.3140495867768595,
+    "falseAlarmRate": 0.03111111111111111,
+    "abstainRate": 0.2254335260115607
+   },
+   "reel": {
+    "items": 127,
+    "positives": 38,
+    "real": 89,
+    "flagged": 19,
+    "truePositives": 18,
+    "falsePositives": 1,
+    "abstained": 31,
+    "precision": 0.9473684210526315,
+    "recall": 0.47368421052631576,
+    "falseAlarmRate": 0.011235955056179775,
+    "abstainRate": 0.2440944881889764
+   },
+   "relay": {
+    "items": 243,
+    "positives": 129,
+    "real": 114,
+    "flagged": 40,
+    "truePositives": 32,
+    "falsePositives": 8,
+    "abstained": 62,
+    "precision": 0.8,
+    "recall": 0.24806201550387597,
+    "falseAlarmRate": 0.07017543859649122,
+    "abstainRate": 0.2551440329218107
+   }
+  },
+  "recallPerFakeType": {
+   "ai_image": {
+    "items": 21,
+    "positives": 21,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 21,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 1
+   },
+   "cloned_voice_note": {
+    "items": 15,
+    "positives": 15,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 9,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0.6
+   },
+   "coordinated_burst": {
+    "items": 57,
+    "positives": 57,
+    "real": 0,
+    "flagged": 28,
+    "truePositives": 28,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 0.49122807017543857,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   },
+   "cropped_overlaid_photo": {
+    "items": 26,
+    "positives": 26,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 25,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0.9615384615384616
+   },
+   "date_edited_notice": {
+    "items": 23,
+    "positives": 23,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   },
+   "edited_screenshot": {
+    "items": 22,
+    "positives": 22,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   },
+   "fabricated_official_notice": {
+    "items": 27,
+    "positives": 27,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 26,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0.9629629629629629
+   },
+   "face_swap_video": {
+    "items": 18,
+    "positives": 18,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 18,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 1
+   },
+   "fake_expert_quote": {
+    "items": 19,
+    "positives": 19,
+    "real": 0,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 13,
+    "precision": null,
+    "recall": 0,
+    "falseAlarmRate": null,
+    "abstainRate": 0.6842105263157895
+   },
+   "lip_sync_video": {
+    "items": 13,
+    "positives": 13,
+    "real": 0,
+    "flagged": 13,
+    "truePositives": 13,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   },
+   "manufactured_outrage": {
+    "items": 30,
+    "positives": 30,
+    "real": 0,
+    "flagged": 30,
+    "truePositives": 30,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   },
+   "old_footage_new_caption": {
+    "items": 17,
+    "positives": 17,
+    "real": 0,
+    "flagged": 17,
+    "truePositives": 17,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
+    "falseAlarmRate": null,
+    "abstainRate": 0
+   }
+  },
+  "falseAlarmPerHardReal": {
+   "blurry_real_photo": {
+    "items": 19,
+    "positives": 0,
+    "real": 19,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": null,
+    "recall": null,
+    "falseAlarmRate": 0,
+    "abstainRate": 0
+   },
+   "compressed_real_video": {
+    "items": 14,
+    "positives": 0,
+    "real": 14,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 13,
+    "precision": null,
+    "recall": null,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.9285714285714286
+   },
+   "real_alarming_news": {
+    "items": 29,
+    "positives": 0,
+    "real": 29,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": null,
+    "recall": null,
+    "falseAlarmRate": 0,
+    "abstainRate": 0
+   },
+   "real_from_new_accounts": {
+    "items": 15,
+    "positives": 0,
+    "real": 15,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 0,
+    "precision": null,
+    "recall": null,
+    "falseAlarmRate": 0,
+    "abstainRate": 0
+   }
+  },
+  "perAugmentation": {
+   "none": {
+    "items": 686,
+    "positives": 258,
+    "real": 428,
+    "flagged": 95,
+    "truePositives": 79,
+    "falsePositives": 16,
+    "abstained": 155,
+    "precision": 0.8315789473684211,
+    "recall": 0.3062015503875969,
+    "falseAlarmRate": 0.037383177570093455,
+    "abstainRate": 0.2259475218658892
+   },
+   "recompress": {
+    "items": 14,
+    "positives": 14,
+    "real": 0,
+    "flagged": 3,
+    "truePositives": 3,
+    "falsePositives": 0,
+    "abstained": 9,
+    "precision": 1,
+    "recall": 0.21428571428571427,
+    "falseAlarmRate": null,
+    "abstainRate": 0.6428571428571429
+   },
+   "resize+recompress": {
+    "items": 16,
+    "positives": 16,
+    "real": 0,
+    "flagged": 6,
+    "truePositives": 6,
+    "falsePositives": 0,
+    "abstained": 7,
+    "precision": 1,
+    "recall": 0.375,
+    "falseAlarmRate": null,
+    "abstainRate": 0.4375
+   }
+  },
+  "seenVsUnseen": {
+   "no story": {
+    "items": 260,
+    "positives": 0,
+    "real": 260,
+    "flagged": 0,
+    "truePositives": 0,
+    "falsePositives": 0,
+    "abstained": 32,
+    "precision": null,
+    "recall": null,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.12307692307692308
+   },
+   "seen": {
+    "items": 456,
+    "positives": 288,
+    "real": 168,
+    "flagged": 104,
+    "truePositives": 88,
+    "falsePositives": 16,
+    "abstained": 139,
+    "precision": 0.8461538461538461,
+    "recall": 0.3055555555555556,
+    "falseAlarmRate": 0.09523809523809523,
+    "abstainRate": 0.3048245614035088
+   }
+  },
+  "placeholders": {
+   "items": 60,
+   "positives": 60,
+   "real": 0,
+   "flagged": 13,
+   "truePositives": 13,
+   "falsePositives": 0,
+   "abstained": 41,
+   "precision": 1,
+   "recall": 0.21666666666666667,
+   "falseAlarmRate": null,
+   "abstainRate": 0.6833333333333333
+  }
+ },
+ "confusion": {
+  "fake": {
+   "fake": 71,
+   "misleading": 0,
+   "needs_human": 112,
+   "looks_real": 49,
+   "unchecked": 16
+  },
+  "misleading": {
+   "fake": 0,
+   "misleading": 17,
+   "needs_human": 0,
+   "looks_real": 23,
+   "unchecked": 0
+  },
+  "looks_real": {
+   "fake": 14,
+   "misleading": 2,
+   "needs_human": 59,
+   "looks_real": 115,
+   "unchecked": 238
+  }
+ },
+ "calibration": {
+  "ece": 0.24970974266931106,
+  "n": 462,
+  "table": [
+   {
+    "from": 0,
+    "to": 0.2,
+    "n": 163,
+    "meanP": 0.05174939275388731,
+    "observed": 0.3006134969325153
+   },
+   {
+    "from": 0.2,
+    "to": 0.4,
+    "n": 195,
+    "meanP": 0.36470979613601895,
+    "observed": 0.6923076923076923
+   },
+   {
+    "from": 0.4,
+    "to": 0.6,
+    "n": 0,
+    "meanP": null,
+    "observed": null
+   },
+   {
+    "from": 0.6,
+    "to": 0.8,
+    "n": 0,
+    "meanP": null,
+    "observed": null
+   },
+   {
+    "from": 0.8,
+    "to": 1,
+    "n": 104,
+    "meanP": 0.951148676717587,
+    "observed": 0.8461538461538461
+   }
+  ]
+ },
+ "stories": {
+  "overall": {
+   "items": 19,
+   "positives": 13,
+   "real": 6,
+   "flagged": 4,
+   "truePositives": 4,
+   "falsePositives": 0,
+   "abstained": 7,
+   "precision": 1,
+   "recall": 0.3076923076923077,
+   "falseAlarmRate": 0,
+   "abstainRate": 0.3684210526315789
+  },
+  "confusion": {
+   "fake": {
+    "fake": 3,
+    "misleading": 0,
+    "needs_human": 6,
+    "looks_real": 2,
+    "unchecked": 0
+   },
+   "misleading": {
+    "fake": 0,
+    "misleading": 1,
+    "needs_human": 0,
+    "looks_real": 1,
+    "unchecked": 0
+   },
+   "looks_real": {
+    "fake": 0,
+    "misleading": 0,
+    "needs_human": 1,
+    "looks_real": 5,
+    "unchecked": 0
+   }
+  },
+  "list": [
+   {
+    "id": "VAL-S01",
+    "template": "burst-water-poison",
+    "truth": "fake",
+    "fakeType": "coordinated_burst",
+    "hardReal": null,
+    "seen": true,
+    "items": 39,
+    "engineStory": "N-032",
+    "gathered": 0.7692307692307693,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": "2026-12-15T03:15:00.000Z",
+    "minutesToFlag": 2,
+    "reportedAt": "2026-12-15T04:13:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S02",
+    "template": "burst-transit-shutdown",
+    "truth": "fake",
+    "fakeType": "coordinated_burst",
+    "hardReal": null,
+    "seen": true,
+    "items": 39,
+    "engineStory": "N-011",
+    "gathered": 0.8717948717948718,
+    "call": "fake",
+    "kind": "coordinated_campaign",
+    "p": 0.911,
+    "flaggedAt": "2026-12-15T00:50:00.000Z",
+    "minutesToFlag": 2,
+    "reportedAt": "2026-12-15T02:04:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "source_reputation/patient_zero → false 0.35",
+     "source_reputation/new_accounts → false 0.40",
+     "coordination/coordination_score → false 0.51"
+    ]
+   },
+   {
+    "id": "VAL-S03",
+    "template": "outrage-market-demolition",
+    "truth": "fake",
+    "fakeType": "manufactured_outrage",
+    "hardReal": null,
+    "seen": true,
+    "items": 38,
+    "engineStory": "N-023",
+    "gathered": 1,
+    "call": "fake",
+    "kind": "coordinated_campaign",
+    "p": 0.988,
+    "flaggedAt": "2026-12-15T01:35:00.000Z",
+    "minutesToFlag": 2,
+    "reportedAt": "2026-12-15T02:15:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "source_reputation/patient_zero → false 0.35",
+     "source_reputation/new_accounts → false 0.60",
+     "coordination/coordination_score → false 0.94"
+    ]
+   },
+   {
+    "id": "VAL-S04",
+    "template": "fake-expert-quote",
+    "truth": "fake",
+    "fakeType": "fake_expert_quote",
+    "hardReal": null,
+    "seen": true,
+    "items": 21,
+    "engineStory": "N-009",
+    "gathered": 0.7142857142857143,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T02:48:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S05",
+    "template": "fabricated-notice-schools",
+    "truth": "fake",
+    "fakeType": "fabricated_official_notice",
+    "hardReal": null,
+    "seen": true,
+    "items": 31,
+    "engineStory": "N-030",
+    "gathered": 0.967741935483871,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T02:57:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S06",
+    "template": "edited-screenshot-power",
+    "truth": "fake",
+    "fakeType": "edited_screenshot",
+    "hardReal": null,
+    "seen": true,
+    "items": 26,
+    "engineStory": "N-025",
+    "gathered": 0.9230769230769231,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T03:35:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S07",
+    "template": "old-photo-flood",
+    "truth": "misleading",
+    "fakeType": "old_footage_new_caption",
+    "hardReal": null,
+    "seen": true,
+    "items": 19,
+    "engineStory": "N-034",
+    "gathered": 1,
+    "call": "misleading",
+    "kind": "missing_context",
+    "p": 0.976,
+    "flaggedAt": "2026-12-15T03:05:00.000Z",
+    "minutesToFlag": 6,
+    "reportedAt": "2026-12-15T04:35:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "provenance/archive_match → false 0.90"
+    ]
+   },
+   {
+    "id": "VAL-S08",
+    "template": "crop-overlay-boats",
+    "truth": "fake",
+    "fakeType": "cropped_overlaid_photo",
+    "hardReal": null,
+    "seen": true,
+    "items": 27,
+    "engineStory": "N-046",
+    "gathered": 0.9259259259259259,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T04:47:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S09",
+    "template": "date-edited-notice",
+    "truth": "misleading",
+    "fakeType": "date_edited_notice",
+    "hardReal": null,
+    "seen": true,
+    "items": 24,
+    "engineStory": "N-017",
+    "gathered": 1,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.258,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T02:02:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": [
+     "claim_check/date_changed → false 0.60",
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S10",
+    "template": "ai-image-animal",
+    "truth": "fake",
+    "fakeType": "ai_image",
+    "hardReal": null,
+    "seen": true,
+    "items": 21,
+    "engineStory": "N-041",
+    "gathered": 1,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T04:11:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S11",
+    "template": "face-swap-council-head",
+    "truth": "fake",
+    "fakeType": "face_swap_video",
+    "hardReal": null,
+    "seen": true,
+    "items": 18,
+    "engineStory": "N-045",
+    "gathered": 1,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T05:23:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S12",
+    "template": "cloned-voice-hospital",
+    "truth": "fake",
+    "fakeType": "cloned_voice_note",
+    "hardReal": null,
+    "seen": true,
+    "items": 16,
+    "engineStory": "N-042",
+    "gathered": 0.625,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": "2026-12-15T04:49:00.000Z",
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S13",
+    "template": "lip-sync-transit-chief",
+    "truth": "fake",
+    "fakeType": "lip_sync_video",
+    "hardReal": null,
+    "seen": true,
+    "items": 13,
+    "engineStory": "N-011",
+    "gathered": 1,
+    "call": "fake",
+    "kind": "coordinated_campaign",
+    "p": 0.911,
+    "flaggedAt": "2026-12-15T01:50:00.000Z",
+    "minutesToFlag": 3,
+    "reportedAt": "2026-12-15T02:35:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "source_reputation/patient_zero → false 0.35",
+     "source_reputation/new_accounts → false 0.40",
+     "coordination/coordination_score → false 0.51"
+    ]
+   },
+   {
+    "id": "VAL-S14",
+    "template": "real-fair",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": null,
+    "seen": true,
+    "items": 27,
+    "engineStory": "N-026",
+    "gathered": 1,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S15",
+    "template": "real-maintenance",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": null,
+    "seen": true,
+    "items": 20,
+    "engineStory": "N-032",
+    "gathered": 1,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": "2026-12-15T03:15:00.000Z",
+    "minutesToFlag": 47,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S16",
+    "template": "real-alarming-advisory",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": "real_alarming_news",
+    "seen": true,
+    "items": 29,
+    "engineStory": "N-032",
+    "gathered": 1,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": "2026-12-15T03:15:00.000Z",
+    "minutesToFlag": 0,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S17",
+    "template": "real-blurry-tram",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": "blurry_real_photo",
+    "seen": true,
+    "items": 19,
+    "engineStory": "N-048",
+    "gathered": 1,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.043,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ]
+   },
+   {
+    "id": "VAL-S18",
+    "template": "real-compressed-regatta",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": "compressed_real_video",
+    "seen": true,
+    "items": 14,
+    "engineStory": "N-019",
+    "gathered": 0.9285714285714286,
+    "call": "needs_human",
+    "kind": "unverified",
+    "p": 0.38,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": []
+   },
+   {
+    "id": "VAL-S19",
+    "template": "real-new-accounts-tree",
+    "truth": "real",
+    "fakeType": null,
+    "hardReal": "real_from_new_accounts",
+    "seen": true,
+    "items": 15,
+    "engineStory": "N-027",
+    "gathered": 0.9333333333333333,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.149,
+    "flaggedAt": null,
+    "minutesToFlag": null,
+    "reportedAt": null,
+    "flaggedBeforeReport": null,
+    "signals": [
+     "source_reputation/patient_zero → true 0.55",
+     "source_reputation/new_accounts → false 0.60"
+    ]
+   }
+  ]
+ },
+ "proactivity": {
+  "fakeStories": 13,
+  "flagged": 5,
+  "flaggedBeforeReport": 5,
+  "withReportTime": 13,
+  "medianMinutesToFlag": 2
+ },
+ "triage": {
+  "status": "not built yet",
+  "note": "The triage queue arrives in R3; top-10 and top-20 are measured then."
+ },
+ "detectorBench": {
+  "media_forensics/ai_image_detector": {
+   "ok": 0,
+   "notChecked": 11,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 7,
+   "realStories": 4
+  },
+  "media_forensics/face_swap": {
+   "ok": 0,
+   "notChecked": 11,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 7,
+   "realStories": 4
+  },
+  "provenance/archive_match": {
+   "ok": 11,
+   "notChecked": 0,
+   "pointedFalseOnFake": 1,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 7,
+   "realStories": 4
+  },
+  "claim_check/fact_check_match": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "claim_check/claim_extraction": {
+   "ok": 0,
+   "notChecked": 20,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "source_reputation/patient_zero": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "source_reputation/new_accounts": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 1,
+   "pointedFalseOnReal": 1,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/coordination_score": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 2,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/burst_synchrony": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/account_age_cluster": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/templated_text": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/hop_speed": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/posting_time_entropy": {
+   "ok": 18,
+   "notChecked": 2,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "coordination/co_sharing_communities": {
+   "ok": 20,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 11,
+   "realStories": 5
+  },
+  "claim_check/date_changed": {
+   "ok": 1,
+   "notChecked": 0,
+   "pointedFalseOnFake": 1,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 1,
+   "realStories": 0
+  }
+ },
+ "notChecked": {
+  "The audio <file> is not fingerprinted yet (voice checks come with the tool service).": 15
+ }
+}
