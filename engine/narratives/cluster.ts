@@ -22,6 +22,12 @@ export interface ClusterConfig {
   mergeEvery: number;
   /** How many recent members to compare fingerprints against. */
   fingerprintWindow: number;
+  /**
+   * Shared names add to a match only when the post names the story's main subject (its most
+   * mentioned name). Without it, a post about something else on the same road, or by the same
+   * authority, rode a single shared name into an unrelated story. 0 turns the rule off.
+   */
+  anchorMinMembers: number;
 }
 
 /**
@@ -40,6 +46,7 @@ export const DEFAULT_CLUSTER_CONFIG: ClusterConfig = {
   mergeThreshold: 0.85,
   mergeEvery: 50,
   fingerprintWindow: 80,
+  anchorMinMembers: 3,
 };
 
 export interface NarrativeState {
@@ -140,10 +147,26 @@ export class NarrativeClusterer {
     return hit / p.f.entities.length;
   }
 
+  /**
+   * Whether the post names the narrative's main subject. A narrative with a settled topic (schools,
+   * a blackout, tap water) is about that topic; otherwise it is about its most mentioned name.
+   * Small narratives have no settled subject yet.
+   */
+  namesSubject(p: EnginePost, n: NarrativeState): boolean {
+    const min = this.cfg.anchorMinMembers;
+    if (!min || n.members.length < min || n.entityCounts.size === 0) return true;
+    const settled = Math.max(1, Math.floor(n.members.length * 0.15));
+    const topics = [...n.entityCounts].filter(([e, c]) => e.startsWith("topic:") && c >= settled).map(([e]) => e);
+    if (topics.length) return p.f.entities.some((e) => topics.includes(e));
+    let top = 0;
+    for (const c of n.entityCounts.values()) top = Math.max(top, c);
+    return p.f.entities.some((e) => n.entityCounts.get(e) === top);
+  }
+
   score(p: EnginePost, n: NarrativeState) {
     const embedding = this.scaleCos(centroidCosine(n, p.f.embedding));
     const fingerprint = this.fingerprintSim(p, n);
-    const entity = this.entitySim(p, n);
+    const entity = this.namesSubject(p, n) ? this.entitySim(p, n) : 0;
     const { wEmbedding, wFingerprint, wEntity, fingerprintOverride } = this.cfg;
     let total = wEmbedding * embedding + wFingerprint * fingerprint + wEntity * entity;
     if (fingerprint >= fingerprintOverride) total = Math.max(total, fingerprint);

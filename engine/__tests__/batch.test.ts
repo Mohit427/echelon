@@ -8,6 +8,7 @@ import { buildJourney } from "../lineage/journey";
 import { EntityLinker } from "../narratives/entities";
 import { verifyStory } from "../router/router";
 import { EchelonEngine } from "../runtime/engine";
+import { dequantizeRow } from "../util/quant";
 import { GAZETTEER } from "../../simulator/world";
 import { parseBatch, parseCsv } from "../../lib/batch";
 import { loadSeedData, ROOT } from "../../scripts/lib/load";
@@ -85,4 +86,33 @@ describe("batch uploads through the engine, offline", () => {
     expect(r.members).toBe(r.rows);
     expect(r.verdict.label).toBe("likely_authentic");
   });
+});
+
+describe("batch posts about something else do not ride a shared name into a story", () => {
+  // Bug: the bulldozer campaign CSV (Velmora Municipal Corporation, Tannery Road) merged into the
+  // schools story, and the bus-shelter CSV (Harbour Road) into the half-marathon story, through one
+  // shared name and e5's high baseline similarity. Vectors are the real model's, stored as a fixture.
+  const fx = JSON.parse(fs.readFileSync(path.join(ROOT, "engine/__tests__/fixtures/sample-vectors.json"), "utf8")) as { dim: number; scale: number; texts: string[]; data: string };
+  const q = new Int8Array(Buffer.from(fx.data, "base64"));
+  const vecOf = (text: string) => dequantizeRow(q, fx.texts.indexOf(text), fx.dim, fx.scale);
+  const { seed, features, embeddings, truth } = loadSeedData();
+  const linker = new EntityLinker(GAZETTEER);
+
+  for (const f of ["coordinated-campaign.csv", "genuine-news.csv"]) {
+    it(`${f} forms a story of its own`, () => {
+      const engine = new EchelonEngine(seed, features, embeddings);
+      engine.runAll();
+      const rows = parseBatch(fs.readFileSync(path.join(ROOT, "public/samples", f), "utf8"), f).rows;
+      const offset = Date.parse(seed.simEnd) + 60_000 - rows[0].t;
+      const landed = rows.map((r, i) => {
+        const post: Post = { id: `B-${i}`, platform: r.platform, authorId: `B-${r.account}`, createdAt: new Date(r.t + offset).toISOString(), text: r.text, lang: "en", media: [], parentId: null, relation: r.relation, forwardCount: 0, fromJudge: true };
+        return engine.ingestExternal(post, { postId: post.id, embedding: vecOf(r.text), simhash: simhash64(r.text), images: [], entities: linker.link(r.text) }).assignment.narrativeId;
+      });
+      const stories = new Set(landed.map((id) => engine.clusterer.resolve(id)));
+      expect(stories.size).toBe(1);
+      const members = engine.clusterer.narratives.get([...stories][0])!.members;
+      expect(members.filter((m) => truth.storyOf[m.post.id])).toEqual([]);
+      expect(members).toHaveLength(rows.length);
+    });
+  }
 });
