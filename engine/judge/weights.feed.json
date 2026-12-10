@@ -1,0 +1,48 @@
+{
+  "placeholder": false,
+  "version": "judge-feed-dev-2026-12-10",
+  "note": "Trained by scripts/train-judge-feed.ts on the dev feed; abstain band chosen on validation. The seed keeps engine/judge/weights.json.",
+  "trainedOn": {
+    "feed": "dev",
+    "checks": 268,
+    "stories": 19
+  },
+  "untrained": [
+    "fact_check_false",
+    "fact_check_true",
+    "date_changed",
+    "error_level",
+    "ai_image",
+    "c2pa_ai"
+  ],
+  "bias": 0.6304,
+  "weights": {
+    "fact_check_false": 7.082,
+    "fact_check_true": -2.379,
+    "date_changed": 3.429,
+    "error_level": 1,
+    "ai_image": 0,
+    "c2pa_ai": 0,
+    "coordination": 1.617,
+    "archive_match": 1.6,
+    "image_edit": 1.351,
+    "reputation_good": -3.685,
+    "new_accounts": 0,
+    "contradiction_false": 0.652,
+    "contradiction_true": -0.188,
+    "image_text_changed": 0.236
+  },
+  "abstainBand": [
+    0.66,
+    0.67
+  ],
+  "mechanismFloor": 0.3,
+  "rules": {
+    "editVoidsReputation": true
+  },
+  "bandChosenOn": {
+    "feed": "validation",
+    "rule": "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading",
+    "itemRecall": 0.6344827586206897
+  }
+}

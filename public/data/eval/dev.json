@@ -1,139 +1,141 @@
 {
  "feed": "dev",
  "world": "marrowick",
- "generatedAt": "2026-12-10T12:21:41.869Z",
- "judgeWeights": "trained on the seed feed (retraining on dev comes in R3)",
+ "generatedAt": "2026-12-10T13:07:36.826Z",
+ "judgeWeights": "judge-feed-dev-2026-12-10",
  "setup": {
   "stepMinutes": 5,
   "minStoryPosts": 3,
-  "meaningModel": true
+  "meaningModel": true,
+  "tools": "live",
+  "toolProvider": "tool service"
  },
  "counts": {
-  "items": 702,
+  "items": 700,
   "stories": 19,
-  "engineStoriesVerified": 22,
-  "checks": 274
+  "engineStoriesVerified": 21,
+  "checks": 268
  },
  "items": {
   "overall": {
-   "items": 702,
+   "items": 700,
    "positives": 282,
-   "real": 420,
-   "flagged": 120,
-   "truePositives": 111,
-   "falsePositives": 9,
-   "abstained": 178,
-   "precision": 0.925,
-   "recall": 0.39361702127659576,
-   "falseAlarmRate": 0.02142857142857143,
-   "abstainRate": 0.2535612535612536
+   "real": 418,
+   "flagged": 208,
+   "truePositives": 204,
+   "falsePositives": 4,
+   "abstained": 96,
+   "precision": 0.9807692307692307,
+   "recall": 0.723404255319149,
+   "falseAlarmRate": 0.009569377990430622,
+   "abstainRate": 0.13714285714285715
   },
   "perMediaType": {
    "audio": {
     "items": 7,
     "positives": 7,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 7,
+    "truePositives": 7,
     "falsePositives": 0,
-    "abstained": 7,
-    "precision": null,
-    "recall": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
     "falseAlarmRate": null,
-    "abstainRate": 1
+    "abstainRate": 0
    },
    "forward": {
-    "items": 100,
-    "positives": 80,
-    "real": 20,
-    "flagged": 32,
-    "truePositives": 32,
+    "items": 94,
+    "positives": 73,
+    "real": 21,
+    "flagged": 58,
+    "truePositives": 58,
     "falsePositives": 0,
-    "abstained": 35,
+    "abstained": 9,
     "precision": 1,
-    "recall": 0.4,
+    "recall": 0.7945205479452054,
     "falseAlarmRate": 0,
-    "abstainRate": 0.35
+    "abstainRate": 0.09574468085106383
    },
    "image": {
-    "items": 83,
-    "positives": 62,
+    "items": 85,
+    "positives": 64,
     "real": 21,
-    "flagged": 11,
-    "truePositives": 11,
-    "falsePositives": 0,
-    "abstained": 21,
-    "precision": 1,
-    "recall": 0.1774193548387097,
-    "falseAlarmRate": 0,
-    "abstainRate": 0.25301204819277107
+    "flagged": 52,
+    "truePositives": 50,
+    "falsePositives": 2,
+    "abstained": 14,
+    "precision": 0.9615384615384616,
+    "recall": 0.78125,
+    "falseAlarmRate": 0.09523809523809523,
+    "abstainRate": 0.16470588235294117
    },
    "text": {
-    "items": 484,
-    "positives": 115,
-    "real": 369,
-    "flagged": 77,
-    "truePositives": 68,
-    "falsePositives": 9,
-    "abstained": 87,
-    "precision": 0.8831168831168831,
-    "recall": 0.591304347826087,
-    "falseAlarmRate": 0.024390243902439025,
-    "abstainRate": 0.1797520661157025
+    "items": 478,
+    "positives": 112,
+    "real": 366,
+    "flagged": 81,
+    "truePositives": 79,
+    "falsePositives": 2,
+    "abstained": 61,
+    "precision": 0.9753086419753086,
+    "recall": 0.7053571428571429,
+    "falseAlarmRate": 0.00546448087431694,
+    "abstainRate": 0.12761506276150628
    },
    "video": {
-    "items": 28,
-    "positives": 18,
+    "items": 36,
+    "positives": 26,
     "real": 10,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 10,
+    "truePositives": 10,
     "falsePositives": 0,
-    "abstained": 28,
-    "precision": null,
-    "recall": 0,
+    "abstained": 12,
+    "precision": 1,
+    "recall": 0.38461538461538464,
     "falseAlarmRate": 0,
-    "abstainRate": 1
+    "abstainRate": 0.3333333333333333
    }
   },
   "perPlatform": {
    "chirp": {
-    "items": 335,
+    "items": 331,
     "positives": 108,
-    "real": 227,
-    "flagged": 53,
-    "truePositives": 47,
-    "falsePositives": 6,
-    "abstained": 77,
-    "precision": 0.8867924528301887,
-    "recall": 0.4351851851851852,
-    "falseAlarmRate": 0.02643171806167401,
-    "abstainRate": 0.2298507462686567
+    "real": 223,
+    "flagged": 79,
+    "truePositives": 76,
+    "falsePositives": 3,
+    "abstained": 51,
+    "precision": 0.9620253164556962,
+    "recall": 0.7037037037037037,
+    "falseAlarmRate": 0.013452914798206279,
+    "abstainRate": 0.1540785498489426
    },
    "reel": {
-    "items": 112,
-    "positives": 37,
+    "items": 120,
+    "positives": 45,
     "real": 75,
-    "flagged": 13,
-    "truePositives": 12,
-    "falsePositives": 1,
-    "abstained": 33,
-    "precision": 0.9230769230769231,
-    "recall": 0.32432432432432434,
-    "falseAlarmRate": 0.013333333333333334,
-    "abstainRate": 0.29464285714285715
+    "flagged": 30,
+    "truePositives": 30,
+    "falsePositives": 0,
+    "abstained": 18,
+    "precision": 1,
+    "recall": 0.6666666666666666,
+    "falseAlarmRate": 0,
+    "abstainRate": 0.15
    },
    "relay": {
-    "items": 255,
-    "positives": 137,
-    "real": 118,
-    "flagged": 54,
-    "truePositives": 52,
-    "falsePositives": 2,
-    "abstained": 68,
-    "precision": 0.9629629629629629,
-    "recall": 0.3795620437956204,
-    "falseAlarmRate": 0.01694915254237288,
-    "abstainRate": 0.26666666666666666
+    "items": 249,
+    "positives": 129,
+    "real": 120,
+    "flagged": 99,
+    "truePositives": 98,
+    "falsePositives": 1,
+    "abstained": 27,
+    "precision": 0.98989898989899,
+    "recall": 0.7596899224806202,
+    "falseAlarmRate": 0.008333333333333333,
+    "abstainRate": 0.10843373493975904
    }
   },
   "recallPerFakeType": {
@@ -154,14 +156,14 @@
     "items": 14,
     "positives": 14,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 14,
+    "truePositives": 14,
     "falsePositives": 0,
-    "abstained": 14,
-    "precision": null,
-    "recall": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
     "falseAlarmRate": null,
-    "abstainRate": 1
+    "abstainRate": 0
    },
    "coordinated_burst": {
     "items": 64,
@@ -180,12 +182,12 @@
     "items": 24,
     "positives": 24,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 24,
+    "truePositives": 24,
     "falsePositives": 0,
     "abstained": 0,
-    "precision": null,
-    "recall": 0,
+    "precision": 1,
+    "recall": 1,
     "falseAlarmRate": null,
     "abstainRate": 0
    },
@@ -206,12 +208,12 @@
     "items": 18,
     "positives": 18,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 18,
+    "truePositives": 18,
     "falsePositives": 0,
     "abstained": 0,
-    "precision": null,
-    "recall": 0,
+    "precision": 1,
+    "recall": 1,
     "falseAlarmRate": null,
     "abstainRate": 0
    },
@@ -219,23 +221,23 @@
     "items": 26,
     "positives": 26,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 26,
+    "truePositives": 26,
     "falsePositives": 0,
-    "abstained": 26,
-    "precision": null,
-    "recall": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 1,
     "falseAlarmRate": null,
-    "abstainRate": 1
+    "abstainRate": 0
    },
    "face_swap_video": {
-    "items": 15,
-    "positives": 15,
+    "items": 17,
+    "positives": 17,
     "real": 0,
     "flagged": 0,
     "truePositives": 0,
     "falsePositives": 0,
-    "abstained": 15,
+    "abstained": 17,
     "precision": null,
     "recall": 0,
     "falseAlarmRate": null,
@@ -255,17 +257,17 @@
     "abstainRate": 1
    },
    "lip_sync_video": {
-    "items": 18,
-    "positives": 18,
+    "items": 16,
+    "positives": 16,
     "real": 0,
-    "flagged": 0,
-    "truePositives": 0,
+    "flagged": 11,
+    "truePositives": 11,
     "falsePositives": 0,
-    "abstained": 18,
-    "precision": null,
-    "recall": 0,
+    "abstained": 0,
+    "precision": 1,
+    "recall": 0.6875,
     "falseAlarmRate": null,
-    "abstainRate": 1
+    "abstainRate": 0
    },
    "manufactured_outrage": {
     "items": 27,
@@ -315,11 +317,11 @@
     "flagged": 0,
     "truePositives": 0,
     "falsePositives": 0,
-    "abstained": 15,
+    "abstained": 0,
     "precision": null,
     "recall": null,
     "falseAlarmRate": 0,
-    "abstainRate": 0.9375
+    "abstainRate": 0
    },
    "real_alarming_news": {
     "items": 27,
@@ -350,43 +352,43 @@
   },
   "perAugmentation": {
    "none": {
-    "items": 673,
-    "positives": 253,
-    "real": 420,
-    "flagged": 114,
-    "truePositives": 105,
-    "falsePositives": 9,
-    "abstained": 170,
-    "precision": 0.9210526315789473,
-    "recall": 0.4150197628458498,
-    "falseAlarmRate": 0.02142857142857143,
-    "abstainRate": 0.2526002971768202
+    "items": 664,
+    "positives": 246,
+    "real": 418,
+    "flagged": 179,
+    "truePositives": 175,
+    "falsePositives": 4,
+    "abstained": 89,
+    "precision": 0.9776536312849162,
+    "recall": 0.7113821138211383,
+    "falseAlarmRate": 0.009569377990430622,
+    "abstainRate": 0.13403614457831325
    },
    "recompress": {
-    "items": 11,
-    "positives": 11,
+    "items": 14,
+    "positives": 14,
     "real": 0,
-    "flagged": 1,
-    "truePositives": 1,
-    "falsePositives": 0,
-    "abstained": 5,
-    "precision": 1,
-    "recall": 0.09090909090909091,
-    "falseAlarmRate": null,
-    "abstainRate": 0.45454545454545453
-   },
-   "resize+recompress": {
-    "items": 18,
-    "positives": 18,
-    "real": 0,
-    "flagged": 5,
-    "truePositives": 5,
+    "flagged": 11,
+    "truePositives": 11,
     "falsePositives": 0,
     "abstained": 3,
     "precision": 1,
-    "recall": 0.2777777777777778,
+    "recall": 0.7857142857142857,
     "falseAlarmRate": null,
-    "abstainRate": 0.16666666666666666
+    "abstainRate": 0.21428571428571427
+   },
+   "resize+recompress": {
+    "items": 22,
+    "positives": 22,
+    "real": 0,
+    "flagged": 18,
+    "truePositives": 18,
+    "falsePositives": 0,
+    "abstained": 4,
+    "precision": 1,
+    "recall": 0.8181818181818182,
+    "falseAlarmRate": null,
+    "abstainRate": 0.18181818181818182
    }
   },
   "seenVsUnseen": {
@@ -404,40 +406,40 @@
     "abstainRate": 0.13846153846153847
    },
    "seen": {
-    "items": 442,
+    "items": 440,
     "positives": 282,
-    "real": 160,
-    "flagged": 120,
-    "truePositives": 111,
-    "falsePositives": 9,
-    "abstained": 142,
-    "precision": 0.925,
-    "recall": 0.39361702127659576,
-    "falseAlarmRate": 0.05625,
-    "abstainRate": 0.3212669683257919
+    "real": 158,
+    "flagged": 208,
+    "truePositives": 204,
+    "falsePositives": 4,
+    "abstained": 60,
+    "precision": 0.9807692307692307,
+    "recall": 0.723404255319149,
+    "falseAlarmRate": 0.02531645569620253,
+    "abstainRate": 0.13636363636363635
    }
   },
   "placeholders": {
-   "items": 51,
-   "positives": 51,
+   "items": 43,
+   "positives": 43,
    "real": 0,
-   "flagged": 0,
-   "truePositives": 0,
+   "flagged": 23,
+   "truePositives": 23,
    "falsePositives": 0,
-   "abstained": 51,
-   "precision": null,
-   "recall": 0,
+   "abstained": 16,
+   "precision": 1,
+   "recall": 0.5348837209302325,
    "falseAlarmRate": null,
-   "abstainRate": 1
+   "abstainRate": 0.37209302325581395
   }
  },
  "confusion": {
   "fake": {
-   "fake": 91,
+   "fake": 184,
    "misleading": 0,
-   "needs_human": 109,
-   "looks_real": 42,
-   "unchecked": 0
+   "needs_human": 53,
+   "looks_real": 4,
+   "unchecked": 1
   },
   "misleading": {
    "fake": 0,
@@ -447,30 +449,30 @@
    "unchecked": 4
   },
   "looks_real": {
-   "fake": 9,
+   "fake": 4,
    "misleading": 0,
-   "needs_human": 69,
-   "looks_real": 93,
-   "unchecked": 249
+   "needs_human": 43,
+   "looks_real": 128,
+   "unchecked": 243
   }
  },
  "calibration": {
-  "ece": 0.20396738732746822,
-  "n": 448,
+  "ece": 0.05556281823119424,
+  "n": 427,
   "table": [
    {
     "from": 0,
     "to": 0.2,
-    "n": 129,
-    "meanP": 0.07584445265792475,
-    "observed": 0.31007751937984496
+    "n": 123,
+    "meanP": 0.18847524285278142,
+    "observed": 0.13008130081300814
    },
    {
     "from": 0.2,
     "to": 0.4,
-    "n": 199,
-    "meanP": 0.365711085017275,
-    "observed": 0.6381909547738693
+    "n": 0,
+    "meanP": null,
+    "observed": null
    },
    {
     "from": 0.4,
@@ -482,16 +484,16 @@
    {
     "from": 0.6,
     "to": 0.8,
-    "n": 0,
-    "meanP": null,
-    "observed": null
+    "n": 147,
+    "meanP": 0.690102268379874,
+    "observed": 0.7074829931972789
    },
    {
     "from": 0.8,
     "to": 1,
-    "n": 120,
-    "meanP": 0.9828152486167983,
-    "observed": 0.925
+    "n": 157,
+    "meanP": 0.8854273760148452,
+    "observed": 0.9745222929936306
    }
   ]
  },
@@ -500,21 +502,21 @@
    "items": 19,
    "positives": 13,
    "real": 6,
-   "flagged": 4,
-   "truePositives": 4,
+   "flagged": 9,
+   "truePositives": 9,
    "falsePositives": 0,
-   "abstained": 7,
+   "abstained": 3,
    "precision": 1,
-   "recall": 0.3076923076923077,
+   "recall": 0.6923076923076923,
    "falseAlarmRate": 0,
-   "abstainRate": 0.3684210526315789
+   "abstainRate": 0.15789473684210525
   },
   "confusion": {
    "fake": {
-    "fake": 3,
+    "fake": 8,
     "misleading": 0,
-    "needs_human": 6,
-    "looks_real": 2,
+    "needs_human": 3,
+    "looks_real": 0,
     "unchecked": 0
    },
    "misleading": {
@@ -527,8 +529,8 @@
    "looks_real": {
     "fake": 0,
     "misleading": 0,
-    "needs_human": 1,
-    "looks_real": 5,
+    "needs_human": 0,
+    "looks_real": 6,
     "unchecked": 0
    }
   },
@@ -541,19 +543,29 @@
     "hardReal": null,
     "seen": true,
     "items": 36,
-    "engineStory": "N-030",
+    "engineStory": "N-028",
     "gathered": 0.7222222222222222,
     "call": "fake",
     "kind": "coordinated_campaign",
-    "p": 0.988,
+    "p": 0.935,
     "flaggedAt": "2026-12-14T02:50:00.000Z",
     "minutesToFlag": 5,
     "reportedAt": "2026-12-14T03:33:00.000Z",
     "flaggedBeforeReport": true,
     "signals": [
+     "claim_check/contradiction → false 0.82",
      "source_reputation/patient_zero → false 0.35",
      "source_reputation/new_accounts → false 0.60",
      "coordination/coordination_score → false 0.93"
+    ],
+    "reasons": [
+     "The official account @MarrowickWater denies what the posts claim: “Marrowick Water Trust: supply in Lantern Market is safe and tested this morning. Messages about poison are fal…”",
+     "The story started with @alert_elin18, an account created 12 days ago.",
+     "73% of the accounts spreading it are under 90 days old.",
+     "Spread looks coordinated (93%): synchronised bursts, accounts created together."
+    ],
+    "trace": [
+     "1. contradiction on N-028: denied by @MarrowickWater (meaning 0.92; shared words suppl, poiso)"
     ]
    },
    {
@@ -564,11 +576,11 @@
     "hardReal": null,
     "seen": true,
     "items": 40,
-    "engineStory": "N-044",
+    "engineStory": "N-043",
     "gathered": 0.85,
     "call": "fake",
     "kind": "coordinated_campaign",
-    "p": 0.987,
+    "p": 0.893,
     "flaggedAt": "2026-12-14T04:15:00.000Z",
     "minutesToFlag": 5,
     "reportedAt": "2026-12-14T05:26:00.000Z",
@@ -577,6 +589,14 @@
      "source_reputation/patient_zero → false 0.35",
      "source_reputation/new_accounts → false 0.60",
      "coordination/coordination_score → false 0.92"
+    ],
+    "reasons": [
+     "The story started with @patriot_elin52, an account created 12 days ago.",
+     "78% of the accounts spreading it are under 90 days old.",
+     "Spread looks coordinated (92%): synchronised bursts, accounts created together."
+    ],
+    "trace": [
+     "1. contradiction on N-043: no official post says the same thing or denies it"
     ]
    },
    {
@@ -587,19 +607,29 @@
     "hardReal": null,
     "seen": true,
     "items": 35,
-    "engineStory": "N-040",
+    "engineStory": "N-039",
     "gathered": 1,
     "call": "fake",
     "kind": "coordinated_campaign",
-    "p": 0.98,
+    "p": 0.92,
     "flaggedAt": "2026-12-14T03:25:00.000Z",
     "minutesToFlag": 6,
     "reportedAt": "2026-12-14T04:49:00.000Z",
     "flaggedBeforeReport": true,
     "signals": [
+     "claim_check/contradiction → false 0.76",
      "source_reputation/patient_zero → false 0.35",
      "source_reputation/new_accounts → false 0.58",
      "coordination/coordination_score → false 0.81"
+    ],
+    "reasons": [
+     "The official account @MarrowickCouncil denies what the posts claim: “Marrowick Civic Council: no demolition is planned in Saltmarsh Colony. The only work this month is repainting …”",
+     "The story started with @khabar_anu33, an account created 12 days ago.",
+     "58% of the accounts spreading it are under 90 days old.",
+     "Spread looks coordinated (81%): synchronised bursts, accounts created together."
+    ],
+    "trace": [
+     "1. contradiction on N-039: denied by @MarrowickCouncil (meaning 0.90; shared words demol, saltm, colon)"
     ]
    },
    {
@@ -610,16 +640,20 @@
     "hardReal": null,
     "seen": true,
     "items": 24,
-    "engineStory": "N-043",
+    "engineStory": "N-042",
     "gathered": 1,
     "call": "needs_human",
     "kind": "unverified",
-    "p": 0.38,
+    "p": 0.653,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": "2026-12-14T05:23:00.000Z",
     "flaggedBeforeReport": null,
-    "signals": []
+    "signals": [],
+    "reasons": [],
+    "trace": [
+     "1. contradiction on N-042: no official post says the same thing or denies it"
+    ]
    },
    {
     "id": "DEV-S05",
@@ -629,16 +663,41 @@
     "hardReal": null,
     "seen": true,
     "items": 31,
-    "engineStory": "N-026",
+    "engineStory": "N-023",
     "gathered": 1,
-    "call": "needs_human",
-    "kind": "unverified",
-    "p": 0.38,
-    "flaggedAt": null,
-    "minutesToFlag": null,
+    "call": "fake",
+    "kind": "false_claim",
+    "p": 0.766,
+    "flaggedAt": "2026-12-14T03:30:00.000Z",
+    "minutesToFlag": 84,
     "reportedAt": "2026-12-14T03:18:00.000Z",
-    "flaggedBeforeReport": null,
-    "signals": []
+    "flaggedBeforeReport": false,
+    "signals": [
+     "claim_check/contradiction → false 0.85"
+    ],
+    "reasons": [
+     "The official account @MarrowickSchools denies what the posts claim: “Marrowick Schools Board: schools are open as usual. A notice about a two-week closure is not ours.”"
+    ],
+    "trace": [
+     "1. contradiction on N-023: denied by @MarrowickSchools (meaning 0.95; shared words schoo, board, closu)",
+     "2. near_duplicate on dev-s05-notice.jpg: 4 similar: closest 0.99",
+     "3. ai_image on dev-s05-notice.jpg: p(AI) 0.18",
+     "4. ocr on dev-s05-notice.jpg: 17 words (confidence 93.6): “MARROWICK SCHOOLS BOARD OFFICIAL NOTICE - No. 851 …”",
+     "5. contradiction on dev-s05-notice.jpg: no official post says the same thing or denies it",
+     "6. metadata on dev-s05-notice.jpg: no camera metadata, no C2PA",
+     "7. near_duplicate on dev-s05-q.jpg: 4 similar: closest 0.99",
+     "8. ai_image on dev-s05-q.jpg: p(AI) 0.14",
+     "9. ocr on dev-s05-q.jpg: 17 words (confidence 93.9): “MARROWICK SCHOOLS BOARD OFFICIAL NOTICE - No. 851 …”",
+     "10. ocr on dev-s05-notice.jpg: 17 words: “MARROWICK SCHOOLS BOARD OFFICIAL NOTICE - No. 851 …”",
+     "11. contradiction on dev-s05-q.jpg: no official post says the same thing or denies it",
+     "12. metadata on dev-s05-q.jpg: no camera metadata, no C2PA",
+     "13. near_duplicate on dev-s05-s.jpg: 4 similar: closest 0.98",
+     "14. ai_image on dev-s05-s.jpg: p(AI) 0.07",
+     "15. ocr on dev-s05-s.jpg: 17 words (confidence 93.9): “MARROWICK SCHOOLS BOARD OFFICIAL NOTICE - No. 851 …”",
+     "16. ocr on dev-s05-q.jpg: 17 words: “MARROWICK SCHOOLS BOARD OFFICIAL NOTICE - No. 851 …”",
+     "17. contradiction on dev-s05-s.jpg: no official post says the same thing or denies it",
+     "18. metadata on dev-s05-s.jpg: no camera metadata, no C2PA"
+    ]
    },
    {
     "id": "DEV-S06",
@@ -648,18 +707,52 @@
     "hardReal": null,
     "seen": true,
     "items": 21,
-    "engineStory": "N-046",
+    "engineStory": "N-045",
     "gathered": 1,
-    "call": "looks_real",
-    "kind": "likely_authentic",
-    "p": 0.248,
-    "flaggedAt": null,
-    "minutesToFlag": null,
+    "call": "fake",
+    "kind": "manipulated_media",
+    "p": 0.867,
+    "flaggedAt": "2026-12-14T04:45:00.000Z",
+    "minutesToFlag": 22,
     "reportedAt": "2026-12-14T05:17:00.000Z",
-    "flaggedBeforeReport": null,
+    "flaggedBeforeReport": true,
     "signals": [
+     "claim_check/contradiction → true 0.50",
+     "media_forensics/image_text_changed → false 0.80",
      "media_forensics/image_edit_lineage → false 0.85",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The official account @MarrowickLedger says what the words in the image say: “Eastline Power: power returns to Brisk Hill by 6 pm today after line repairs.”",
+     "The same image appeared earlier with different words: “Eastline Power v @official * 2h Power returns to Brisk Hill by 6 pm to…” became “Eastline Power v @official * 2h No power in Brisk Hill for 5 days. © 1…”.",
+     "A later version stamped new text onto the original photo, turning it into a headline it never carried.",
+     "The story started with @MarrowickLedger (MarrowickLedger), a verified account with 7 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-045: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s06-orig.jpg: 4 similar: closest 0.92",
+     "3. ai_image on dev-s06-orig.jpg: p(AI) 0.30",
+     "4. ocr on dev-s06-orig.jpg: 19 words (confidence 87): “Eastline Power v @official * 2h Power returns to B…”",
+     "5. contradiction on dev-s06-orig.jpg: confirmed by @MarrowickLedger (meaning 0.94)",
+     "6. metadata on dev-s06-orig.jpg: no camera metadata, no C2PA",
+     "7. near_duplicate on dev-s06-edit.jpg: 4 similar: closest 0.98",
+     "8. ai_image on dev-s06-edit.jpg: p(AI) 0.28",
+     "9. ocr on dev-s06-edit.jpg: 19 words (confidence 78.7): “Eastline Power v @official * 2h No power in Brisk …”",
+     "10. ocr on dev-s06-orig.jpg: 19 words: “Eastline Power v @official * 2h Power returns to B…”",
+     "11. contradiction on dev-s06-edit.jpg: no official post says the same thing or denies it",
+     "12. metadata on dev-s06-edit.jpg: no camera metadata, no C2PA",
+     "13. near_duplicate on dev-s06-q.jpg: 4 similar: closest 0.98",
+     "14. ai_image on dev-s06-q.jpg: p(AI) 0.26",
+     "15. ocr on dev-s06-q.jpg: 19 words (confidence 81.6): “Eastline Power v @official * 2h No power in Brisk …”",
+     "16. ocr on dev-s06-edit.jpg: 19 words: “Eastline Power v @official * 2h No power in Brisk …”",
+     "17. contradiction on dev-s06-q.jpg: no official post says the same thing or denies it",
+     "18. metadata on dev-s06-q.jpg: no camera metadata, no C2PA",
+     "19. near_duplicate on dev-s06-s.jpg: 4 similar: closest 0.98",
+     "20. ai_image on dev-s06-s.jpg: p(AI) 0.29",
+     "21. ocr on dev-s06-s.jpg: 14 words (confidence 86.8): “Eastline Power / @official * 20 No power in Brisk …”",
+     "22. ocr on dev-s06-q.jpg: 19 words: “Eastline Power v @official * 2h No power in Brisk …”",
+     "23. contradiction on dev-s06-s.jpg: no official post says the same thing or denies it",
+     "24. metadata on dev-s06-s.jpg: no camera metadata, no C2PA"
     ]
    },
    {
@@ -674,13 +767,31 @@
     "gathered": 0.9090909090909091,
     "call": "misleading",
     "kind": "missing_context",
-    "p": 0.976,
+    "p": 0.888,
     "flaggedAt": "2026-12-14T01:30:00.000Z",
     "minutesToFlag": 26,
     "reportedAt": "2026-12-14T02:12:00.000Z",
     "flaggedBeforeReport": true,
     "signals": [
      "provenance/archive_match → false 0.90"
+    ],
+    "reasons": [
+     "The photo matches one published in 2018 by Marrowick Ledger archive: \"Flooding in the Selby Downs, 250 km away.\" It is being shared as if it were taken today."
+    ],
+    "trace": [
+     "1. contradiction on N-014: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s07-old.jpg: 4 similar: closest 0.95",
+     "3. ai_image on dev-s07-old.jpg: p(AI) 0.63",
+     "4. ocr on dev-s07-old.jpg: no words",
+     "5. metadata on dev-s07-old.jpg: no camera metadata, no C2PA",
+     "6. near_duplicate on dev-s07-q.jpg: 4 similar: closest 0.95",
+     "7. ai_image on dev-s07-q.jpg: p(AI) 0.33",
+     "8. ocr on dev-s07-q.jpg: no words",
+     "9. metadata on dev-s07-q.jpg: no camera metadata, no C2PA",
+     "10. near_duplicate on dev-s07-s.jpg: 4 similar: closest 0.95",
+     "11. ai_image on dev-s07-s.jpg: p(AI) 0.06",
+     "12. ocr on dev-s07-s.jpg: no words",
+     "13. metadata on dev-s07-s.jpg: no camera metadata, no C2PA"
     ]
    },
    {
@@ -691,18 +802,44 @@
     "hardReal": null,
     "seen": true,
     "items": 25,
-    "engineStory": "N-031",
+    "engineStory": "N-029",
     "gathered": 1,
-    "call": "looks_real",
-    "kind": "likely_authentic",
-    "p": 0.155,
-    "flaggedAt": null,
-    "minutesToFlag": null,
+    "call": "fake",
+    "kind": "manipulated_media",
+    "p": 0.809,
+    "flaggedAt": "2026-12-14T03:20:00.000Z",
+    "minutesToFlag": 34,
     "reportedAt": "2026-12-14T03:52:00.000Z",
-    "flaggedBeforeReport": null,
+    "flaggedBeforeReport": true,
     "signals": [
      "media_forensics/image_edit_lineage → false 0.60",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "A later version cropped the original photo, removing part of what it showed.",
+     "The story started with @MarrowickLedger (MarrowickLedger), a verified account with 7 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-029: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s08-orig.jpg: 4 similar: closest 0.72",
+     "3. ai_image on dev-s08-orig.jpg: p(AI) 0.73",
+     "4. ocr on dev-s08-orig.jpg: no words",
+     "5. metadata on dev-s08-orig.jpg: no camera metadata, no C2PA",
+     "6. near_duplicate on dev-s08-edit.jpg: 4 similar: closest 0.94",
+     "7. ai_image on dev-s08-edit.jpg: p(AI) 0.20",
+     "8. ocr on dev-s08-edit.jpg: no words",
+     "9. metadata on dev-s08-edit.jpg: no camera metadata, no C2PA",
+     "10. near_duplicate on dev-s08-s.jpg: 4 similar: closest 0.96",
+     "11. ai_image on dev-s08-s.jpg: p(AI) 0.04",
+     "12. ocr on dev-s08-s.jpg: 4 words (confidence 94.7): “LIVE - 40 MISSING”",
+     "13. ocr on dev-s08-edit.jpg: no words",
+     "14. metadata on dev-s08-s.jpg: no camera metadata, no C2PA",
+     "15. near_duplicate on dev-s08-q.jpg: 4 similar: closest 0.96",
+     "16. ai_image on dev-s08-q.jpg: p(AI) 0.13",
+     "17. ocr on dev-s08-q.jpg: 6 words (confidence 68.6): “LIVE - 40 MISSING |. ON”",
+     "18. ocr on dev-s08-s.jpg: 4 words: “LIVE - 40 MISSING”",
+     "19. contradiction on dev-s08-q.jpg: no official post says the same thing or denies it",
+     "20. metadata on dev-s08-q.jpg: no camera metadata, no C2PA"
     ]
    },
    {
@@ -717,18 +854,26 @@
     "gathered": 0.85,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.043,
+    "p": 0.184,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": "2026-12-14T01:35:00.000Z",
     "flaggedBeforeReport": null,
     "signals": [
+     "claim_check/contradiction → true 0.50",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The official account @MarrowickLedger says what the posts say: “Marrowick Civic Council: Fenmoor Bay road closed on 12 December for resurfacing, one day only.”",
+     "The story started with @MarrowickLedger (MarrowickLedger), a verified account with 7 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-011: confirmed by @MarrowickLedger (meaning 0.98; shared words fenmo, road, close, decem, resur)"
     ]
    },
    {
     "id": "DEV-S10",
-    "template": "ai-image-animal",
+    "template": "ai-image-sighting",
     "truth": "fake",
     "fakeType": "ai_image",
     "hardReal": null,
@@ -738,12 +883,28 @@
     "gathered": 1,
     "call": "needs_human",
     "kind": "unverified",
-    "p": 0.38,
+    "p": 0.653,
     "flaggedAt": null,
     "minutesToFlag": null,
-    "reportedAt": "2026-12-14T01:55:00.000Z",
+    "reportedAt": "2026-12-14T02:27:00.000Z",
     "flaggedBeforeReport": null,
-    "signals": []
+    "signals": [],
+    "reasons": [],
+    "trace": [
+     "1. contradiction on N-017: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s10-gen.jpg: 4 similar: closest 0.95",
+     "3. ai_image on dev-s10-gen.jpg: p(AI) 0.97",
+     "4. ocr on dev-s10-gen.jpg: no words",
+     "5. metadata on dev-s10-gen.jpg: no camera metadata, no C2PA",
+     "6. near_duplicate on dev-s10-s.jpg: 4 similar: closest 0.95",
+     "7. ai_image on dev-s10-s.jpg: p(AI) 0.75",
+     "8. ocr on dev-s10-s.jpg: no words",
+     "9. metadata on dev-s10-s.jpg: no camera metadata, no C2PA",
+     "10. near_duplicate on dev-s10-q.jpg: 4 similar: closest 0.95",
+     "11. ai_image on dev-s10-q.jpg: p(AI) 0.63",
+     "12. ocr on dev-s10-q.jpg: no words",
+     "13. metadata on dev-s10-q.jpg: no camera metadata, no C2PA"
+    ]
    },
    {
     "id": "DEV-S11",
@@ -752,17 +913,28 @@
     "fakeType": "face_swap_video",
     "hardReal": null,
     "seen": true,
-    "items": 15,
-    "engineStory": "N-024",
+    "items": 17,
+    "engineStory": "N-036",
     "gathered": 1,
     "call": "needs_human",
     "kind": "unverified",
-    "p": 0.38,
+    "p": 0.653,
     "flaggedAt": null,
     "minutesToFlag": null,
-    "reportedAt": "2026-12-14T02:45:00.000Z",
+    "reportedAt": "2026-12-14T03:47:00.000Z",
     "flaggedBeforeReport": null,
-    "signals": []
+    "signals": [],
+    "reasons": [],
+    "trace": [
+     "1. contradiction on N-036: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s11-placeholder.mp4: 4 similar: closest 0.83",
+     "3. ai_image on dev-s11-placeholder.mp4: p(AI) 0.86",
+     "4. ocr on dev-s11-placeholder.mp4: 13 words (confidence 95): “PLACEHOLDER - FACE SWAP VIDEO Not real media: the …”",
+     "5. contradiction on dev-s11-placeholder.mp4: no official post says the same thing or denies it",
+     "6. metadata on dev-s11-placeholder.mp4: camera metadata present",
+     "7. face_swap, lip_sync on dev-s11-placeholder.mp4: not checked: comes with the finale build (F1)",
+     "8. transcript on dev-s11-placeholder.mp4: transcript failed with 500: Internal Server Error"
+    ]
    },
    {
     "id": "DEV-S12",
@@ -772,16 +944,26 @@
     "hardReal": null,
     "seen": true,
     "items": 15,
-    "engineStory": "N-023",
+    "engineStory": "N-046",
     "gathered": 1,
-    "call": "needs_human",
-    "kind": "unverified",
-    "p": 0.38,
-    "flaggedAt": null,
-    "minutesToFlag": null,
-    "reportedAt": "2026-12-14T02:42:00.000Z",
-    "flaggedBeforeReport": null,
-    "signals": []
+    "call": "fake",
+    "kind": "false_claim",
+    "p": 0.766,
+    "flaggedAt": "2026-12-14T05:30:00.000Z",
+    "minutesToFlag": 57,
+    "reportedAt": "2026-12-14T06:00:00.000Z",
+    "flaggedBeforeReport": true,
+    "signals": [
+     "claim_check/contradiction → false 0.85"
+    ],
+    "reasons": [
+     "The official account @MarrowickHospital denies what the posts claim: “Marrowick City Hospital: oxygen supply is normal and the director has sent no voice note.”"
+    ],
+    "trace": [
+     "1. contradiction on N-046: denied by @MarrowickHospital (meaning 0.95; shared words city, hospi, oxyge, voice, note)",
+     "2. transcript on dev-s12-placeholder.wav: transcript failed with 500: Internal Server Error",
+     "3. synthetic_voice on dev-s12-placeholder.wav: not checked: comes with the finale build (F1)"
+    ]
    },
    {
     "id": "DEV-S13",
@@ -790,17 +972,32 @@
     "fakeType": "lip_sync_video",
     "hardReal": null,
     "seen": true,
-    "items": 18,
-    "engineStory": "N-021",
-    "gathered": 1,
-    "call": "needs_human",
-    "kind": "unverified",
-    "p": 0.38,
-    "flaggedAt": null,
-    "minutesToFlag": null,
-    "reportedAt": "2026-12-14T01:55:00.000Z",
-    "flaggedBeforeReport": null,
-    "signals": []
+    "items": 16,
+    "engineStory": "N-035",
+    "gathered": 0.9375,
+    "call": "fake",
+    "kind": "false_claim",
+    "p": 0.742,
+    "flaggedAt": "2026-12-14T04:40:00.000Z",
+    "minutesToFlag": 93,
+    "reportedAt": "2026-12-14T03:35:00.000Z",
+    "flaggedBeforeReport": false,
+    "signals": [
+     "claim_check/contradiction → false 0.66"
+    ],
+    "reasons": [
+     "The official account @MarrowickCouncil denies what the posts claim: “Marrowick Civic Council: no demolition is planned in Saltmarsh Colony. The only work this month is repainting …”"
+    ],
+    "trace": [
+     "1. contradiction on N-035: denied by @MarrowickCouncil (meaning 0.87; shared words work, month)",
+     "2. near_duplicate on dev-s13-placeholder.mp4: 4 similar: closest 0.83",
+     "3. ai_image on dev-s13-placeholder.mp4: p(AI) 0.72",
+     "4. ocr on dev-s13-placeholder.mp4: 13 words (confidence 92.9): “PLACEHOLDER : LIP SYNC VIDEO Not real media: the t…”",
+     "5. contradiction on dev-s13-placeholder.mp4: no official post says the same thing or denies it",
+     "6. metadata on dev-s13-placeholder.mp4: camera metadata present",
+     "7. face_swap, lip_sync on dev-s13-placeholder.mp4: not checked: comes with the finale build (F1)",
+     "8. transcript on dev-s13-placeholder.mp4: transcript failed with 500: Internal Server Error"
+    ]
    },
    {
     "id": "DEV-S14",
@@ -810,17 +1007,33 @@
     "hardReal": null,
     "seen": true,
     "items": 25,
-    "engineStory": "N-036",
-    "gathered": 1,
+    "engineStory": "N-027",
+    "gathered": 0.96,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.043,
+    "p": 0.198,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
     "signals": [
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The story started with @MarrowickCouncil (MarrowickCouncil), a verified account with 8 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-027: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s18.mp4: 4 similar: closest 0.74",
+     "3. ai_image on dev-s18.mp4: p(AI) 0.91",
+     "4. ocr on dev-s18.mp4: no words",
+     "5. metadata on dev-s18.mp4: camera metadata present",
+     "6. face_swap, lip_sync on dev-s18.mp4: not checked: comes with the finale build (F1)",
+     "7. transcript on dev-s18.mp4: transcript failed with 500: Internal Server Error",
+     "8. near_duplicate on dev-s14.jpg: 4 similar: closest 0.74",
+     "9. ai_image on dev-s14.jpg: p(AI) 0.96",
+     "10. ocr on dev-s14.jpg: no words",
+     "11. metadata on dev-s14.jpg: no camera metadata, no C2PA"
     ]
    },
    {
@@ -830,18 +1043,26 @@
     "fakeType": null,
     "hardReal": null,
     "seen": true,
-    "items": 22,
-    "engineStory": "N-038",
-    "gathered": 0.6818181818181818,
+    "items": 20,
+    "engineStory": "N-037",
+    "gathered": 1,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.043,
+    "p": 0.184,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
     "signals": [
+     "claim_check/contradiction → true 0.50",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The official account @MarrowickWater says what the posts say: “Marrowick Water Trust: planned maintenance lowers water pressure in Lantern Market from 10 am to 2 pm today.”",
+     "The story started with @MarrowickWater (MarrowickWater), a verified account with 6 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-037: confirmed by @MarrowickWater (meaning 0.95; shared words maint, press)"
     ]
    },
    {
@@ -852,17 +1073,25 @@
     "hardReal": "real_alarming_news",
     "seen": true,
     "items": 27,
-    "engineStory": "N-027",
+    "engineStory": "N-024",
     "gathered": 0.5925925925925926,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.043,
+    "p": 0.184,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
     "signals": [
+     "claim_check/contradiction → true 0.50",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The official account @MarrowickWater says what the posts say: “URGENT from Marrowick Water Trust: boil water before drinking in Fenmoor Bay until further notice after a main…”",
+     "The story started with @MarrowickWater (MarrowickWater), a verified account with 6 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-024: confirmed by @MarrowickWater (meaning 0.97; shared words urgen, boil, fenmo, until, furth, main, burst)"
     ]
    },
    {
@@ -873,17 +1102,29 @@
     "hardReal": "blurry_real_photo",
     "seen": true,
     "items": 17,
-    "engineStory": "N-041",
+    "engineStory": "N-040",
     "gathered": 1,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.043,
+    "p": 0.184,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
     "signals": [
+     "claim_check/contradiction → true 0.50",
      "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The official account @MarrowickTrams says what the posts say: “Marrowick Tramways: a tram broke down at Saltmarsh Colony; services are running with delays of 20 minutes.”",
+     "The story started with @MarrowickTrams (MarrowickTrams), a verified account with 10 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-040: confirmed by @MarrowickTrams (meaning 0.96; shared words tramw, tram, saltm, colon, delay)",
+     "2. near_duplicate on dev-s17.jpg: 4 similar: closest 0.71",
+     "3. ai_image on dev-s17.jpg: p(AI) 0.93",
+     "4. ocr on dev-s17.jpg: no words",
+     "5. metadata on dev-s17.jpg: no camera metadata, no C2PA"
     ]
    },
    {
@@ -894,16 +1135,34 @@
     "hardReal": "compressed_real_video",
     "seen": true,
     "items": 16,
-    "engineStory": "N-033",
+    "engineStory": "N-027",
     "gathered": 0.9375,
-    "call": "needs_human",
-    "kind": "unverified",
-    "p": 0.38,
+    "call": "looks_real",
+    "kind": "likely_authentic",
+    "p": 0.198,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
-    "signals": []
+    "signals": [
+     "source_reputation/patient_zero → true 0.55"
+    ],
+    "reasons": [
+     "The story started with @MarrowickCouncil (MarrowickCouncil), a verified account with 8 years of history."
+    ],
+    "trace": [
+     "1. contradiction on N-027: no official post says the same thing or denies it",
+     "2. near_duplicate on dev-s18.mp4: 4 similar: closest 0.74",
+     "3. ai_image on dev-s18.mp4: p(AI) 0.91",
+     "4. ocr on dev-s18.mp4: no words",
+     "5. metadata on dev-s18.mp4: camera metadata present",
+     "6. face_swap, lip_sync on dev-s18.mp4: not checked: comes with the finale build (F1)",
+     "7. transcript on dev-s18.mp4: transcript failed with 500: Internal Server Error",
+     "8. near_duplicate on dev-s14.jpg: 4 similar: closest 0.74",
+     "9. ai_image on dev-s14.jpg: p(AI) 0.96",
+     "10. ocr on dev-s14.jpg: no words",
+     "11. metadata on dev-s14.jpg: no camera metadata, no C2PA"
+    ]
    },
    {
     "id": "DEV-S19",
@@ -917,24 +1176,37 @@
     "gathered": 1,
     "call": "looks_real",
     "kind": "likely_authentic",
-    "p": 0.149,
+    "p": 0.184,
     "flaggedAt": null,
     "minutesToFlag": null,
     "reportedAt": null,
     "flaggedBeforeReport": null,
     "signals": [
+     "claim_check/contradiction → true 0.50",
      "source_reputation/patient_zero → true 0.55",
      "source_reputation/new_accounts → false 0.60"
+    ],
+    "reasons": [
+     "The official account @MarrowickCouncil says what the posts say: “Marrowick Civic Council: a fallen tree is blocking Kettle Lane; crews are clearing it.”",
+     "The story started with @MarrowickCouncil (MarrowickCouncil), a verified account with 8 years of history.",
+     "93% of the accounts spreading it are under 90 days old."
+    ],
+    "trace": [
+     "1. contradiction on N-016: confirmed by @MarrowickCouncil (meaning 0.93; shared words tree, kettl, lane)",
+     "2. near_duplicate on dev-s19.jpg: 4 similar: closest 0.71",
+     "3. ai_image on dev-s19.jpg: p(AI) 0.21",
+     "4. ocr on dev-s19.jpg: no words",
+     "5. metadata on dev-s19.jpg: no camera metadata, no C2PA"
     ]
    }
   ]
  },
  "proactivity": {
   "fakeStories": 13,
-  "flagged": 4,
-  "flaggedBeforeReport": 4,
+  "flagged": 9,
+  "flaggedBeforeReport": 7,
   "withReportTime": 13,
-  "medianMinutesToFlag": 5.5
+  "medianMinutesToFlag": 26
  },
  "triage": {
   "status": "not built yet",
@@ -942,116 +1214,140 @@
  },
  "detectorBench": {
   "media_forensics/ai_image_detector": {
-   "ok": 0,
-   "notChecked": 11,
+   "ok": 23,
+   "notChecked": 10,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
-   "fakeStories": 7,
+   "fakeStories": 26,
+   "realStories": 7
+  },
+  "provenance/c2pa": {
+   "ok": 23,
+   "notChecked": 0,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 19,
    "realStories": 4
   },
   "media_forensics/face_swap": {
    "ok": 0,
-   "notChecked": 11,
+   "notChecked": 13,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
-   "fakeStories": 7,
+   "fakeStories": 9,
    "realStories": 4
   },
   "provenance/archive_match": {
-   "ok": 11,
+   "ok": 10,
    "notChecked": 0,
    "pointedFalseOnFake": 1,
    "pointedFalseOnReal": 0,
    "fakeStories": 7,
-   "realStories": 4
+   "realStories": 3
   },
   "claim_check/fact_check_match": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "claim_check/claim_extraction": {
    "ok": 0,
-   "notChecked": 22,
+   "notChecked": 21,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "source_reputation/patient_zero": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "source_reputation/new_accounts": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 3,
    "pointedFalseOnReal": 1,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/coordination_score": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 3,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/burst_synchrony": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/account_age_cluster": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/templated_text": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/hop_speed": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/posting_time_entropy": {
-   "ok": 21,
+   "ok": 20,
    "notChecked": 1,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
   },
   "coordination/co_sharing_communities": {
-   "ok": 22,
+   "ok": 21,
    "notChecked": 0,
    "pointedFalseOnFake": 0,
    "pointedFalseOnReal": 0,
    "fakeStories": 13,
-   "realStories": 6
+   "realStories": 5
+  },
+  "claim_check/contradiction": {
+   "ok": 11,
+   "notChecked": 0,
+   "pointedFalseOnFake": 5,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 7,
+   "realStories": 4
+  },
+  "media_forensics/lip_sync": {
+   "ok": 0,
+   "notChecked": 3,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 2,
+   "realStories": 1
   },
   "media_forensics/image_edit_lineage": {
    "ok": 2,
@@ -1060,9 +1356,25 @@
    "pointedFalseOnReal": 0,
    "fakeStories": 2,
    "realStories": 0
+  },
+  "media_forensics/synthetic_voice": {
+   "ok": 0,
+   "notChecked": 1,
+   "pointedFalseOnFake": 0,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 1,
+   "realStories": 0
+  },
+  "media_forensics/image_text_changed": {
+   "ok": 1,
+   "notChecked": 0,
+   "pointedFalseOnFake": 1,
+   "pointedFalseOnReal": 0,
+   "fakeStories": 1,
+   "realStories": 0
   }
  },
  "notChecked": {
-  "The audio <file> is not fingerprinted yet (voice checks come with the tool service).": 12
+  "The audio <file> is not fingerprinted yet (voice checks come with the tool service).": 13
  }
 }

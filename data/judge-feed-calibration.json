@@ -1,0 +1,9 @@
+{
+ "version": "judge-feed-dev-2026-12-10",
+ "leaveOneStoryOut": {
+  "brier": 0.12692823834178016,
+  "ece": 0.16031653745944077,
+  "checks": 268,
+  "stories": 19
+ }
+}

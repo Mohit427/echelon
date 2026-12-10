@@ -37,3 +37,13 @@ export function readStance(text: string): StanceReading {
   if (q && /[?？]/.test(t)) return { stance: "discusses", cue: q[0].trim() };
   return { stance: "repeats", cue: null };
 }
+
+/**
+ * A question that doubts a claim ("Is the rail really closing?", "क्या यह सच में बंद रहेगी?"):
+ * wider than readStance's opening phrases, for deciding whether a post spreads a flagged story.
+ * Not used by readStance itself, so the seed's verdicts do not move.
+ */
+export function doubtsClaim(text: string): boolean {
+  if (!/[?？]/.test(text)) return false;
+  return /\b(really|true|real|confirm(?:ed)?|fake|legit|genuine|official|anyone know|is this|is that)\b/i.test(text) || /(सच|असली|पुष्टि|क्या)/.test(text);
+}

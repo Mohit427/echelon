@@ -8,21 +8,27 @@
  *   docs/eval/<feed>.md            the same, as a report
  * No number is typed by hand anywhere else.
  *
- * Options: --no-model (fingerprints and names only), --step <minutes> (default 5), --min-story <n> (default 3)
+ * Options: --no-model (fingerprints and names only), --step <minutes> (default 5), --min-story <n> (default 3),
+ *          --tools auto|live|replay|none (default auto: the tool service if it answers, else the replay file)
+ *          --weights feed|seed (default feed: engine/judge/weights.feed.json when it exists),
+ *          --rows (write one row per check to data/.cache/judge-rows-<feed>.json, for scripts/train-judge-feed.ts)
+ * A live run writes public/data/replay/<feed>.tools.json, so the site and later runs can replay it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import type { Evidence } from "../engine/contracts";
+import type { VerificationResult } from "../engine/router/router";
 import { callOf, CALL_EN, type Call } from "../engine/contracts/call";
-import { readStance } from "../engine/claims/stance";
+import { doubtsClaim, readStance } from "../engine/claims/stance";
+import { officialDenial } from "../engine/claims/contradiction";
 import { calibration, confusion, median, rates, CALLS, type Scored } from "../engine/eval/detection";
 import { ingestItems } from "../engine/feed/ingest";
 import { FeedItem } from "../engine/feed/schema";
-import { features, JUDGE, misleadingProbability } from "../engine/judge/judge";
+import { features, JUDGE, mechanism, misleadingProbability, type JudgeWeights } from "../engine/judge/judge";
 import { WatchLoop } from "../engine/watch/loop";
 import { replaySource } from "../engine/watch/sources";
 import type { AnswerKey } from "../simulator/v2/generate";
-import { emptyEngine, isStory, nodeTools, ROOT, verifyNarrative } from "./lib/pipeline";
+import { emptyEngine, isStory, nodeTools, officialsOf, ROOT, toolsFor, verifyNarrative } from "./lib/pipeline";
 
 const args = process.argv.slice(2);
 const opt = (k: string) => {
@@ -32,6 +38,12 @@ const opt = (k: string) => {
 const feed = opt("feed") ?? "dev";
 const STEP = Number(opt("step") ?? 5) * 60_000;
 const MIN_STORY = Number(opt("min-story") ?? 3);
+const TOOLS = opt("tools") ?? "auto";
+const WEIGHTS = opt("weights") ?? "feed";
+const FEED_WEIGHTS = path.join(ROOT, "engine/judge/weights.feed.json");
+
+/** Whether a post spreads its story's claim: not a dispute, a denial, or a question about it. */
+const spreads = (text: string) => readStance(text).stance === "repeats" && !officialDenial(text) && !doubtsClaim(text);
 
 interface Check {
   nid: string;
@@ -54,9 +66,17 @@ async function main() {
 
   const tools = await nodeTools({ model: !args.includes("--no-model"), mediaBase: dir });
   const engine = emptyEngine();
-  const ctx = { archive, factChecks: [], simStart };
+  const replayPath = path.join(ROOT, "public/data/replay", `${feed}.tools.json`);
+  const tl = await toolsFor(TOOLS, replayPath, dir);
+  console.log(`${feed}: tools ${tl.mode}${tl.client ? ` (${tl.client.provider})` : ""}`);
+  const J: JudgeWeights = WEIGHTS === "feed" && fs.existsSync(FEED_WEIGHTS) ? JSON.parse(fs.readFileSync(FEED_WEIGHTS, "utf8")) : JUDGE;
+  console.log(`${feed}: judge ${J.version}`);
+  const ctx = { archive, factChecks: [], simStart, tools: tl.client, namespace: feed, embed: tools.embed, officials: officialsOf(engine), weights: J };
+  const truthOf = (postId: string) => key.items[postId]?.truth ?? "real";
+  const rows: { story: string | null; nid: string; t: number; n: number; y: number; x: ReturnType<typeof features> }[] = [];
   const checks: Check[] = [];
   const evidenceOf = new Map<string, Evidence[]>();
+  const traceOf = new Map<string, VerificationResult["trace"]>();
   const notes = new Map<string, number>();
   let verifications = 0;
 
@@ -64,8 +84,19 @@ async function main() {
     const r = await verifyNarrative(engine, nid, ctx);
     verifications++;
     const v = r.verdict;
-    checks.push({ nid, t, call: callOf(v.label, v.abstained), p: misleadingProbability(features(r.evidence)), label: v.label, abstained: v.abstained });
+    const f = features(r.evidence);
+    checks.push({ nid, t, call: callOf(v.label, v.abstained), p: misleadingProbability(f, J), label: v.label, abstained: v.abstained });
+    // A training row: how much of what the story holds right now is fake or misleading.
+    const members = engine.clusterer.narratives.get(nid)!.members;
+    const bad = members.filter((m) => truthOf(m.post.id) !== "real").length;
+    const planted = new Map<string, number>();
+    for (const m of members) {
+      const st = key.items[m.post.id]?.story;
+      if (st) planted.set(st, (planted.get(st) ?? 0) + 1);
+    }
+    rows.push({ story: [...planted].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null, nid, t, n: members.length, y: bad / members.length, x: f });
     evidenceOf.set(nid, r.evidence);
+    traceOf.set(nid, r.trace);
   };
 
   const loop = new WatchLoop(
@@ -84,11 +115,16 @@ async function main() {
     process.stdout.write(`\r${feed}: read ${loop.coverage().seen} of ${items.length} · ${verifications} story checks`);
     if (r.done) break;
   }
-  tools.flush();
   // One final check of every story as it stands, after the last merges.
   const finalIds = [...engine.clusterer.narratives.keys()].filter((id) => isStory(engine, id, MIN_STORY));
   const endT = Date.parse(key.simEnd);
   for (const nid of finalIds) await check(nid, endT);
+  tools.flush();
+  if (args.includes("--rows")) fs.writeFileSync(path.join(ROOT, "data/.cache", `judge-rows-${feed}.json`), JSON.stringify({ endT: Date.parse(key.simEnd), rows }));
+  if (tl.recorder) {
+    fs.mkdirSync(path.dirname(replayPath), { recursive: true });
+    fs.writeFileSync(replayPath, JSON.stringify(tl.recorder.file()));
+  }
   console.log(`\n${feed}: ${finalIds.length} stories verified, ${verifications} checks, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
   // ── Score every item ──
@@ -100,11 +136,57 @@ async function main() {
     const nid = engine.clusterer.resolve(engine.clusterer.narrativeOf(it.id)!);
     const c = final.get(nid);
     if (!c) return { id: it.id, truth, predicted: "unchecked", p: null };
-    // A post that disputes or asks about a flagged story is not spreading it.
-    const stance = readStance(it.text).stance;
-    if ((c.call === "fake" || c.call === "misleading") && stance !== "repeats") return { id: it.id, truth, predicted: "looks_real", p: null };
+    // A post that disputes, denies or asks about a flagged story is not spreading it.
+    if ((c.call === "fake" || c.call === "misleading") && !spreads(it.text)) return { id: it.id, truth, predicted: "looks_real", p: null };
     return { id: it.id, truth, predicted: c.call, p: c.p };
   });
+  // ── --choose-band (validation only): the abstain band from this feed's own item scoring ──
+  if (args.includes("--choose-band")) {
+    if (feed !== "validation") throw new Error("The band is chosen on the validation feed only.");
+    const finalF = new Map([...final.keys()].map((nid) => [nid, features(evidenceOf.get(nid)!)]));
+    const callAt = (lo: number, hi: number) =>
+      items.map((it) => {
+        const truth = key.items[it.id].truth;
+        const nid = engine.clusterer.resolve(engine.clusterer.narrativeOf(it.id)!);
+        const f = finalF.get(nid);
+        if (!f) return { truth, predicted: "unchecked" as const, p: null };
+        const pp = misleadingProbability(f, J);
+        const mech = mechanism(f, J.mechanismFloor);
+        const anything = evidenceOf.get(nid)!.some((e) => e.status === "ok" && e.strength > 0);
+        let call: Call = !anything ? "needs_human" : pp >= hi ? (mech ? callOf(mech, false) : "needs_human") : pp <= lo ? "looks_real" : "needs_human";
+        if ((call === "fake" || call === "misleading") && !spreads(it.text)) call = "looks_real";
+        return { truth, predicted: call, p: pp };
+      });
+    const grid = Array.from({ length: 91 }, (_, i) => Math.round((0.05 + i * 0.01) * 100) / 100);
+    let hi = 0.95;
+    let bestRecall = -1;
+    for (const h of grid) {
+      const r = rates(callAt(0, h));
+      if (args.includes("--verbose") && Math.round(h * 100) % 5 === 0) {
+        const fa = callAt(0, h).map((x, i) => ({ ...x, id: items[i].id })).filter((x) => x.truth === "real" && (x.predicted === "fake" || x.predicted === "misleading"));
+        const where = new Map<string, number>();
+        for (const x of fa) where.set(key.items[x.id].story ?? "chatter", (where.get(key.items[x.id].story ?? "chatter") ?? 0) + 1);
+        console.log(`hi ${h.toFixed(2)} recall ${((r.recall ?? 0) * 100).toFixed(1)}% false alarms ${((r.falseAlarmRate ?? 0) * 100).toFixed(1)}%`, Object.fromEntries(where));
+      }
+      // Ties go to the higher threshold: the same recall for less reliance on weak evidence.
+      if ((r.falseAlarmRate ?? 0) <= 0.05 && (r.recall ?? 0) >= bestRecall) {
+        bestRecall = r.recall ?? 0;
+        hi = h;
+      }
+    }
+    let lo = 0.05;
+    for (const l of grid.filter((g) => g < hi)) {
+      const xs = callAt(l, hi).filter((x) => x.predicted === "looks_real");
+      const wrong = xs.filter((x) => x.truth !== "real").length;
+      if (!xs.length || wrong / xs.length <= 0.05) lo = l;
+    }
+    const W = JSON.parse(fs.readFileSync(FEED_WEIGHTS, "utf8"));
+    W.abstainBand = [lo, hi];
+    W.bandChosenOn = { feed: "validation", rule: "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading", itemRecall: bestRecall };
+    fs.writeFileSync(FEED_WEIGHTS, JSON.stringify(W, null, 2) + "\n");
+    console.log(`band chosen on validation: Looks real at or below ${lo}, flagged at or above ${hi} (item recall ${(bestRecall * 100).toFixed(1)}% at 5% false alarms). Rerun the eval to score with it.`);
+  }
+
   const by = <K extends string>(f: (s: (typeof scored)[number]) => K | null) => {
     const g = new Map<K, Scored[]>();
     for (const s of scored) {
@@ -160,6 +242,8 @@ async function main() {
       reportedAt: st.reportedAt,
       flaggedBeforeReport: flagged && st.reportedAt ? flagged.t < Date.parse(st.reportedAt) : null,
       signals,
+      reasons: ev.filter((e) => e.status === "ok" && e.direction !== "neutral" && e.strength >= 0.3).map((e) => e.reason),
+      trace: nid ? (traceOf.get(nid) ?? []).map((t) => `${t.i}. ${t.tool} on ${t.on}: ${t.output}`) : [],
     };
   });
   const storyScored: Scored[] = stories.map((s) => ({ truth: s.truth, predicted: s.call as Scored["predicted"], p: s.p }));
@@ -190,8 +274,8 @@ async function main() {
     feed,
     world: key.world,
     generatedAt: new Date().toISOString(),
-    judgeWeights: JUDGE.placeholder ? "placeholder" : "trained on the seed feed (retraining on dev comes in R3)",
-    setup: { stepMinutes: STEP / 60_000, minStoryPosts: MIN_STORY, meaningModel: !args.includes("--no-model") },
+    judgeWeights: J.version,
+    setup: { stepMinutes: STEP / 60_000, minStoryPosts: MIN_STORY, meaningModel: !args.includes("--no-model"), tools: tl.mode, toolProvider: tl.client?.provider ?? null },
     counts: { items: items.length, stories: key.stories.length, engineStoriesVerified: finalIds.length, checks: verifications },
     items: { overall, perMediaType, perPlatform, recallPerFakeType, falseAlarmPerHardReal, perAugmentation, seenVsUnseen, placeholders },
     confusion: confusion(scored),

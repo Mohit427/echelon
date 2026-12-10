@@ -10,6 +10,27 @@ import W from "./weights.json";
 
 export const JUDGE = W;
 
+/** A set of judge weights: the seed's (weights.json) or one trained on a feed (weights.feed.json). */
+export interface JudgeWeights {
+  placeholder: boolean;
+  version: string;
+  bias: number;
+  weights: Record<string, number>;
+  abstainBand: number[];
+  mechanismFloor: number;
+  /**
+   * editVoidsReputation: a reputable first poster vouches for the original, not for a later edit of
+   * it, so a detected edit (crop or overlay, changed words, changed date) cancels that credit.
+   */
+  rules?: { editVoidsReputation?: boolean };
+}
+
+/** Features as a given set of weights reads them (rules applied). */
+export function featuresFor(f: JudgeFeatures, J: JudgeWeights = W): JudgeFeatures {
+  if (J.rules?.editVoidsReputation && Math.max(f.image_edit, f.image_text_changed, f.date_changed) > 0) return { ...f, reputation_good: 0 };
+  return f;
+}
+
 export interface JudgeFeatures {
   coordination: number;
   archive_match: number;
@@ -21,6 +42,14 @@ export interface JudgeFeatures {
   reputation_good: number;
   new_accounts: number;
   ai_image: number;
+  /** An official account denies the claim (or the words in its image or speech). */
+  contradiction_false: number;
+  /** An official account says the same thing. */
+  contradiction_true: number;
+  /** The same image appeared earlier with different words. */
+  image_text_changed: number;
+  /** Content credentials say a generator made it. */
+  c2pa_ai: number;
 }
 
 const ok = (e: Evidence) => e.status === "ok";
@@ -40,41 +69,51 @@ export function features(ev: Evidence[]): JudgeFeatures {
     reputation_good: strengthOf(ev, "patient_zero", "supports_true"),
     new_accounts: strengthOf(ev, "new_accounts", "supports_false"),
     ai_image: strengthOf(ev, "ai_image_detector", "supports_false"),
+    contradiction_false: strengthOf(ev, "contradiction", "supports_false"),
+    contradiction_true: strengthOf(ev, "contradiction", "supports_true"),
+    image_text_changed: strengthOf(ev, "image_text_changed", "supports_false"),
+    c2pa_ai: strengthOf(ev, "c2pa", "supports_false"),
   };
 }
 
 /** Probability that the story is misleading, from the weighted evidence. */
-export function misleadingProbability(f: JudgeFeatures): number {
-  const w = W.weights as Record<string, number>;
-  let z = W.bias;
-  for (const [k, v] of Object.entries(f)) z += (w[k] ?? 0) * v;
+export function misleadingProbability(f: JudgeFeatures, J: JudgeWeights = W): number {
+  const w = J.weights;
+  let z = J.bias;
+  for (const [k, v] of Object.entries(featuresFor(f, J))) z += (w[k] ?? 0) * v;
   return 1 / (1 + Math.exp(-z));
 }
 
 /** How misleading it is: the mechanism with the strongest evidence. */
-function mechanism(f: JudgeFeatures): VerdictLabel | null {
+export function mechanism(f: JudgeFeatures, floor: number = W.mechanismFloor): VerdictLabel | null {
   const options: [VerdictLabel, number][] = [
     ["coordinated_campaign", f.coordination],
     ["missing_context", Math.max(f.archive_match, f.date_changed)],
-    ["manipulated_media", f.image_edit],
-    ["synthetic_media", f.ai_image],
+    ["manipulated_media", Math.max(f.image_edit, f.image_text_changed)],
+    ["synthetic_media", Math.max(f.ai_image, f.c2pa_ai)],
   ];
   options.sort((a, b) => b[1] - a[1]);
-  if (options[0][1] >= W.mechanismFloor) return options[0][0];
+  if (options[0][1] >= floor) return options[0][0];
   // Only when nothing says how it misleads: a published fact-check that rates the claim false.
-  return f.fact_check_false >= W.mechanismFloor ? "false_claim" : null;
+  return Math.max(f.fact_check_false, f.contradiction_false) >= floor ? "false_claim" : null;
 }
 
-export function judge(ev: Evidence[]): Verdict {
+export function judge(ev: Evidence[], J: JudgeWeights = W): Verdict {
   const f = features(ev);
-  const p = misleadingProbability(f);
-  const [lo, hi] = W.abstainBand;
+  const p = misleadingProbability(f, J);
+  const [lo, hi] = J.abstainBand;
   let label: VerdictLabel;
   let probability: number;
   let abstained = false;
-  if (p >= hi) {
+  // Nothing found either way is not evidence of anything: a person decides, whatever the base rate says.
+  const anything = ev.some((e) => ok(e) && e.strength > 0);
+  if (!anything) {
+    label = "unverified";
+    abstained = true;
+    probability = Math.max(p, 1 - p);
+  } else if (p >= hi) {
     // Strong evidence against it but no single mechanism: a decided "unverified", not an abstention.
-    label = mechanism(f) ?? "unverified";
+    label = mechanism(f, J.mechanismFloor) ?? "unverified";
     probability = p;
   } else if (p <= lo) {
     label = "likely_authentic";
@@ -97,6 +136,6 @@ export function judge(ev: Evidence[]): Verdict {
     topEvidenceIds: top.map((e) => e.id),
     explanationEn: en,
     explanationHi: hiText,
-    modelVersion: W.version,
+    modelVersion: J.version,
   };
 }
