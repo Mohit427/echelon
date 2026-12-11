@@ -1,6 +1,6 @@
 # Eval: dev feed (marrowick)
 
-Generated 2026-12-10T13:15:31.533Z by `npm run eval -- --feed dev`. Do not edit by hand.
+Generated 2026-12-11T02:09:43.552Z by `npm run eval -- --feed dev`. Do not edit by hand.
 
 Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stories verified by the agents, 268 checks. Read 5 simulated minutes at a time.
 
@@ -8,7 +8,7 @@ Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All items | 700 | 282 | 98.1% | 72.3% | 1.0% | 13.7% |
+| All items | 700 | 282 | 100.0% | 72.3% | 0.0% | 13.7% |
 
 ### By media type
 
@@ -16,17 +16,17 @@ Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stor
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | audio | 7 | 7 | 100.0% | 100.0% | n/a | 0.0% |
 | forward | 94 | 73 | 100.0% | 79.5% | 0.0% | 9.6% |
-| image | 85 | 64 | 96.2% | 78.1% | 9.5% | 16.5% |
-| text | 478 | 112 | 97.5% | 70.5% | 0.5% | 12.8% |
+| image | 85 | 64 | 100.0% | 78.1% | 0.0% | 16.5% |
+| text | 478 | 112 | 100.0% | 70.5% | 0.0% | 12.8% |
 | video | 36 | 26 | 100.0% | 38.5% | 0.0% | 33.3% |
 
 ### By platform
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| chirp | 331 | 108 | 96.2% | 70.4% | 1.3% | 15.4% |
+| chirp | 331 | 108 | 100.0% | 70.4% | 0.0% | 15.4% |
 | reel | 120 | 45 | 100.0% | 66.7% | 0.0% | 15.0% |
-| relay | 249 | 129 | 99.0% | 76.0% | 0.8% | 10.8% |
+| relay | 249 | 129 | 100.0% | 76.0% | 0.0% | 10.8% |
 
 ### Recall by kind of fake
 
@@ -58,7 +58,7 @@ Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| none | 664 | 246 | 97.8% | 71.1% | 1.0% | 13.4% |
+| none | 664 | 246 | 100.0% | 71.1% | 0.0% | 13.4% |
 | recompress | 14 | 14 | 100.0% | 78.6% | n/a | 21.4% |
 | resize+recompress | 22 | 22 | 100.0% | 81.8% | n/a | 18.2% |
 
@@ -67,7 +67,7 @@ Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stor
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | no story | 260 | 0 | n/a | n/a | 0.0% | 13.8% |
-| seen | 440 | 282 | 98.1% | 72.3% | 2.5% | 13.6% |
+| seen | 440 | 282 | 100.0% | 72.3% | 0.0% | 13.6% |
 
 ## Confusion (items)
 
@@ -75,11 +75,11 @@ Judge weights: judge-feed-dev-2026-12-10. 700 items, 19 planted stories, 21 stor
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fake | 184 | 0 | 53 | 4 | 1 |
 | Misleading | 0 | 20 | 0 | 16 | 4 |
-| Real | 4 | 0 | 43 | 128 | 243 |
+| Real | 0 | 0 | 43 | 132 | 243 |
 
 ## Calibration
 
-Expected calibration error over 427 items in verified stories: 5.6%.
+Expected calibration error over 423 items in verified stories: 6.4%.
 
 | Probability | Items | Mean predicted | Actually fake or misleading |
 | --- | ---: | ---: | ---: |
@@ -87,7 +87,7 @@ Expected calibration error over 427 items in verified stories: 5.6%.
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
 | 0.6–0.8 | 147 | 69.0% | 70.7% |
-| 0.8–1.0 | 157 | 88.5% | 97.5% |
+| 0.8–1.0 | 153 | 88.6% | 100.0% |
 
 ## Stories
 

@@ -1,0 +1,21 @@
+Echelon
+Copyright 2026 the Echelon team
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). That licence covers the code.
+Third-party data and models keep their own licences:
+
+Photos (data/cc0, and media derived from them in data/feeds and public/): CC0 1.0, from Wikimedia Commons.
+  See data/cc0/sources.json for each file's page and author.
+
+Generated images (data/feeds/*/media/*-s10-gen.jpg, *-s10-q.jpg, *-s10-s.jpg): from the
+  Tiny-GenImage dataset (TheKernel01/Tiny-GenImage on Hugging Face), CC BY-NC-SA 4.0.
+  They are used, unchanged or recompressed, as the planted AI-generated fakes in the simulated feeds.
+  Non-commercial use only; share-alike. See data/feeds/README.md.
+
+Models used by the tool service (services/tools/models.lock.json), downloaded at install, not in this repo:
+  CLIP ViT-B/32 (OpenAI weights, MIT) via open_clip; faster-whisper small (MIT);
+  Tesseract OCR with tessdata_best eng and hin (Apache-2.0); ExifTool (Artistic/GPL); c2pa-python (MIT/Apache-2.0).
+  The AI-image head (services/tools/heads/ai_image_head.json) was trained on Tiny-GenImage
+  (CC BY-NC-SA 4.0); its weights are distributed under the same terms.
+
+The browser text model (Xenova/multilingual-e5-small, MIT) is downloaded at run time.

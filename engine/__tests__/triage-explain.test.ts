@@ -49,3 +49,13 @@ describe("triage", () => {
     expect(q[0].why).toMatch(/health harm/);
   });
 });
+
+import { carriesFlag, spreadsText } from "../explain/attribution";
+describe("which posts carry a story's flag", () => {
+  it("never flags people questioning the claim, or the genuine original", () => {
+    expect(spreadsText("Power cut for 5 days in Brisk Hill, share!")).toBe(true);
+    expect(spreadsText("Wasn't Eastline Power saying 6 pm today? This screenshot says 5 days.")).toBe(false);
+    expect(spreadsText("Is Marrowick Tramways really closing for a month?")).toBe(false);
+    expect(carriesFlag({ id: "orig", text: "Power returns by 6 pm today." }, new Set(["orig"]))).toBe(false);
+  });
+});

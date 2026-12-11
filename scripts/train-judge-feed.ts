@@ -20,13 +20,28 @@ import path from "node:path";
 import { featuresFor, JUDGE, type JudgeFeatures, type JudgeWeights } from "../engine/judge/judge";
 import { ROOT } from "./lib/pipeline";
 
-type Row = { story: string | null; nid: string; t: number; n: number; y: number; x: JudgeFeatures; w?: number };
-const read = (feed: string) => JSON.parse(fs.readFileSync(path.join(ROOT, "data/.cache", `judge-rows-${feed}.json`), "utf8")) as { endT: number; rows: Row[] };
+export type Row = { story: string | null; nid: string; t: number; n: number; y: number; x: JudgeFeatures; w?: number };
+export const read = (feed: string) => JSON.parse(fs.readFileSync(path.join(ROOT, "data/.cache", `judge-rows-${feed}.json`), "utf8")) as { endT: number; rows: Row[] };
 
-const KEYS = Object.keys(JUDGE.weights).concat(["contradiction_false", "contradiction_true", "image_text_changed", "c2pa_ai"]).filter((k, i, a) => a.indexOf(k) === i) as (keyof JudgeFeatures)[];
+export const KEYS = Object.keys(JUDGE.weights).concat(["contradiction_false", "contradiction_true", "image_text_changed", "c2pa_ai"]).filter((k, i, a) => a.indexOf(k) === i) as (keyof JudgeFeatures)[];
 const NEGATIVE = new Set(["fact_check_true", "reputation_good", "contradiction_true"]);
 
-const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+/**
+ * A signal the seed judge never had starts from the weight of the closest kind of evidence it did
+ * learn, so a kind of fake that training never showed still counts (robustness to unseen fakes).
+ */
+export const PRIOR_FROM: Record<string, string> = {
+  image_text_changed: "image_edit",
+  contradiction_false: "fact_check_false",
+  contradiction_true: "fact_check_true",
+  c2pa_ai: "ai_image",
+};
+export function priorWeight(k: string): number {
+  const seed = JUDGE.weights as Record<string, number>;
+  return seed[k] ?? seed[PRIOR_FROM[k]] ?? 0;
+}
+
+export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
 
 function solve(A: number[][], b: number[]): number[] {
   const n = b.length;
@@ -50,7 +65,7 @@ function solve(A: number[][], b: number[]): number[] {
 }
 
 /** Weighted L2 logistic regression by Newton's method; a weight with the wrong sign is pinned at zero and the rest refit. */
-function fit(rows: Row[], keys: (keyof JudgeFeatures)[], offset: (r: Row) => number, l2 = 0.003) {
+export function fit(rows: Row[], keys: (keyof JudgeFeatures)[], offset: (r: Row) => number, l2 = 0.003) {
   const W = rows.reduce((s, r) => s + r.w!, 0);
   let free = keys.map((_, j) => j);
   let w = new Array(keys.length).fill(0);
@@ -91,7 +106,7 @@ function fit(rows: Row[], keys: (keyof JudgeFeatures)[], offset: (r: Row) => num
   return { w: Object.fromEntries(keys.map((k, j) => [k, Math.round(w[j] * 1000) / 1000])) as Record<string, number>, b: Math.round(b * 10000) / 10000 };
 }
 
-function weigh(rows: Row[]) {
+export function weigh(rows: Row[]) {
   const per = new Map<string, number>();
   for (const r of rows) per.set(r.story ?? `noise:${r.nid}`, (per.get(r.story ?? `noise:${r.nid}`) ?? 0) + 1);
   for (const r of rows) r.w = 1 / per.get(r.story ?? `noise:${r.nid}`)!;
@@ -109,7 +124,7 @@ function ece(rows: Row[], p: number[]) {
   return bins.reduce((s, b) => s + (b.w ? (b.w / W) * Math.abs(b.p / b.w - b.y / b.w) : 0), 0);
 }
 
-const RULES: JudgeWeights["rules"] = { editVoidsReputation: true };
+export const RULES: JudgeWeights["rules"] = { editVoidsReputation: true };
 
 async function main() {
   const dev = read("dev").rows;
@@ -119,8 +134,7 @@ async function main() {
   const fires = (k: keyof JudgeFeatures) => dev.some((r) => r.x[k] > 0);
   const trained = KEYS.filter(fires);
   const kept = KEYS.filter((k) => !fires(k));
-  const seedW = JUDGE.weights as Record<string, number>;
-  const offset = (r: Row) => kept.reduce((z, k) => z + (seedW[k] ?? 0) * r.x[k], 0);
+  const offset = (r: Row) => kept.reduce((z, k) => z + priorWeight(k) * r.x[k], 0);
   const predict = (m: { w: Record<string, number>; b: number }, r: Row) => sigmoid(m.b + offset(r) + trained.reduce((z, k) => z + m.w[k] * r.x[k], 0));
 
   // Leave one planted story out.
@@ -149,7 +163,7 @@ async function main() {
     trainedOn: { feed: "dev", checks: dev.length, stories: stories.length },
     untrained: kept,
     bias: final.b,
-    weights: { ...Object.fromEntries(kept.map((k) => [k, seedW[k] ?? 0])), ...final.w },
+    weights: { ...Object.fromEntries(kept.map((k) => [k, priorWeight(k)])), ...final.w },
     abstainBand: [Math.round(lo * 100) / 100, Math.round(hi * 100) / 100],
     mechanismFloor: JUDGE.mechanismFloor,
     rules: RULES,
@@ -159,4 +173,5 @@ async function main() {
   console.log("Wrote engine/judge/weights.feed.json and data/judge-feed-calibration.json");
 }
 
-main();
+// Run only when called directly (scripts/robustness.ts imports the helpers).
+if (process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/train-judge-feed.ts")) main();

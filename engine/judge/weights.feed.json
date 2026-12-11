@@ -43,6 +43,6 @@
   "bandChosenOn": {
     "feed": "validation",
     "rule": "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading",
-    "itemRecall": 0.6344827586206897
+    "itemRecall": 0.6310344827586207
   }
 }

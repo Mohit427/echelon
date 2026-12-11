@@ -1,14 +1,14 @@
 {
  "feed": "dev",
  "world": "marrowick",
- "generatedAt": "2026-12-10T13:15:31.533Z",
+ "generatedAt": "2026-12-11T02:09:43.552Z",
  "judgeWeights": "judge-feed-dev-2026-12-10",
  "setup": {
   "stepMinutes": 5,
   "minStoryPosts": 3,
   "meaningModel": true,
-  "tools": "live",
-  "toolProvider": "tool service"
+  "tools": "replay",
+  "toolProvider": "replay of 2026-12-10 (tool service)"
  },
  "counts": {
   "items": 700,
@@ -21,13 +21,13 @@
    "items": 700,
    "positives": 282,
    "real": 418,
-   "flagged": 208,
+   "flagged": 204,
    "truePositives": 204,
-   "falsePositives": 4,
+   "falsePositives": 0,
    "abstained": 96,
-   "precision": 0.9807692307692307,
+   "precision": 1,
    "recall": 0.723404255319149,
-   "falseAlarmRate": 0.009569377990430622,
+   "falseAlarmRate": 0,
    "abstainRate": 0.13714285714285715
   },
   "perMediaType": {
@@ -61,26 +61,26 @@
     "items": 85,
     "positives": 64,
     "real": 21,
-    "flagged": 52,
+    "flagged": 50,
     "truePositives": 50,
-    "falsePositives": 2,
+    "falsePositives": 0,
     "abstained": 14,
-    "precision": 0.9615384615384616,
+    "precision": 1,
     "recall": 0.78125,
-    "falseAlarmRate": 0.09523809523809523,
+    "falseAlarmRate": 0,
     "abstainRate": 0.16470588235294117
    },
    "text": {
     "items": 478,
     "positives": 112,
     "real": 366,
-    "flagged": 81,
+    "flagged": 79,
     "truePositives": 79,
-    "falsePositives": 2,
+    "falsePositives": 0,
     "abstained": 61,
-    "precision": 0.9753086419753086,
+    "precision": 1,
     "recall": 0.7053571428571429,
-    "falseAlarmRate": 0.00546448087431694,
+    "falseAlarmRate": 0,
     "abstainRate": 0.12761506276150628
    },
    "video": {
@@ -102,13 +102,13 @@
     "items": 331,
     "positives": 108,
     "real": 223,
-    "flagged": 79,
+    "flagged": 76,
     "truePositives": 76,
-    "falsePositives": 3,
+    "falsePositives": 0,
     "abstained": 51,
-    "precision": 0.9620253164556962,
+    "precision": 1,
     "recall": 0.7037037037037037,
-    "falseAlarmRate": 0.013452914798206279,
+    "falseAlarmRate": 0,
     "abstainRate": 0.1540785498489426
    },
    "reel": {
@@ -128,13 +128,13 @@
     "items": 249,
     "positives": 129,
     "real": 120,
-    "flagged": 99,
+    "flagged": 98,
     "truePositives": 98,
-    "falsePositives": 1,
+    "falsePositives": 0,
     "abstained": 27,
-    "precision": 0.98989898989899,
+    "precision": 1,
     "recall": 0.7596899224806202,
-    "falseAlarmRate": 0.008333333333333333,
+    "falseAlarmRate": 0,
     "abstainRate": 0.10843373493975904
    }
   },
@@ -355,13 +355,13 @@
     "items": 664,
     "positives": 246,
     "real": 418,
-    "flagged": 179,
+    "flagged": 175,
     "truePositives": 175,
-    "falsePositives": 4,
+    "falsePositives": 0,
     "abstained": 89,
-    "precision": 0.9776536312849162,
+    "precision": 1,
     "recall": 0.7113821138211383,
-    "falseAlarmRate": 0.009569377990430622,
+    "falseAlarmRate": 0,
     "abstainRate": 0.13403614457831325
    },
    "recompress": {
@@ -409,13 +409,13 @@
     "items": 440,
     "positives": 282,
     "real": 158,
-    "flagged": 208,
+    "flagged": 204,
     "truePositives": 204,
-    "falsePositives": 4,
+    "falsePositives": 0,
     "abstained": 60,
-    "precision": 0.9807692307692307,
+    "precision": 1,
     "recall": 0.723404255319149,
-    "falseAlarmRate": 0.02531645569620253,
+    "falseAlarmRate": 0,
     "abstainRate": 0.13636363636363635
    }
   },
@@ -449,16 +449,16 @@
    "unchecked": 4
   },
   "looks_real": {
-   "fake": 4,
+   "fake": 0,
    "misleading": 0,
    "needs_human": 43,
-   "looks_real": 128,
+   "looks_real": 132,
    "unchecked": 243
   }
  },
  "calibration": {
-  "ece": 0.05556281823119424,
-  "n": 427,
+  "ece": 0.0641478448414054,
+  "n": 423,
   "table": [
    {
     "from": 0,
@@ -491,9 +491,9 @@
    {
     "from": 0.8,
     "to": 1,
-    "n": 157,
-    "meanP": 0.8854273760148452,
-    "observed": 0.9745222929936306
+    "n": 153,
+    "meanP": 0.8862933532753997,
+    "observed": 1
    }
   ]
  },
@@ -933,7 +933,7 @@
      "5. contradiction on dev-s11-placeholder.mp4: no official post says the same thing or denies it",
      "6. metadata on dev-s11-placeholder.mp4: camera metadata present",
      "7. face_swap, lip_sync on dev-s11-placeholder.mp4: not checked: comes with the finale build (F1)",
-     "8. transcript on dev-s11-placeholder.mp4: transcript failed with 500: Internal Server Error"
+     "8. transcript on dev-s11-placeholder.mp4: This transcript result was not in the recorded replay."
     ]
    },
    {
@@ -961,7 +961,7 @@
     ],
     "trace": [
      "1. contradiction on N-046: denied by @MarrowickHospital (meaning 0.95; shared words city, hospi, oxyge, voice, note)",
-     "2. transcript on dev-s12-placeholder.wav: transcript failed with 500: Internal Server Error",
+     "2. transcript on dev-s12-placeholder.wav: This transcript result was not in the recorded replay.",
      "3. synthetic_voice on dev-s12-placeholder.wav: not checked: comes with the finale build (F1)"
     ]
    },
@@ -996,7 +996,7 @@
      "5. contradiction on dev-s13-placeholder.mp4: no official post says the same thing or denies it",
      "6. metadata on dev-s13-placeholder.mp4: camera metadata present",
      "7. face_swap, lip_sync on dev-s13-placeholder.mp4: not checked: comes with the finale build (F1)",
-     "8. transcript on dev-s13-placeholder.mp4: transcript failed with 500: Internal Server Error"
+     "8. transcript on dev-s13-placeholder.mp4: This transcript result was not in the recorded replay."
     ]
    },
    {
@@ -1029,7 +1029,7 @@
      "4. ocr on dev-s18.mp4: no words",
      "5. metadata on dev-s18.mp4: camera metadata present",
      "6. face_swap, lip_sync on dev-s18.mp4: not checked: comes with the finale build (F1)",
-     "7. transcript on dev-s18.mp4: transcript failed with 500: Internal Server Error",
+     "7. transcript on dev-s18.mp4: This transcript result was not in the recorded replay.",
      "8. near_duplicate on dev-s14.jpg: 4 similar: closest 0.74",
      "9. ai_image on dev-s14.jpg: p(AI) 0.96",
      "10. ocr on dev-s14.jpg: no words",
@@ -1157,7 +1157,7 @@
      "4. ocr on dev-s18.mp4: no words",
      "5. metadata on dev-s18.mp4: camera metadata present",
      "6. face_swap, lip_sync on dev-s18.mp4: not checked: comes with the finale build (F1)",
-     "7. transcript on dev-s18.mp4: transcript failed with 500: Internal Server Error",
+     "7. transcript on dev-s18.mp4: This transcript result was not in the recorded replay.",
      "8. near_duplicate on dev-s14.jpg: 4 similar: closest 0.74",
      "9. ai_image on dev-s14.jpg: p(AI) 0.96",
      "10. ocr on dev-s14.jpg: no words",

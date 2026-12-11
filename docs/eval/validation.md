@@ -1,6 +1,6 @@
 # Eval: validation feed (quillon)
 
-Generated 2026-12-10T13:16:33.463Z by `npm run eval -- --feed validation`. Do not edit by hand.
+Generated 2026-12-11T02:10:04.088Z by `npm run eval -- --feed validation`. Do not edit by hand.
 
 Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stories verified by the agents, 258 checks. Read 5 simulated minutes at a time.
 
@@ -8,25 +8,25 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All items | 717 | 290 | 92.9% | 63.4% | 3.3% | 17.9% |
+| All items | 717 | 290 | 95.3% | 63.1% | 2.1% | 17.9% |
 
 ### By media type
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | audio | 11 | 11 | 100.0% | 54.5% | n/a | 0.0% |
-| forward | 101 | 83 | 98.4% | 73.5% | 5.6% | 17.8% |
-| image | 82 | 67 | 97.4% | 55.2% | 6.7% | 36.6% |
-| text | 487 | 105 | 87.0% | 76.2% | 3.1% | 11.5% |
+| forward | 101 | 83 | 98.4% | 72.3% | 5.6% | 17.8% |
+| image | 82 | 67 | 100.0% | 55.2% | 0.0% | 36.6% |
+| text | 487 | 105 | 90.9% | 76.2% | 2.1% | 11.5% |
 | video | 36 | 24 | n/a | 0.0% | 0.0% | 66.7% |
 
 ### By platform
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| chirp | 338 | 113 | 90.5% | 67.3% | 3.6% | 16.9% |
+| chirp | 338 | 113 | 96.2% | 67.3% | 1.3% | 16.9% |
 | reel | 140 | 43 | 92.3% | 27.9% | 1.0% | 25.7% |
-| relay | 239 | 134 | 95.0% | 71.6% | 4.8% | 14.6% |
+| relay | 239 | 134 | 95.0% | 70.9% | 4.8% | 14.6% |
 
 ### Recall by kind of fake
 
@@ -37,7 +37,7 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 | coordinated_burst | 57 | 57 | 100.0% | 100.0% | n/a | 0.0% |
 | cropped_overlaid_photo | 26 | 26 | n/a | 0.0% | n/a | 96.2% |
 | date_edited_notice | 23 | 23 | 100.0% | 100.0% | n/a | 0.0% |
-| edited_screenshot | 22 | 22 | 100.0% | 90.9% | n/a | 0.0% |
+| edited_screenshot | 22 | 22 | 100.0% | 86.4% | n/a | 0.0% |
 | fabricated_official_notice | 27 | 27 | 100.0% | 96.3% | n/a | 0.0% |
 | face_swap_video | 14 | 14 | n/a | 0.0% | n/a | 100.0% |
 | fake_expert_quote | 19 | 19 | n/a | 0.0% | n/a | 68.4% |
@@ -58,36 +58,36 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| none | 682 | 255 | 92.0% | 63.5% | 3.3% | 16.9% |
+| none | 682 | 255 | 94.7% | 63.5% | 2.1% | 16.9% |
 | recompress | 19 | 19 | 100.0% | 52.6% | n/a | 47.4% |
-| resize+recompress | 16 | 16 | 100.0% | 75.0% | n/a | 25.0% |
+| resize+recompress | 16 | 16 | 100.0% | 68.8% | n/a | 25.0% |
 
 ### Seen vs unseen templates and generators
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | no story | 260 | 0 | n/a | n/a | 0.0% | 12.3% |
-| seen | 457 | 290 | 92.9% | 63.4% | 8.4% | 21.0% |
+| seen | 457 | 290 | 95.3% | 63.1% | 5.4% | 21.0% |
 
 ## Confusion (items)
 
 | True \ called | Fake | Misleading | Needs a human | Looks real | Not in a verified story |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Fake | 144 | 0 | 87 | 0 | 19 |
+| Fake | 143 | 0 | 87 | 1 | 19 |
 | Misleading | 0 | 40 | 0 | 0 | 0 |
-| Real | 13 | 1 | 41 | 122 | 250 |
+| Real | 9 | 0 | 41 | 127 | 250 |
 
 ## Calibration
 
-Expected calibration error over 427 items in verified stories: 8.6%.
+Expected calibration error over 421 items in verified stories: 9.5%.
 
 | Probability | Items | Mean predicted | Actually fake or misleading |
 | --- | ---: | ---: | ---: |
 | 0.0–0.2 | 101 | 18.9% | 0.0% |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
-| 0.6–0.8 | 189 | 67.7% | 76.2% |
-| 0.8–1.0 | 137 | 91.4% | 92.7% |
+| 0.6–0.8 | 184 | 67.8% | 77.7% |
+| 0.8–1.0 | 136 | 91.4% | 93.4% |
 
 ## Stories
 

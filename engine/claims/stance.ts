@@ -45,5 +45,10 @@ export function readStance(text: string): StanceReading {
  */
 export function doubtsClaim(text: string): boolean {
   if (!/[?？]/.test(text)) return false;
-  return /\b(really|true|real|confirm(?:ed)?|fake|legit|genuine|official|anyone know|is this|is that)\b/i.test(text) || /(सच|असली|पुष्टि|क्या)/.test(text);
+  return (
+    /\b(really|true|real|confirm(?:ed)?|fake|legit|genuine|official|anyone know|is this|is that)\b/i.test(text) ||
+    // "Wasn't the utility saying 6 pm?": a question that sets the claim against what was said before.
+    /(?:^|[.!]\s*)(?:wasn'?t|isn'?t|didn'?t|doesn'?t|aren'?t|weren'?t|hasn'?t|haven'?t)\b/i.test(text) ||
+    /(सच|असली|पुष्टि|क्या)/.test(text)
+  );
 }

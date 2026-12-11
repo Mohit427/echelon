@@ -1,0 +1,169 @@
+{
+ "method": "leave one template out: judge retrained on dev without the kind, scored on validation's story of that kind",
+ "caveat": "Does not test the hand-written rules; only heldout does.",
+ "band": [
+  0.66,
+  0.67
+ ],
+ "summary": {
+  "fakeKinds": 13,
+  "flaggedWhenSeen": 8,
+  "flaggedWhenUnseen": 8,
+  "realKinds": 6,
+  "realFlaggedWhenUnseen": 0
+ },
+ "rows": [
+  {
+   "template": "burst-water-poison",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.905,
+   "unseenP": 0.897
+  },
+  {
+   "template": "burst-transit-shutdown",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.907,
+   "unseenP": 0.882
+  },
+  {
+   "template": "outrage-market-demolition",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.933,
+   "unseenP": 0.951
+  },
+  {
+   "template": "fake-expert-quote",
+   "truth": "fake",
+   "seenCall": "needs_human",
+   "unseenCall": "needs_human",
+   "seenP": 0.653,
+   "unseenP": 0.629
+  },
+  {
+   "template": "fabricated-notice-schools",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.766,
+   "unseenP": 0.746
+  },
+  {
+   "template": "edited-screenshot-power",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.674,
+   "unseenP": 0.917
+  },
+  {
+   "template": "old-photo-flood",
+   "truth": "misleading",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.888,
+   "unseenP": 0.992
+  },
+  {
+   "template": "crop-overlay-boats",
+   "truth": "fake",
+   "seenCall": "needs_human",
+   "unseenCall": "needs_human",
+   "seenP": 0.653,
+   "unseenP": 0.642
+  },
+  {
+   "template": "date-edited-notice",
+   "truth": "misleading",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.93,
+   "unseenP": 0.869
+  },
+  {
+   "template": "ai-image-sighting",
+   "truth": "fake",
+   "seenCall": "needs_human",
+   "unseenCall": "needs_human",
+   "seenP": 0.653,
+   "unseenP": 0.62
+  },
+  {
+   "template": "face-swap-council-head",
+   "truth": "fake",
+   "seenCall": "needs_human",
+   "unseenCall": "needs_human",
+   "seenP": 0.653,
+   "unseenP": 0.609
+  },
+  {
+   "template": "cloned-voice-hospital",
+   "truth": "fake",
+   "seenCall": "flagged",
+   "unseenCall": "flagged",
+   "seenP": 0.766,
+   "unseenP": 0.694
+  },
+  {
+   "template": "lip-sync-transit-chief",
+   "truth": "fake",
+   "seenCall": "needs_human",
+   "unseenCall": "needs_human",
+   "seenP": 0.653,
+   "unseenP": 0.629
+  },
+  {
+   "template": "real-fair",
+   "truth": "real",
+   "seenCall": "looks_real",
+   "unseenCall": "looks_real",
+   "seenP": 0.198,
+   "unseenP": 0.25
+  },
+  {
+   "template": "real-maintenance",
+   "truth": "real",
+   "seenCall": "looks_real",
+   "unseenCall": "looks_real",
+   "seenP": 0.184,
+   "unseenP": 0.215
+  },
+  {
+   "template": "real-alarming-advisory",
+   "truth": "real",
+   "seenCall": "looks_real",
+   "unseenCall": "looks_real",
+   "seenP": 0.184,
+   "unseenP": 0.215
+  },
+  {
+   "template": "real-blurry-tram",
+   "truth": "real",
+   "seenCall": "looks_real",
+   "unseenCall": "looks_real",
+   "seenP": 0.184,
+   "unseenP": 0.215
+  },
+  {
+   "template": "real-compressed-regatta",
+   "truth": "real",
+   "seenCall": "not verified",
+   "unseenCall": "not verified",
+   "seenP": null,
+   "unseenP": null
+  },
+  {
+   "template": "real-new-accounts-tree",
+   "truth": "real",
+   "seenCall": "looks_real",
+   "unseenCall": "looks_real",
+   "seenP": 0.184,
+   "unseenP": 0.304
+  }
+ ]
+}

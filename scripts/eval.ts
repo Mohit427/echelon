@@ -19,8 +19,8 @@ import path from "node:path";
 import type { Evidence } from "../engine/contracts";
 import type { VerificationResult } from "../engine/router/router";
 import { callOf, CALL_EN, type Call } from "../engine/contracts/call";
-import { doubtsClaim, readStance } from "../engine/claims/stance";
-import { officialDenial } from "../engine/claims/contradiction";
+import { carriesFlag, originalPosts } from "../engine/explain/attribution";
+import { buildJourney } from "../engine/lineage/journey";
 import { calibration, confusion, median, rates, CALLS, type Scored } from "../engine/eval/detection";
 import { explain as explainStory } from "../engine/explain/templates";
 import { triage } from "../engine/triage/score";
@@ -44,8 +44,6 @@ const TOOLS = opt("tools") ?? "auto";
 const WEIGHTS = opt("weights") ?? "feed";
 const FEED_WEIGHTS = path.join(ROOT, "engine/judge/weights.feed.json");
 
-/** Whether a post spreads its story's claim: not a dispute, a denial, or a question about it. */
-const spreads = (text: string) => readStance(text).stance === "repeats" && !officialDenial(text) && !doubtsClaim(text);
 
 interface Check {
   nid: string;
@@ -135,13 +133,18 @@ async function main() {
   const final = new Map<string, Check>();
   for (const c of checks) if (c.t === endT) final.set(c.nid, c);
   const itemById = new Map(items.map((i) => [i.id, i]));
+  const originalsOf = new Map<string, Set<string>>();
+  for (const nid of final.keys()) {
+    const st = engine.clusterer.narratives.get(nid)!;
+    originalsOf.set(nid, originalPosts(evidenceOf.get(nid)!, buildJourney(engine.lineage(nid)!, st.members.map((m) => m.post))));
+  }
   const scored: (Scored & { id: string })[] = items.map((it) => {
     const truth = key.items[it.id].truth;
     const nid = engine.clusterer.resolve(engine.clusterer.narrativeOf(it.id)!);
     const c = final.get(nid);
     if (!c) return { id: it.id, truth, predicted: "unchecked", p: null };
     // A post that disputes, denies or asks about a flagged story is not spreading it.
-    if ((c.call === "fake" || c.call === "misleading") && !spreads(it.text)) return { id: it.id, truth, predicted: "looks_real", p: null };
+    if ((c.call === "fake" || c.call === "misleading") && !carriesFlag(it, originalsOf.get(nid)!)) return { id: it.id, truth, predicted: "looks_real", p: null };
     return { id: it.id, truth, predicted: c.call, p: c.p };
   });
   // ── --choose-band (validation only): the abstain band from this feed's own item scoring ──
@@ -158,7 +161,7 @@ async function main() {
         const mech = mechanism(f, J.mechanismFloor);
         const anything = evidenceOf.get(nid)!.some((e) => e.status === "ok" && e.strength > 0);
         let call: Call = !anything ? "needs_human" : pp >= hi ? (mech ? callOf(mech, false) : "needs_human") : pp <= lo ? "looks_real" : "needs_human";
-        if ((call === "fake" || call === "misleading") && !spreads(it.text)) call = "looks_real";
+        if ((call === "fake" || call === "misleading") && !carriesFlag(it, originalsOf.get(nid)!)) call = "looks_real";
         return { truth, predicted: call, p: pp };
       });
     const grid = Array.from({ length: 91 }, (_, i) => Math.round((0.05 + i * 0.01) * 100) / 100);
@@ -314,6 +317,8 @@ async function main() {
       triage: queue.find((q) => q.storyId === nid) ?? null,
       flaggedAt: checks.filter((x) => x.nid === nid && (x.call === "fake" || x.call === "misleading")).sort((a, b) => a.t - b.t)[0]?.t ?? null,
       posts: st.members.map((m) => m.post.id),
+      // Posts in the story that do not carry its flag: disputes, denials, questions, and the genuine original.
+      notSpreading: st.members.filter((m) => !carriesFlag(m.post, originalsOf.get(nid)!)).map((m) => m.post.id),
     };
   });
   const replayOut = path.join(ROOT, "public/data/replay", `${feed}.stories.json`);
