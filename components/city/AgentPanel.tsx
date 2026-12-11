@@ -1,101 +1,72 @@
 "use client";
-import { useEffect, useRef } from "react";
-import type { Account, Post } from "@/engine/contracts";
-import type { RouterEvent } from "@/engine/router/router";
-import { clockIST } from "@/lib/format";
-import { AGENT } from "@/lib/verdict";
-import { CallTag, Evidence } from "./verdict";
-import { useCity } from "./useCity";
+import { CALL_EN } from "@/engine/contracts/call";
+import type { AgentName } from "@/engine/contracts";
+import { cn } from "@/lib/utils";
+import { BEAT, ROUNDS } from "./script";
+import { useCity, type RoundResult } from "./useCity";
+import { CALL_COLOR, strongest } from "./verdict";
 
-/** One line per thing the agents actually did. */
-function lineOf(e: RouterEvent): string | null {
-  switch (e.type) {
-    case "start":
-      return AGENT[e.agent].title;
-    case "log":
-      return /fact-check/i.test(e.line) ? null : `  ${e.line}`;
-    case "step":
-      return `  ${e.step.tool}: ${e.step.output}`;
-    default:
-      return null;
-  }
+const QUESTIONS: { title: string; agents: AgentName[]; blank: string }[] = [
+  { title: "Is the picture what it claims to be?", agents: ["media_forensics", "provenance"], blank: "No picture check could run." },
+  { title: "Does an official source agree?", agents: ["claim_check"], blank: "No official statement found either way." },
+  { title: "Who started it?", agents: ["source_reputation"], blank: "Could not be checked." },
+  { title: "Is the spread natural?", agents: ["coordination"], blank: "Could not be checked." },
+];
+
+function answer(result: RoundResult, { agents, blank }: (typeof QUESTIONS)[number]) {
+  const mine = result.check.result.evidence.filter((e) => agents.includes(e.agent) && e.signal !== "fact_check_match");
+  const top = strongest(mine);
+  if (top) return { text: top.reason, tone: top.direction === "supports_true" ? "var(--acid)" : "var(--blood-text)" };
+  return { text: mine.some((e) => e.status === "ok") ? "Nothing wrong found." : blank, tone: "var(--text-dim)" };
 }
 
-export function AgentPanel({ posts, accounts, onOpen }: { posts: Map<string, Post>; accounts: Map<string, Account>; onOpen(postId: string): void }) {
-  const { active, waiting, checks, finished, stories } = useCity();
-  const log = useRef<HTMLOListElement>(null);
-  const lines = active ? active.check.events.slice(0, active.shown).map(lineOf).filter((l): l is string => l !== null) : [];
-  useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [lines.length]);
-
-  const done = active !== null && active.shown >= active.check.events.length;
-  const version = active?.job.version;
-  const post = version ? posts.get(version.id) : undefined;
-  const original = version ? posts.get(stories.get(version.storyId)!.postIds[0]) : undefined;
-  const flags = finished.filter((id) => checks[id].call === "fake" || checks[id].call === "misleading");
-  const held = finished.filter((id) => checks[id].call === "needs_human");
-
-  const list = (ids: string[]) => (
-    <ul className="space-y-1">
-      {ids.map((id) => (
-        <li key={id}>
-          <button type="button" onClick={() => onOpen(id)} className="flex w-full items-start gap-2 rounded-sm p-1 text-left hover:bg-ink-900">
-            <CallTag call={checks[id].call} />
-            <span className="line-clamp-2 text-[12px] leading-snug text-dim">{posts.get(id)?.text}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
+/** The agent answers four plain questions, one at a time, and then gives its call. */
+export function AgentPanel() {
+  const { round, beat, results } = useCity();
+  const result = results[round];
+  const done = Object.entries(results)
+    .map(([i, r]) => [Number(i), r] as const)
+    .filter(([i]) => i < round);
 
   return (
-    <aside aria-label="Agent" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-line p-3 xl:border-l">
-      <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-[15px] font-semibold text-text">Agent</h2>
-        <span className="font-mono text-[11px] text-dim">
-          {finished.length} versions checked · {waiting} waiting
-        </span>
+    <aside aria-label="Agent" aria-live="polite" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-line p-4 xl:border-l">
+      <div>
+        <h2 className="font-display text-[16px] font-semibold text-text">Agent</h2>
+        <p className="mt-0.5 text-[13px] text-dim">{beat < BEAT.checks ? "Watching. Nothing to judge until a post starts going round." : `Checking: ${ROUNDS[round].topic}`}</p>
       </div>
 
-      {!active || !post ? (
-        <p className="text-[12.5px] text-dim">Watching the three feeds. A story is opened once three posts carry it.</p>
-      ) : (
-        <div className="space-y-2 rounded-md border border-line bg-ink-900 p-3">
-          <button type="button" onClick={() => onOpen(post.id)} className="block w-full text-left">
-            <p className="font-mono text-[10.5px] text-faint">
-              {done ? "Checked" : "Checking"} · @{accounts.get(post.authorId)?.handle} · first seen {clockIST(version!.t)}
-              {version!.changes.length ? ` · changed: ${version!.changes.join(", ").replaceAll("_", " ")}` : ""}
-            </p>
-            <p lang={post.lang} className="mt-0.5 line-clamp-2 text-[13px] text-text">
-              {post.text}
-            </p>
-          </button>
-          {done ? (
-            <Evidence check={active.check} at={active.job.at} post={post} original={original} />
-          ) : (
-            <ol ref={log} aria-live="polite" className="max-h-56 overflow-y-auto font-mono text-[11px] leading-relaxed text-dim">
-              {lines.map((l, i) => (
-                <li key={i} className={l.startsWith("  ") ? "whitespace-pre-wrap" : "mt-1 text-acid"}>
-                  {l}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+      {result && beat >= BEAT.checks && (
+        <ol className="space-y-3">
+          {QUESTIONS.slice(0, beat - BEAT.checks + 1).map((q) => {
+            const a = answer(result, q);
+            return (
+              <li key={q.title} className="border-l-2 pl-3" style={{ borderColor: a.tone }}>
+                <p className="text-[13px] font-medium text-text">{q.title}</p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-dim">{a.text}</p>
+              </li>
+            );
+          })}
+        </ol>
       )}
 
-      {flags.length > 0 && (
-        <div>
-          <h3 className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-faint">Flagged · {flags.length}</h3>
-          {list(flags)}
-        </div>
+      {result && beat >= BEAT.verdict && (
+        <p className="font-display text-[20px] font-semibold uppercase" style={{ color: CALL_COLOR[result.check.call] }}>
+          Verdict: {CALL_EN[result.check.call]}
+        </p>
       )}
-      {held.length > 0 && (
-        <details>
-          <summary className="mb-1 cursor-pointer font-mono text-[10.5px] uppercase tracking-[0.1em] text-faint">Held for a person · {held.length}</summary>
-          {list(held)}
-        </details>
+
+      {done.length > 0 && (
+        <div className="mt-auto border-t border-line pt-3">
+          <h3 className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-faint">Earlier</h3>
+          <ul className="space-y-1">
+            {done.map(([i, r]) => (
+              <li key={i} className={cn("flex justify-between gap-2 text-[12px] text-dim")}>
+                <span>{ROUNDS[i].topic}</span>
+                <span style={{ color: CALL_COLOR[r.check.call] }}>{CALL_EN[r.check.call]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </aside>
   );

@@ -2,23 +2,19 @@
 /* eslint-disable @next/next/no-img-element -- seed media are static files of known size */
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import type { Account, Post } from "@/engine/contracts";
+import type { Account } from "@/engine/contracts";
 import { PlatformMark, PLATFORM_TEXT } from "@/components/platform/PlatformMark";
 import { clockIST, PLATFORM_NAME } from "@/lib/format";
 import { Evidence } from "./verdict";
-import { useCity } from "./useCity";
+import type { RoundResult } from "./useCity";
 
-/** One post, full size and playable, beside what the agents know about it. The feed keeps running behind. */
-export function Viewer({ post, posts, author, onClose }: { post: Post; posts: Map<string, Post>; author?: Account; onClose(): void }) {
+/** The post that went round, full size and playable, beside what the verdict rests on. */
+export function Viewer({ result, author, onClose }: { result: RoundResult; author?: Account; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { feed, stories, checks } = useCity();
+  const { post, check, at, original } = result;
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
   }, []);
-
-  const versionId = feed?.index.versionOf[post.id];
-  const check = versionId ? checks[versionId] : undefined;
-  const story = versionId ? [...stories.values()].find((s) => s.versions.some((v) => v.id === versionId)) : undefined;
   const m = post.media[0];
 
   return (
@@ -53,13 +49,7 @@ export function Viewer({ post, posts, author, onClose }: { post: Post; posts: Ma
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          {check && story ? (
-            <Evidence check={check} at={check.at} post={posts.get(versionId!)} original={posts.get(story.postIds[0])} />
-          ) : (
-            <p className="text-[12.5px] leading-snug text-dim">
-              {versionId ? "Not checked yet. The agents open a story once three posts carry it, and take versions in turn." : "An everyday post. It is not part of any story the agents are following, so it has not been checked."}
-            </p>
-          )}
+          <Evidence check={check} at={at} post={post} original={original} />
         </div>
       </div>
     </dialog>

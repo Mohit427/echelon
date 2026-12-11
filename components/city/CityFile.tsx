@@ -37,6 +37,7 @@ export function CityFile({ sources }: { sources: CitySources }) {
       <div>
         <h3 className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-faint">Rules</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[12px] leading-snug text-dim">
+          <li>One app at a time. The opening chats set the scene; the agents check the post that starts going round.</li>
           <li>Each check reads only what had been posted by then.</li>
           <li>No prepared fact-checks: the agents get no answer key.</li>
           <li>A check that did not run says so and counts for nothing.</li>

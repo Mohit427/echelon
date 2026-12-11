@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- seed media are static files of known size */
 import { CALL_EN, type Call } from "@/engine/contracts/call";
-import type { Post } from "@/engine/contracts";
+import type { Evidence as Finding, Post } from "@/engine/contracts";
 import type { CityCheck } from "@/engine/city/run";
 import { clockIST } from "@/lib/format";
 import { pct, VERDICT } from "@/lib/verdict";
@@ -28,6 +28,13 @@ export const imageOf = (p?: Post) => {
 
 /** Published fact-checks are not given to the agents here, so their "no match" line is left out. */
 const shownEvidence = (c: CityCheck) => c.result.evidence.filter((e) => e.signal !== "fact_check_match");
+
+/** The finding that weighs most: anything against the post first, then anything for it. */
+export function strongest(evidence: Finding[]): Finding | undefined {
+  const found = evidence.filter((e) => e.status === "ok" && e.direction !== "neutral");
+  const rank = (e: Finding) => (e.direction === "supports_false" ? 10 : 0) + e.strength;
+  return found.sort((a, b) => rank(b) - rank(a))[0];
+}
 
 /** The verdict with what it rests on: the pictures compared, what was found, and what was not checked. */
 export function Evidence({ check, at, post, original }: { check: CityCheck; at: number; post?: Post; original?: Post }) {

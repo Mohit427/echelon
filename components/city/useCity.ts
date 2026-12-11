@@ -1,137 +1,92 @@
 "use client";
 /**
- * The city's morning, outside any component, so the feed and the agents keep going while you read a
- * post or sit on another tab. The agents run on each version as soon as its posts arrive; the written
- * steps are a slower replay of runs that really happened, with the ones worth reading first.
+ * The city's show, outside any component, so it keeps its place when you switch tabs. One round at a
+ * time: the next app waits until the verdict has been shown. The agents really run, on the post that
+ * is going round and with only what had been posted by then; the beats just set a readable pace.
  */
 import { create } from "zustand";
-import type { CityCheck, CityStory, CityVersionRef } from "@/engine/city/run";
+import type { CityCheck } from "@/engine/city/run";
+import type { Post } from "@/engine/contracts";
 import { getEngine } from "@/lib/engineClient";
 import type { CityFeed } from "@/workers/protocol";
+import { BEAT, BEATS, ROUNDS } from "./script";
 
-/** Simulated minutes per real second. */
-export const CITY_SPEEDS = [1, 3, 10] as const;
-const TICK = 250;
+/** A version is judged once this many posts carry it, or all it ever gets. */
+const ENOUGH = 8;
 
-interface Job {
-  version: CityVersionRef;
-  at: number;
-}
-
-export interface ActiveRun {
-  job: Job;
+export interface RoundResult {
   check: CityCheck;
-  /** How many of the run's events are written out so far. */
-  shown: number;
+  at: number;
+  /** The post that goes round, and the first post of its story. */
+  post: Post;
+  original: Post;
+  /** Other posts carrying the same version when it was checked. */
+  shares: Post[];
 }
 
 interface CityState {
   feed: CityFeed | null;
-  stories: Map<string, CityStory>;
-  clock: number;
+  round: number;
+  beat: number;
   playing: boolean;
-  speed: number;
-  waiting: number;
-  active: ActiveRun | null;
-  /** Latest finished check of each version. */
-  checks: Record<string, CityCheck & { at: number }>;
-  /** Version ids, newest finished first. */
-  finished: string[];
+  /** By round number. */
+  results: Record<number, RoundResult>;
   error: string | null;
   start(): Promise<void>;
   toggle(): void;
-  setSpeed(s: number): void;
+  /** Jump to the verdict, or from the verdict to the next app. */
+  next(): void;
   restart(): void;
 }
 
-let jobs: Job[] = [];
-let next = 0;
-let queue: Job[] = [];
-let pumping = false;
-let pending: { job: Job; check: CityCheck }[] = [];
-let writing = false;
-let timer: ReturnType<typeof setInterval> | null = null;
-let generation = 0;
+let timer: ReturnType<typeof setTimeout> | null = null;
 let loading = false;
 
-/** Fakes first, then the misleading, then the newest. */
-const urgency = ({ job, check }: { job: Job; check: CityCheck }) => (check.call === "fake" ? 2 : check.call === "misleading" ? 1 : 0) * 1e13 + job.at;
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function plan(feed: CityFeed): Job[] {
-  return feed.index.stories
-    .flatMap((s) => s.versions.flatMap((v) => [{ version: v, at: v.due }, ...(v.again ? [{ version: v, at: v.again }] : [])]))
-    .sort((a, b) => a.at - b.at);
-}
-
 export const useCity = create<CityState>((set, get) => {
-  /** Checks run as soon as their posts have arrived; nothing on screen holds them back. */
-  async function pump() {
-    if (pumping) return;
-    pumping = true;
-    const gen = generation;
+  async function run(round: number) {
+    const { feed, results } = get();
+    const r = ROUNDS[round];
+    if (!feed || !r || results[round]) return;
     try {
-      while (queue.length && gen === generation) {
-        const job = queue.shift()!;
-        const check = await getEngine().cityCheck(job.version.id, job.at);
-        if (gen !== generation) break;
-        set({ waiting: queue.length });
-        if (!check) continue;
-        set({
-          checks: { ...get().checks, [job.version.id]: { ...check, at: job.at } },
-          finished: [job.version.id, ...get().finished.filter((id) => id !== job.version.id)],
-        });
-        // The write-out is slower than the work, so it keeps only the most worth reading.
-        pending = [...pending, { job, check }].sort((a, b) => urgency(b) - urgency(a)).slice(0, 4);
-        void writeOut();
-      }
+      const carriers = feed.posts.filter((p) => feed.index.versionOf[p.id] === r.versionId).slice(0, ENOUGH);
+      const post = carriers.find((p) => p.id === r.versionId);
+      const story = feed.index.stories.find((s) => s.versions.some((v) => v.id === r.versionId));
+      const original = feed.posts.find((p) => p.id === story?.postIds[0]);
+      if (!post || !original) throw new Error(`the script names a post that is not in the feed (${r.versionId})`);
+      const at = Date.parse(carriers[carriers.length - 1].createdAt);
+      const check = await getEngine().cityCheck(r.versionId, at);
+      if (!check) throw new Error(`the agents could not check ${r.versionId}`);
+      set({ results: { ...get().results, [round]: { check, at, post, original, shares: carriers.filter((p) => p.id !== post.id) } } });
     } catch (e) {
-      set({ error: e instanceof Error ? e.message : String(e) });
-    } finally {
-      pumping = false;
-      if (queue.length) void pump();
+      set({ error: e instanceof Error ? e.message : String(e), playing: false });
     }
   }
 
-  async function writeOut() {
-    if (writing) return;
-    writing = true;
-    const gen = generation;
-    while (pending.length && gen === generation) {
-      const { job, check } = pending.shift()!;
-      const pace = calm() ? 0 : Math.max(20, Math.min(160, 3200 / check.events.length));
-      for (let shown = 1; pace && shown < check.events.length && gen === generation; shown += 1) {
-        set({ active: { job, check, shown } });
-        await sleep(pace);
-      }
-      if (gen !== generation) break;
-      set({ active: { job, check, shown: check.events.length } });
-      await sleep(3500);
-    }
-    writing = false;
-    if (pending.length) void writeOut();
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    if (get().playing) timer = setTimeout(step, BEATS[get().beat]);
   }
 
-  function tick() {
-    const { feed, clock, speed, playing } = get();
-    if (!feed || !playing) return;
-    const now = Math.min(feed.simEnd, clock + speed * 60_000 * (TICK / 1000));
-    while (next < jobs.length && jobs[next].at <= now) queue.push(jobs[next++]);
-    set({ clock: now, waiting: queue.length, ...(now >= feed.simEnd ? { playing: false } : {}) });
-    if (queue.length) void pump();
+  function step() {
+    const { round, beat, results } = get();
+    if (beat < BEATS.length - 1) {
+      // The checks cannot be written out before they have run.
+      if (beat + 1 >= BEAT.checks && !results[round]) return void (timer = setTimeout(step, 300));
+      set({ beat: beat + 1 });
+    } else if (round < ROUNDS.length - 1) {
+      set({ round: round + 1, beat: 0 });
+      void run(round + 1);
+    } else set({ playing: false });
+    schedule();
   }
 
   return {
     feed: null,
-    stories: new Map(),
-    clock: 0,
+    round: 0,
+    beat: 0,
     playing: false,
-    speed: CITY_SPEEDS[1],
-    waiting: 0,
-    active: null,
-    checks: {},
-    finished: [],
+    results: {},
     error: null,
 
     async start() {
@@ -140,10 +95,9 @@ export const useCity = create<CityState>((set, get) => {
       try {
         const feed = await getEngine().cityFeed();
         if (!feed) return;
-        jobs = plan(feed);
-        next = 0;
-        set({ feed, stories: new Map(feed.index.stories.map((s) => [s.id, s])), clock: feed.simStart + 15 * 60_000, playing: true });
-        timer ??= setInterval(tick, TICK);
+        set({ feed, playing: true });
+        void run(0);
+        schedule();
       } catch (e) {
         set({ error: e instanceof Error ? e.message : String(e) });
       } finally {
@@ -151,20 +105,26 @@ export const useCity = create<CityState>((set, get) => {
       }
     },
     toggle() {
-      const { playing, feed, clock } = get();
-      if (!feed) return;
-      if (!playing && clock >= feed.simEnd) return get().restart();
+      const { playing, round, beat } = get();
+      if (!playing && round === ROUNDS.length - 1 && beat === BEATS.length - 1) return get().restart();
       set({ playing: !playing });
+      schedule();
     },
-    setSpeed: (speed) => set({ speed }),
+    next() {
+      const { round, beat, results } = get();
+      if (beat < BEAT.verdict) {
+        if (!results[round]) return;
+        set({ beat: BEAT.verdict });
+      } else if (round < ROUNDS.length - 1) {
+        set({ round: round + 1, beat: 0 });
+        void run(round + 1);
+      }
+      schedule();
+    },
     restart() {
-      const { feed } = get();
-      if (!feed) return;
-      generation++;
-      queue = [];
-      pending = [];
-      next = 0;
-      set({ clock: feed.simStart, playing: true, active: null, checks: {}, finished: [], waiting: 0 });
+      set({ round: 0, beat: 0, playing: true, results: {} });
+      void run(0);
+      schedule();
     },
   };
 });
