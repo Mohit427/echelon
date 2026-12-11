@@ -28,15 +28,16 @@ Other tools check posts. Echelon tracks stories. Every post belongs to a narrati
 
 - A live "War Room" streaming a deterministic seed feed (~1,500 posts over a simulated 6 hours) across three fictional platforms: Chirp (microblog), Relay (chat forwards), Reel (short video).
 - Judges' uploads and Red Team scores stay in their own browser (IndexedDB).
-- Hosted LLMs (Gemini free tier, Groq free tier) are called only for new uploads and only for claim extraction, translation, transcription and explanation wording.
+- Hosted LLMs (Gemini free tier, Groq free tier) are called only for new uploads.
+- Upload inspector (user decision, 11 Dec 2026): an uploaded image or video is checked by Sightengine (AI-generated, face-swap deepfake, AI voice where the plan allows), and its text and speech by Gemini with Google Search grounding. Our rules turn those findings into the call and show every score; the report says what was sent where.
 
 ## Capabilities and Constraints
 
-- Our own TypeScript engine does fingerprinting, narrative clustering, lineage, coordination scoring, agent routing and the judge. Hosted LLMs never decide a verdict.
+- Our own TypeScript engine does fingerprinting, narrative clustering, lineage, coordination scoring, agent routing and the judge. Hosted LLMs never decide a feed story's verdict; for an upload, the detectors' and the grounded claim check's findings are read by our rules (lib/inspect/verdict.ts).
 - Never fake a result: a check that cannot run is recorded as `not_checked` and shown as "Not checked".
 - The seed demo makes zero external calls and works with both hosted APIs down.
 - Verdict labels: likely_authentic, unverified, missing_context, manipulated_media, synthetic_media, coordinated_campaign.
-- Upload limits: image 10 MB; video 60 s and 50 MB; text 2,000 characters. Large media never goes to the server (Vercel ~4.5 MB body cap).
+- Upload limits: image 10 MB; video 60 s and 50 MB; text 2,000 characters. Uploads over Vercel's ~4.5 MB body cap are shrunk (images) or sent as keyframes plus a sound track (videos).
 - Seed embeddings are precomputed locally with multilingual-e5-small via a Node script (transformers.js); the Colab notebook mirrors it for the record.
 - Performance: landing LCP under 2.5 s, 3D lazy-loaded with a static fallback on weak GPUs or mobile, engine work in a Web Worker.
 

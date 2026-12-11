@@ -60,6 +60,8 @@ const TRUE = /^(true|correct|accurate|mostly true|real|genuine|confirmed|सच|
 export function ratingOf(textual: string): Rating {
   const t = textual.trim();
   if (MISLEADING.test(t)) return "misleading";
+  // "Not false" is not a denial; without this the word "false" inside it would count.
+  if (/\bnot\s+(false|fake)\b/i.test(t)) return null;
   if (FALSE.test(t)) return "false";
   if (TRUE.test(t)) return "true";
   return null;

@@ -264,3 +264,27 @@ html.fx-lite [data-heavy-fx] { display: none; }
 
 /* Case File: the verdict travelling down a new branch. */
 @keyframes verdict-pulse { from { offset-distance: 0%; opacity: 1; } 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+
+/* Upload inspector: a scan line that rides the exhibit while checks run, and a meter that fills once. */
+@keyframes scan-ride {
+  from { top: 0; }
+  to { top: calc(100% - 2px); }
+}
+.scan-ride {
+  box-shadow: 0 0 22px 6px color-mix(in oklab, var(--acid) 45%, transparent);
+  animation: scan-ride 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+@keyframes meter-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.meter-fill { transform-origin: left; animation: meter-fill 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes verdict-in {
+  from { opacity: 0; filter: blur(10px); letter-spacing: 0.04em; }
+  to { opacity: 1; filter: blur(0); }
+}
+.verdict-in { animation: verdict-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .scan-ride { animation: none; opacity: 0.6; }
+  .meter-fill, .verdict-in { animation: none; }
+}

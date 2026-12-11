@@ -17,7 +17,14 @@ const isBatch = (f: File) => /\.(csv|json)$/i.test(f.name) || f.type === "text/c
  * Where a judge drops a forward, an image or a video. Everything goes through
  * the engine's own upload path; the scanning line is the engine's progress.
  */
-export function DropZone({ big, onResult, onBatch, className }: { big?: boolean; onResult: (r: UploadResult) => void; onBatch?: (b: BatchOutcome) => void; className?: string }) {
+export function DropZone({ big, onResult, onBatch, onInspect, className }: {
+  big?: boolean;
+  onResult: (r: UploadResult) => void;
+  onBatch?: (b: BatchOutcome) => void;
+  /** When given, a single item is inspected (AI image, deepfake, voice clone, claims) instead of only placed in a story. */
+  onInspect?: (input: { text: string; file: File | null; platform: Platform }) => void;
+  className?: string;
+}) {
   const drop = useCaseDrop((s) => s.drop);
   const dropBatch = useCaseDrop((s) => s.dropBatch);
   const busy = useWarRoom((s) => s.uploadBusy);
@@ -45,6 +52,12 @@ export function DropZone({ big, onResult, onBatch, className }: { big?: boolean;
   };
   const submit = async () => {
     if (busy || (!text.trim() && !file)) return;
+    if (onInspect) {
+      onInspect({ text: text.trim(), file, platform });
+      setText("");
+      setFile(null);
+      return;
+    }
     const r = await drop({ text: text.trim(), file, platform });
     if (r) {
       setText("");
@@ -86,7 +99,7 @@ export function DropZone({ big, onResult, onBatch, className }: { big?: boolean;
       {big && (
         <>
           <p className="font-display text-[clamp(1.3rem,2vw,1.7rem)] font-semibold text-text">Drop a forward, image or video.</p>
-          <p className="mt-1 text-[15px] text-dim">Echelon will find its story.</p>
+          <p className="mt-1 text-[15px] text-dim">{onInspect ? "Echelon checks it for AI generation, face swaps, cloned voices and false claims, and shows you the evidence." : "Echelon will find its story."}</p>
         </>
       )}
       <div className={cn("flex gap-2", big ? "mt-5 flex-col" : "items-center")}>
@@ -137,7 +150,7 @@ export function DropZone({ big, onResult, onBatch, className }: { big?: boolean;
             className={cn("inline-flex h-11 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void transition hover:brightness-110 disabled:opacity-40", big && "ml-auto")}
           >
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            {busy ? "Checking" : "Find its story"}
+            {busy ? "Checking" : onInspect ? "Check it" : "Find its story"}
           </button>
         </div>
       </div>
