@@ -8,6 +8,7 @@ export const TABS = [
   { href: "/war-room", label: "Briefing" },
   { href: "/case", label: "Case File" },
   { href: "/mutate", label: "Try to fool it" },
+  { href: "/city", label: "Live city" },
   // Play the Forwarder (/forwarder) is parked: the page still works, it is just not in the tabs.
 ] as const;
 

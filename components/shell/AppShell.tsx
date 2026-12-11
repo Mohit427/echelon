@@ -52,9 +52,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         </div>
-        <div className="flex h-8 items-center border-t border-line/60 bg-ink-900/50 px-5">
-          <StatusLine />
-        </div>
+        {/* The city runs on its own clock, so the monitor's status line would show a second, different time. */}
+        {path !== "/city" && (
+          <div className="flex h-8 items-center border-t border-line/60 bg-ink-900/50 px-5">
+            <StatusLine />
+          </div>
+        )}
       </header>
       {phase !== "ready" ? (
         <Boot />

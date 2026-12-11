@@ -1,4 +1,5 @@
 /** Shapes that cross the worker boundary. Plain, structured-cloneable data only. */
+import type { CityCheck, CityIndex, CitySources } from "@/engine/city/run";
 import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
@@ -175,6 +176,19 @@ export interface EngineApi {
   pulse(t: number): Pulse | null;
   /** What the watch loop has read and checked so far. */
   coverage(): CoverageView | null;
+  /** City mode: the seed morning as an arriving feed, and which version each story post carries. */
+  cityFeed(): CityFeed | null;
+  /** Run the agents on one version with only what existed at `at`. */
+  cityCheck(versionId: string, at: number): Promise<CityCheck | null>;
+}
+
+export interface CityFeed {
+  /** Every seed post, oldest first. */
+  posts: Post[];
+  index: CityIndex;
+  sources: CitySources;
+  simStart: number;
+  simEnd: number;
 }
 
 /** The watch loop's coverage, for the War Room. Every number is counted, none estimated. */

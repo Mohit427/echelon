@@ -15,6 +15,7 @@ import { buildLineage } from "@/engine/lineage/tree";
 import { DEFAULT_CLUSTER_CONFIG } from "@/engine/narratives/cluster";
 import { EntityLinker, type GazetteerEntry } from "@/engine/narratives/entities";
 import type { ImageFeature } from "@/engine/narratives/features";
+import { checkVersion, citySources, indexStory, type CityCheck, type CityIndex, type CityVersionRef } from "@/engine/city/run";
 import { verifyStory, type RouterEvent } from "@/engine/router/router";
 import { replayVerdicts } from "@/engine/router/timeline";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
@@ -269,6 +270,57 @@ let bootGen = 0;
 
 const isHindi = (t: string) => /[ऀ-ॿ]/.test(t);
 
+/* ── City mode ── seed posts only: your uploads never enter the simulated morning. */
+interface CityState {
+  index: CityIndex;
+  versions: Map<string, CityVersionRef>;
+  stories: Map<string, EnginePost[]>;
+  officials: EnginePost[];
+  checks: Map<string, CityCheck>;
+}
+let city: CityState | null = null;
+
+function cityState(): CityState {
+  if (city) return city;
+  const seeded = engine!.posts.filter((p) => !p.fromJudge);
+  const state: CityState = {
+    index: { stories: [], versionOf: {} },
+    versions: new Map(),
+    stories: new Map(),
+    officials: engine!.enginePostsOf(seeded.filter((p) => engine!.accounts.get(p.authorId)?.verified).map((p) => p.id)),
+    checks: new Map(),
+  };
+  for (const id of bootStories) {
+    const ids = detail(id)?.posts.filter((p) => !p.fromJudge).map((p) => p.id) ?? [];
+    if (ids.length < MIN_STORY_POSTS) continue;
+    const posts = engine!.enginePostsOf(ids);
+    const { story, versionOf } = indexStory(id, posts);
+    state.index.stories.push(story);
+    Object.assign(state.index.versionOf, versionOf);
+    state.stories.set(id, posts);
+    for (const v of story.versions) state.versions.set(v.id, v);
+  }
+  city = state;
+  return state;
+}
+
+async function cityCheckOf(versionId: string, at: number): Promise<CityCheck | null> {
+  const state = cityState();
+  const version = state.versions.get(versionId);
+  if (!version) return null;
+  const key = `${versionId}@${at}`;
+  const hit = state.checks.get(key);
+  if (hit) return hit;
+  const parentRef = version.from ? state.versions.get(version.from) : undefined;
+  const parent = parentRef ? await cityCheckOf(parentRef.id, Math.min(at, parentRef.due)) : null;
+  const check = await checkVersion(
+    { version, story: state.stories.get(version.storyId)!, versionOf: state.index.versionOf, officials: state.officials, at, parent },
+    { accounts: engine!.accounts, simStart, archive, ela: context(version.storyId).ela },
+  );
+  state.checks.set(key, check);
+  return check;
+}
+
 const api: EngineApi = {
   async analyse(onProgress: (p: LoadProgress) => void): Promise<Analysis> {
     const files = [
@@ -302,6 +354,7 @@ const api: EngineApi = {
     nameWords = new Set((json("gazetteer") as GazetteerEntry[]).filter((g) => g.kind !== "topic").flatMap((g) => g.forms.flatMap((f) => f.toLowerCase().split(/\s+/))));
     dim = features.dim;
     engine = new EchelonEngine(seed, features, new Int8Array(bufs.embeddings));
+    city = null;
     details.clear();
     records.clear();
     summaries.clear();
@@ -658,6 +711,14 @@ ${input.video.transcript}`.trim() : text;
     // Group markers are not meanings: only real or borrowed vectors are kept for the next visit.
     return { posts, accounts: [...accounts.values()], embeddings: embeddings.map((e, i) => (bare.includes(i) ? null : e)), noMeaning, stories };
   },
+
+  cityFeed() {
+    if (!engine) return null;
+    const posts = engine.posts.filter((p) => !p.fromJudge).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    return { posts, index: cityState().index, sources: citySources(engine.accounts.values(), simStart), simStart, simEnd };
+  },
+
+  cityCheck: (versionId, at) => cityCheckOf(versionId, at),
 
   coverage(): CoverageView | null {
     if (!watch || !engine) return null;
