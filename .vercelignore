@@ -10,3 +10,16 @@ playwright-report
 .next
 node_modules
 tsconfig.tsbuildinfo
+# Local-only, as in .gitignore: tool service install, caches, heldout, private notes.
+services/tools/.venv
+services/tools/.models
+services/tools/__pycache__
+data/.cache
+data/feeds/heldout
+simulator/answer-keys/heldout.json
+heldout.tgz
+references
+coverage
+*.pem
+*.pdf
+echelon-build-prompt-*.md
