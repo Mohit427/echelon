@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ECHELON
           </Link>
           <TabBar />
-          <Link href="/#how" className="ml-auto flex items-center gap-1 text-[13px] text-dim hover:text-text">
+          <Link href="/#agents" className="ml-auto flex items-center gap-1 text-[13px] text-dim hover:text-text">
             How Echelon works
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
