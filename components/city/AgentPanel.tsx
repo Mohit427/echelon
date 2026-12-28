@@ -16,7 +16,7 @@ const QUESTIONS: { title: string; agents: AgentName[]; blank: string }[] = [
 function answer(result: RoundResult, { agents, blank }: (typeof QUESTIONS)[number]) {
   const mine = result.check.result.evidence.filter((e) => agents.includes(e.agent) && e.signal !== "fact_check_match");
   const top = strongest(mine);
-  if (top) return { text: top.reason, tone: top.direction === "supports_true" ? "var(--acid)" : "var(--blood-text)" };
+  if (top) return { text: top.reason, tone: top.direction === "supports_true" ? "var(--real)" : "var(--blood-text)" };
   return { text: mine.some((e) => e.status === "ok") ? "Nothing wrong found." : blank, tone: "var(--text-dim)" };
 }
 

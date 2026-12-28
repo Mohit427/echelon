@@ -42,7 +42,7 @@ const STATUS_TEXT: Record<AgentStatus, string> = {
 };
 
 function StatusIcon({ s }: { s: AgentStatus }) {
-  if (s === "ok") return <Check className="size-3.5 text-acid" aria-hidden />;
+  if (s === "ok") return <Check className="size-3.5 text-real" aria-hidden />;
   if (s === "running") return <Loader className="size-3.5 animate-spin text-acid motion-reduce:animate-none" aria-hidden />;
   return <CircleDashed className="size-3.5 text-pending" aria-hidden />;
 }

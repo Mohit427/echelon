@@ -106,7 +106,7 @@ export function Forwarder() {
     if (!card.current) return;
     try {
       const { toPng } = await import("html-to-image");
-      const url = await toPng(card.current, { pixelRatio: 2, backgroundColor: "#050805" });
+      const url = await toPng(card.current, { pixelRatio: 2, backgroundColor: "#060304" });
       const a = document.createElement("a");
       a.href = url;
       a.download = `echelon-counter-card-${story.id}-${lang}.png`;
@@ -142,9 +142,9 @@ export function Forwarder() {
         </section>
 
         {/* Centre: the phone */}
-        <section aria-label="Relay, a fictional chat app" className="relative mx-auto h-[min(600px,calc(100dvh-150px))] min-h-[470px] w-[340px] overflow-hidden rounded-[38px] bg-[#0d0b16] p-2.5 shadow-[0_30px_80px_-30px_var(--p-relay)] ring-1 ring-relay/40">
-          <div className="flex h-full flex-col overflow-hidden rounded-[30px] bg-[#120f1f]">
-            <header className="flex items-center gap-2.5 bg-[#1b1630] px-4 pb-3 pt-5">
+        <section aria-label="Relay, a fictional chat app" className="relative mx-auto h-[min(600px,calc(100dvh-150px))] min-h-[470px] w-[340px] overflow-hidden rounded-[38px] bg-[#0b0506] p-2.5 shadow-[0_30px_80px_-30px_var(--p-relay)] ring-1 ring-relay/40">
+          <div className="flex h-full flex-col overflow-hidden rounded-[30px] bg-[#14090b]">
+            <header className="flex items-center gap-2.5 bg-[#231014] px-4 pb-3 pt-5">
               <PlatformMark platform="relay" size={20} />
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-semibold text-white">{last ? last.group.name : "Kavi"}</p>
@@ -160,7 +160,7 @@ export function Forwarder() {
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   exit={reduce ? undefined : { y: -260, x: 40, opacity: 0, scale: 0.6, rotate: -6 }}
                   transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                  className={cn("max-w-[88%] rounded-2xl px-3 py-2 text-[14px] leading-snug text-white", last ? "ml-auto rounded-br-md bg-[#3b2f6b]" : "rounded-bl-md bg-[#231d3a]")}
+                  className={cn("max-w-[88%] rounded-2xl px-3 py-2 text-[14px] leading-snug text-white", last ? "ml-auto rounded-br-md bg-[#6b1f2a]" : "rounded-bl-md bg-[#2c1519]")}
                 >
                   <p className="mb-1 flex items-center gap-1 text-[11px] italic text-white/55">
                     <Forward className="size-3" aria-hidden />
@@ -178,10 +178,10 @@ export function Forwarder() {
               )}
               {caughtBefore && <p className="text-center text-[11px] text-white/50">Echelon&apos;s card reached this chain at hop {catchHop}.</p>}
             </div>
-            <footer className="relative border-t border-white/10 bg-[#1b1630] p-3">
+            <footer className="relative border-t border-white/10 bg-[#231014] p-3">
               {!finished ? (
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setPicking(true)} className="flex-1 rounded-full bg-relay px-4 py-2.5 text-[14px] font-semibold text-[#120f1f] hover:brightness-110">
+                  <button type="button" onClick={() => setPicking(true)} className="flex-1 rounded-full bg-relay px-4 py-2.5 text-[14px] font-semibold text-[#14090b] hover:brightness-110">
                     <Forward className="mr-1.5 inline size-4" aria-hidden />
                     Forward
                   </button>
@@ -201,7 +201,7 @@ export function Forwarder() {
                     animate={{ y: 0 }}
                     exit={reduce ? undefined : { y: "100%" }}
                     transition={{ type: "spring", stiffness: 320, damping: 32 }}
-                    className="absolute inset-x-0 bottom-0 z-10 rounded-t-2xl bg-[#231d3a] p-3"
+                    className="absolute inset-x-0 bottom-0 z-10 rounded-t-2xl bg-[#2c1519] p-3"
                     role="dialog"
                     aria-label="Forward to a group"
                   >

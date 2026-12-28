@@ -14,7 +14,7 @@ import type { MatchReply } from "@/workers/protocol";
 import { ImageBench, NO_OPS, type ImageOps } from "./ImageBench";
 
 const BAND = {
-  same: { line: "Still the same story. Echelon would link this and inherit the verdict.", color: "var(--acid)" },
+  same: { line: "Still the same story. Echelon would link this and inherit the verdict.", color: "var(--real)" },
   mutated: { line: "Mutated version. Echelon would link it and re-check this branch.", color: "var(--signal-amber)" },
   new: { line: "Link broken. This now reads as a new story.", color: "var(--blood-text)" },
 } as const;
@@ -222,8 +222,8 @@ export function Mutate() {
                 const sg = m.signals[k];
                 const on = sg.status === "ok" && sg.score >= 0.3;
                 return (
-                  <li key={k} title={sg.note} className={cn("rounded-full px-3 py-1 text-[13px] ring-1 transition-all duration-300", on ? "bg-acid/10 ring-acid/50" : "ring-line")}>
-                    <span className={on ? "text-acid" : "text-dim"}>{SIGNAL[k]}</span>{" "}
+                  <li key={k} title={sg.note} className={cn("rounded-full px-3 py-1 text-[13px] ring-1 transition-all duration-300", on ? "bg-real/10 ring-real/40" : "ring-line")}>
+                    <span className={on ? "text-real" : "text-dim"}>{SIGNAL[k]}</span>{" "}
                     <span className="font-mono text-faint tabular">{sg.status === "ok" ? `${Math.round(sg.score * 100)}%` : "Not checked"}</span>
                   </li>
                 );

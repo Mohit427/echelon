@@ -1,40 +1,43 @@
 /*
- * Echelon design tokens. Neo-noir: inky ground, neon used as light on data and
- * edges, never as large flat fills. Contrast notes are against --void.
+ * Echelon design tokens. Red on black: a near-black ground, red used as light on
+ * data and edges, never as large flat fills. Contrast notes are against --void.
  */
 :root {
   color-scheme: dark;
 
-  /* Ground and surfaces: black with a green cast, like a night terrain. */
-  --void: #040604;
-  --ink-900: #090d0a;
-  --ink-800: #0e140f;
-  --ink-700: #152018; /* raised controls, hover */
-  --line: #1d2a20;
-  --line-strong: #2c3e30;
+  /* Ground and surfaces: black with a red cast. */
+  --void: #060304;
+  --ink-900: #0e0708;
+  --ink-800: #170b0d;
+  --ink-700: #231114; /* raised controls, hover */
+  --line: #34191d;
+  --line-strong: #57282e;
 
   /* Text. Keep --text-faint for 12px+ only; it holds 4.6:1 on --ink-800. */
-  --text: #eef4ec;
-  --text-dim: #a3b1a5;
-  --text-faint: #7f8e82;
+  --text: #f8efed;
+  --text-dim: #c2a8a5;
+  --text-faint: #9d8280;
 
-  /* The one accent: acid green. Text on it is --void. */
-  --acid: #b4ff39;
-  --acid-dim: #7fbf1f;
+  /* The one accent: red (the names are older than the colour). Text on it is --void. */
+  --acid: #f5293d;
+  --acid-dim: #a81c2b;
   --acid-glow: color-mix(in oklab, var(--acid) 22%, transparent);
 
-  /* Neon roles */
-  --neon-cyan: #b4ff39; /* legacy alias of --acid */
-  --neon-magenta: #ff2e88; /* alerts, coordinated campaigns */
-  --acid-lime: #c6ff00; /* authentic, success */
-  --electric-violet: #8b5cf6; /* agents, AI activity */
-  --violet-text: #a98bff; /* violet raised to 7.5:1 for text use */
-  --signal-amber: #ffb020; /* unverified, missing context */
+  /* Good news is warm white, never the accent: on this palette red means trouble. */
+  --real: #fff3ee;
+
+  /* Roles */
+  --neon-cyan: #f5293d; /* legacy alias of --acid */
+  --neon-magenta: #ff4450; /* alerts, coordinated campaigns */
+  --acid-lime: var(--real); /* authentic, success */
+  --electric-violet: #b8374a; /* agents, AI activity */
+  --violet-text: #d6a09a; /* muted rose, for text */
+  --signal-amber: #ffab94; /* unverified, missing context */
   --blood-red: #ff3b3b; /* synthetic or manipulated media */
-  --blood-text: #ff6b6b; /* red raised to 7.2:1 for small text */
+  --blood-text: #ff5f57; /* red raised to 6.9:1 for small text */
 
   /* Pending: a narrative that exists but has no verdict yet. Not a verdict colour. */
-  --pending: #6c7a6f;
+  --pending: #7e6462;
 
   /* Verdict mapping: one colour per label, used everywhere (chips, nodes, cards). */
   --v-likely-authentic: var(--acid-lime);
@@ -46,9 +49,9 @@
   --v-false-claim: var(--blood-text);
 
   /* Platforms: shape carries identity; colour stays quiet. */
-  --p-chirp: #7cc8ff;
-  --p-relay: #c4b2ff;
-  --p-reel: #ffa3c9;
+  --p-chirp: #f8dcd5;
+  --p-relay: #e0525a;
+  --p-reel: #ff8478;
 
   /* Type */
   --font-display: var(--font-clash), "Unbounded", system-ui, sans-serif;

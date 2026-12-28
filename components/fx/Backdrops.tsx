@@ -5,13 +5,13 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 const FaultyTerminal = dynamic(() => import("@/components/reactbits/FaultyTerminal"), { ssr: false });
 const LetterGlitch = dynamic(() => import("@/components/reactbits/LetterGlitch"), { ssr: false });
 
-/** A CRT terminal field in acid green. Frozen on its first frame for reduced motion. */
+/** A CRT terminal field in red. Frozen on its first frame for reduced motion. */
 export function TerminalField({ className, brightness = 0.6 }: { className?: string; brightness?: number }) {
   const reduced = useReducedMotion();
   return (
     <div className={className} aria-hidden>
       <FaultyTerminal
-        tint="#b4ff39"
+        tint="#f5293d"
         scale={1.6}
         gridMul={[2, 1]}
         digitSize={1.3}
@@ -39,7 +39,7 @@ export function GlyphField({ className }: { className?: string }) {
   return (
     <div className={className} aria-hidden>
       <LetterGlitch
-        glitchColors={["#1d2a20", "#7fbf1f", "#b4ff39"]}
+        glitchColors={["#34191d", "#a81c2b", "#f5293d"]}
         characters="01ECHELON<>/#%"
         speed={reduced ? 0 : 0.8}
         glitchAmount={reduced ? 0 : 0.5}
@@ -47,7 +47,7 @@ export function GlyphField({ className }: { className?: string }) {
         centerFade={0.55}
         interactive={!reduced}
         intro={!reduced}
-        backgroundColor="#040604"
+        backgroundColor="#060304"
       />
     </div>
   );

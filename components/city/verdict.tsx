@@ -10,7 +10,7 @@ export const CALL_COLOR: Record<Call, string> = {
   fake: "var(--blood-text)",
   misleading: "var(--signal-amber)",
   needs_human: "var(--text-dim)",
-  looks_real: "var(--acid)",
+  looks_real: "var(--real)",
 };
 
 export function CallTag({ call }: { call: Call }) {
@@ -75,7 +75,7 @@ export function Evidence({ check, at, post, original }: { check: CityCheck; at: 
       {found.length > 0 && (
         <ul className="space-y-1.5">
           {found.map((e) => (
-            <li key={e.id} className="border-l-2 pl-2 text-[12px] leading-snug text-text" style={{ borderColor: e.direction === "supports_true" ? "var(--acid)" : "var(--blood-text)" }}>
+            <li key={e.id} className="border-l-2 pl-2 text-[12px] leading-snug text-text" style={{ borderColor: e.direction === "supports_true" ? "var(--real)" : "var(--blood-text)" }}>
               {e.reason}
             </li>
           ))}

@@ -18,6 +18,7 @@
   --color-faint: var(--text-faint);
   --color-cyan: var(--neon-cyan);
   --color-acid: var(--acid);
+  --color-real: var(--real);
   --color-acid-dim: var(--acid-dim);
   --color-magenta: var(--neon-magenta);
   --color-lime: var(--acid-lime);

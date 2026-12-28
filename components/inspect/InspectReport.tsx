@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const TONE: Record<Severity, { text: string; bar: string; ring: string }> = {
   fake: { text: "text-blood-text", bar: "bg-blood", ring: "ring-blood/50" },
   suspect: { text: "text-amber", bar: "bg-amber", ring: "ring-amber/40" },
-  clean: { text: "text-acid", bar: "bg-acid", ring: "ring-acid/40" },
+  clean: { text: "text-real", bar: "bg-real", ring: "ring-real/40" },
   unknown: { text: "text-dim", bar: "bg-pending", ring: "ring-line-strong" },
 };
 
@@ -78,7 +78,7 @@ function FrameStrip({ report }: { report: Report }) {
                   const th = key === "deepfake" ? THRESHOLDS.deepfake : THRESHOLDS.aiLikely;
                   return (
                     <div key={key} className="h-1 rounded-full bg-ink-700">
-                      {v != null && <div className={cn("meter-fill h-full rounded-full", v >= th ? "bg-blood" : v >= 0.5 ? "bg-amber" : "bg-acid/70")} style={{ width: `${Math.max(4, v * 100)}%` }} />}
+                      {v != null && <div className={cn("meter-fill h-full rounded-full", v >= th ? "bg-blood" : v >= 0.5 ? "bg-amber" : "bg-real/70")} style={{ width: `${Math.max(4, v * 100)}%` }} />}
                     </div>
                   );
                 })}
