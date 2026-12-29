@@ -19,6 +19,10 @@ export const THRESHOLDS = {
   aiLikely: 0.8,
   /** At or above (and below likely): "possibly AI-generated". */
   aiPossible: 0.5,
+  /** Our own image detector: at or above, "possibly AI-made" on its own (4% of real test photos reach it). */
+  ownAi: 0.65,
+  /** Our own image detector: sure enough to confirm a Sightengine score at or above aiPossible (1% of real test photos). */
+  ownAiSure: 0.95,
   /** Sightengine documents scores above 0.5 as typically a deepfake. */
   deepfake: 0.5,
   voice: 0.5,
@@ -27,6 +31,8 @@ export const THRESHOLDS = {
 export interface ImageInspection {
   kind: "image";
   aiGenerated: Score;
+  /** Our own detector, on this server; absent where its model is not installed (lib/server/localImage.ts). */
+  own?: Score;
   /** Generator scores when the service names one, largest first. */
   generators: { name: string; score: number }[];
   deepfake: Score;
@@ -74,8 +80,8 @@ export interface TextInspection {
   /** Manipulation cues in the wording (urgency, "forward to all", no source), found by rules, not a model. */
   cues: string[];
   sources: { title: string; url: string }[];
-  /** Published fact-checks found by Google Fact Check Tools. */
-  factChecks: { claim: string; publisher: string; rating: string; url: string }[];
+  /** Published fact-checks found by Google Fact Check Tools; verdict: what each says about this text, null when it should not count. */
+  factChecks: { claim: string; publisher: string; rating: string; url: string; verdict?: "true" | "false" | "misleading" | null }[];
   provider: "gemini" | null;
   /** True when published fact-checks were searched and answered. */
   factCheckSearched?: boolean;

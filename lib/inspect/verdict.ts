@@ -69,8 +69,17 @@ export function readReport(r: InspectReport): ReportCall {
     const a = scoreFinding("ai", "AI-generated image", img.aiGenerated, THRESHOLDS.aiLikely, "Sightengine", { hi: `Likely made by an AI image model${gen}`, mid: "Possibly AI-made: some signs, not conclusive", lo: "No sign of AI generation" }, THRESHOLDS.aiPossible);
     const d = scoreFinding("df", "Face swap (deepfake)", img.deepfake, THRESHOLDS.deepfake, "Sightengine", { hi: "A face looks swapped or synthesised", lo: "No face swap found (or no clear face)" });
     if (a) f.push(a);
+    // Two detectors that agree make the call; ours alone only asks for a person (it flags some real photos).
+    const own = img.own?.status === "ok" ? img.own.score : null;
+    if (own !== null && own !== undefined) {
+      const agree = own >= THRESHOLDS.ownAiSure && (img.aiGenerated.score ?? 0) >= THRESHOLDS.aiPossible;
+      const severity: Severity = agree ? "fake" : own >= THRESHOLDS.ownAi ? "suspect" : "clean";
+      const reading = severity === "fake" ? "Likely AI-made: both detectors point the same way" : severity === "suspect" ? "Possibly AI-made. One detector alone can be wrong, so a person should look" : "No sign of AI generation";
+      f.push({ id: "own", check: "AI-generated image, second detector", reading: `${reading} (${pct(own)})`, severity, score: own, threshold: THRESHOLDS.ownAi, by: "Community Forensics (run on this server)" });
+    }
     if (d) f.push(d);
     skip("AI-generated image", img.aiGenerated);
+    skip("AI-generated image, second detector", img.own);
     skip("Face swap (deepfake)", img.deepfake);
   }
   const vid = r.video;
@@ -92,7 +101,7 @@ export function readReport(r: InspectReport): ReportCall {
   for (const [from, t] of [r.text, r.spoken, r.written].entries()) {
     if (t && t.status === "not_checked" && !notChecked.some((n) => n.check === "Claims against news sources")) notChecked.push({ check: "Claims against news sources", why: t.note ?? "It could not run." });
     for (const [i, fc] of (t?.factChecks ?? []).entries()) {
-      const rating = ratingOf(fc.rating);
+      const rating = fc.verdict === undefined ? ratingOf(fc.rating) : fc.verdict;
       f.push({ id: `fc${from}-${i}`, check: `Published fact-check by ${fc.publisher}`, reading: `Rated “${fc.rating}”: ${fc.claim}`, severity: rating ? rated[rating] : "unknown", score: null, threshold: null, by: "Google Fact Check Tools" });
     }
   }
@@ -108,13 +117,13 @@ export function readReport(r: InspectReport): ReportCall {
   let call: Call;
   // A watched story's own verdict comes first when the words repeat it: it rests on far more than this one upload.
   if (story?.reading.carries === "fake" || story?.reading.carries === "misleading") call = "known_story";
-  else if (has("meta") || has("ai") || has("vai")) call = "ai_generated";
+  else if (has("meta") || has("ai") || has("own") || has("vai")) call = "ai_generated";
   else if (has("df") || has("vdf")) call = "deepfake";
   else if (has("voice")) call = "voice_clone";
   else if (has("c") || has("s") || has("w") || has("fc")) call = "false_claim";
   else if (has("c", "suspect") || has("s", "suspect") || has("w", "suspect") || has("fc", "suspect")) call = "misleading";
   else if (story) call = "known_story";
-  else if (has("ai", "suspect") || has("vai", "suspect")) call = "possibly_ai";
+  else if (has("ai", "suspect") || has("own", "suspect") || has("vai", "suspect")) call = "possibly_ai";
   // An unproven claim is not cleared just because the picture around it looks untouched.
   else if (f.some((x) => /^[csw]\d/.test(x.id) && x.severity === "unknown")) call = "unverified";
   else if (f.some((x) => CLAIM.test(x.id)) && f.filter((x) => CLAIM.test(x.id)).every((x) => x.severity === "clean")) call = "claims_hold";
@@ -125,7 +134,7 @@ export function readReport(r: InspectReport): ReportCall {
   else if (f.length || (texts.length && (compared > 0 || factChecked))) call = "unverified";
   else call = "not_checked";
 
-  const picture = f.some((x) => /^v?(ai|df)$/.test(x.id) && x.severity === "clean") ? " The picture itself shows no sign of AI or a face swap, but that says nothing about whether its message is true." : "";
+  const picture = f.some((x) => /^v?(ai|df)$/.test(x.id) && x.severity === "clean") && !has("own", "suspect") ? " The picture itself shows no sign of AI or a face swap, but that says nothing about whether its message is true." : "";
   const searched = [compared ? `the ${compared} stories it is watching` : null, factChecked ? "published fact-checks" : null, texts.some((t) => t.status === "ok") ? "the web" : null].filter(Boolean);
   const list = searched.length > 1 ? `${searched.slice(0, -1).join(", ")} and ${searched[searched.length - 1]}` : searched[0];
   const webDown = texts.some((t) => t.status === "not_checked");
