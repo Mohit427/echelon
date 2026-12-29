@@ -43,7 +43,7 @@ export function changeWhy(label: MutationLabel, toLang?: Lang): string {
 }
 
 export function stepTitle(step: JourneyStep): string {
-  if (step.via.kind === "origin") return "Patient zero";
+  if (step.via.kind === "origin") return "First post";
   if (step.via.kind === "jump") return `Jumped to ${PLATFORM_NAME[step.platform]}`;
   const lang = step.langs[0];
   return step.via.labels.map((l) => changeLabel(l, lang)).join(" · ") || "Changed";

@@ -61,7 +61,7 @@ export function VersionDrawer({
       <header className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id="ver-h" className="text-[15px] font-medium text-text">
           {step.via.kind === "origin"
-            ? "Patient zero"
+            ? "First post"
             : label
               ? `${label[0].toUpperCase()}${label.slice(1)}`
               : "Version"}

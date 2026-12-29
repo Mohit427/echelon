@@ -226,7 +226,7 @@ export function VersionTree({
               type="button"
               onClick={() => onSelect(s.id)}
               aria-pressed={selected === s.id}
-              aria-label={`${s.via.kind === "origin" ? "Patient zero" : (edgeLabel(s) ?? "Version")} on ${PLATFORM_NAME[s.platform]}: ${first?.text.slice(0, 120) ?? ""}. ${s.postIds.length} posts.${yours ? " Yours." : ""}`}
+              aria-label={`${s.via.kind === "origin" ? "First post" : (edgeLabel(s) ?? "Version")} on ${PLATFORM_NAME[s.platform]}: ${first?.text.slice(0, 120) ?? ""}. ${s.postIds.length} posts.${yours ? " Yours." : ""}`}
               initial={isNew && parent && !reduce ? { x: parent.x - p.x, y: parent.y - p.y, scale: 0.6, opacity: 0 } : until !== null && !reduce ? { opacity: 0, scale: 0.9 } : false}
               animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 210, damping: 24 }}
@@ -251,7 +251,7 @@ export function VersionTree({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[11px] text-faint">
-                  {s.via.kind === "origin" ? <span className="text-acid">Patient zero</span> : <span>{PLATFORM_NAME[s.platform]}</span>}
+                  {s.via.kind === "origin" ? <span className="text-acid">First post</span> : <span>{PLATFORM_NAME[s.platform]}</span>}
                   <span className="tabular">· {s.postIds.length}</span>
                   {yours && <span className="rounded bg-acid px-1 text-[10px] font-semibold text-void">Yours</span>}
                 </span>

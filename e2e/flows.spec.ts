@@ -94,7 +94,7 @@ test("Try to fool it keeps the link for a small edit and breaks it for a new cla
 test("the coverage panel counts every post the watch loop read", async ({ page }) => {
   await page.goto("/war-room");
   await ready(page);
-  const panel = page.getByRole("region", { name: "What the watch loop read" });
+  const panel = page.getByRole("region", { name: "What Echelon read this morning" });
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Posts read, each once")).toBeVisible();
   await expect(panel.getByText("Not measured")).toBeVisible();

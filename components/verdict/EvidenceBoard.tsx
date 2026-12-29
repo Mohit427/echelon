@@ -52,6 +52,7 @@ const DIRECTION: Record<Evidence["direction"], string> = {
 const RATING_COLOR = { false: "var(--blood-text)", misleading: "var(--signal-amber)", true: "var(--acid-lime)" } as const;
 
 function signalName(s: string) {
+  if (s === "patient_zero") return "Who posted it first";
   return s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
 
@@ -96,7 +97,7 @@ export function EvidenceBoard() {
       )}
 
       {!archived && edit && rootImg && editedImg && rootImg !== editedImg && (
-        <Panel id="ev-edit" title="Before and after the edit" sub="Drag the divider. Left is the image as patient zero posted it; right is the edited version that spread.">
+        <Panel id="ev-edit" title="Before and after the edit" sub="Drag the divider. Left is the image as it was first posted; right is the edited version that spread.">
           <CompareSlider before={{ src: rootImg, alt: "Original image" }} after={{ src: editedImg, alt: "Edited image" }} beforeLabel="Original" afterLabel="Edited" />
         </Panel>
       )}

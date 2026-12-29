@@ -48,7 +48,7 @@ function StatusIcon({ s }: { s: AgentStatus }) {
 }
 
 const CAUSE: Record<string, string> = {
-  boot: "when the War Room opened",
+  boot: "when Echelon opened",
   upload_branch: "on your version alone, because it changes the story",
   upload_new: "on your upload",
 };

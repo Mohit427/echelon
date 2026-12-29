@@ -75,7 +75,7 @@ export function SpreadChart({
   const pts = timeline?.points ?? [];
   const judged = pts.reduce<(typeof pts)[number] | null>((acc, p) => (p.t <= at ? p : acc), null);
   const verdictLine = pts.length > 1 ? `M${pts.map((p) => `${px(p.t).toFixed(1)},${(H - p.misleading * (H - 6)).toFixed(1)}`).join(" L")}` : null;
-  const mins = (t: number) => `T+${Math.round((t - firstT) / 60_000)} min`;
+  const mins = (t: number) => `${Math.round((t - firstT) / 60_000)} min after the first post`;
   const flagColor = timeline?.flaggedLabel ? VERDICT[timeline.flaggedLabel].color : "var(--text)";
 
   const scrub = (e: React.PointerEvent<HTMLDivElement>) => {
