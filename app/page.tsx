@@ -118,8 +118,8 @@ export default function Home() {
               <Link className="v-btn" href="/war-room">
                 Start watching
               </Link>
-              <Link className="v-txt" href="/city">
-                Open Live city
+              <Link className="v-txt" href="/attack">
+                Attack the city
               </Link>
             </div>
           </Beat>
@@ -222,6 +222,7 @@ export default function Home() {
                 <Link href="/case">Case File</Link>
                 <Link href="/mutate">Try to fool it</Link>
                 <Link href="/city">Live city</Link>
+                <Link href="/attack">Attack the city</Link>
               </nav>
               <p>Echelon · Shaastra 2027 × CyberPeace Foundation hackathon prototype</p>
               <p>Every app, place, person and post in the demo is fictional.</p>

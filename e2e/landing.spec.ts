@@ -42,7 +42,7 @@ test("landing: the scene runs with no outside requests and no errors, and an ans
 test("landing: every button leads to a real page, and the scene comes back after leaving", async ({ page, request }) => {
   await page.goto("/");
   const hrefs = await page.locator(".vault a[href^='/']").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!))]);
-  expect(hrefs.sort()).toEqual(["/case", "/city", "/mutate", "/war-room"]);
+  expect(hrefs.sort()).toEqual(["/attack", "/case", "/city", "/mutate", "/war-room"]);
   for (const href of hrefs) expect((await request.get(href)).status()).toBe(200);
   await page.getByRole("link", { name: "Open the Case File" }).click();
   await expect(page).toHaveURL(/\/case$/);
