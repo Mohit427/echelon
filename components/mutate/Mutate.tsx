@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Brain, CalendarClock, Languages, MapPin, Megaphone, Shuffle, Tag, Trophy, Undo2 } from "lucide-react";
+import { ArrowRight, Brain, Loader2, CalendarClock, Languages, MapPin, Megaphone, Shuffle, Tag, Trophy, Undo2 } from "lucide-react";
+import { callOf } from "@/engine/contracts/call";
 import { addUrgency, changeDate, changePlace, shuffleSentences, swapBrand, type MutationOutcome } from "@/engine/hooks";
 import { HowChecked } from "@/components/shell/HowChecked";
 import { useCaseDrop } from "@/lib/caseDrop";
 import { wordDiff } from "@/lib/diff";
 import { getEngine } from "@/lib/engineClient";
+import { joinWords } from "@/lib/story";
 import { useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
 import { GAZETTEER } from "@/simulator/world";
@@ -17,7 +19,9 @@ const BAND = {
   same: { line: "Still the same story. Echelon would link this and inherit the verdict.", color: "var(--real)" },
   mutated: { line: "Mutated version. Echelon would link it and re-check this branch.", color: "var(--signal-amber)" },
   new: { line: "Link broken. This now reads as a new story.", color: "var(--blood-text)" },
+  unsure: { line: "Can't tell yet. The wording is different, and the meaning has not been compared.", color: "var(--signal-amber)" },
 } as const;
+const nameOf = (id: string) => GAZETTEER.find((g) => g.id === id)?.forms[0] ?? id.replace(/^\w+:/, "").replace(/-/g, " ");
 const SIGNAL = { text: "Text fingerprint", meaning: "Meaning", entities: "Names and places", image: "Image hash" } as const;
 const BEST_KEY = "echelon-fool-best";
 
@@ -38,14 +42,22 @@ export function Mutate() {
   const [image, setImage] = useState<string | null>(null);
   const [ops, setOps] = useState<ImageOps>(NO_OPS);
   const [blob, setBlob] = useState<Blob | null>(null);
-  const [useModel, setUseModel] = useState(false);
+  // Counts the asks, so a download that failed can be tried again.
+  const [asked, setAsked] = useState(0);
+  const useModel = asked > 0;
+  const [reading, setReading] = useState(false);
   const [m, setM] = useState<MatchReply | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [edits, setEdits] = useState(0);
   const [brokeAt, setBrokeAt] = useState<number | null>(null);
   const [best, setBest] = useState(() => (typeof window === "undefined" ? 0 : Number(localStorage.getItem(BEST_KEY) ?? 0)));
+  // The game is about fakes, so genuine and undecided stories stay out of the list unless one was opened from its case file.
+  const isFake = (s: (typeof stories)[number]) => !!s.verdict && ["fake", "misleading"].includes(callOf(s.verdict.label, s.verdict.abstained));
+  const choices = stories.filter((s) => s.id === storyId || isFake(s));
+  const what = !story || isFake(story) ? "The fake" : "The story";
   const original = story?.claim ?? "";
   const value = text ?? original;
+  const claimPostId = story?.claimPostId;
 
   // The story's image, if it has a real one, for the image bench.
   useEffect(() => {
@@ -55,14 +67,15 @@ export function Mutate() {
       .story(storyId)
       .then((d) => {
         if (gone || !d) return;
-        const root = d.posts.find((p) => p.id === d.journey.rootPostId);
-        const withImg = [root, ...d.posts].find((p) => p?.media.some((x) => x.type === "image" && !placeholders.has(x.src)));
+        // The picture that goes with the words on screen, which may be a later version than the first post.
+        const shown = d.posts.find((p) => p.id === claimPostId) ?? d.posts.find((p) => p.id === d.journey.rootPostId);
+        const withImg = [shown, ...d.posts].find((p) => p?.media.some((x) => x.type === "image" && !placeholders.has(x.src)));
         setImage(withImg?.media.find((x) => x.type === "image")?.src ?? null);
       });
     return () => {
       gone = true;
     };
-  }, [storyId, placeholders]);
+  }, [storyId, claimPostId, placeholders]);
 
   // Live match, in the worker, about 200 ms after the last change.
   const lastKey = useRef("");
@@ -83,6 +96,7 @@ export function Mutate() {
         .then((r) => {
           if (my !== seq.current) return;
           setM(r);
+          setReading(false);
           setEdits(n);
           // Keep score: the most edits made before the link broke.
           if (r?.band === "new" && n > 0 && brokeRef.current === null) {
@@ -96,7 +110,7 @@ export function Mutate() {
         });
     }, 200);
     return () => window.clearTimeout(id);
-  }, [storyId, value, blob, image, ops, useModel]);
+  }, [storyId, value, blob, image, ops, useModel, asked]);
 
   const reset = useCallback(() => {
     setText(null);
@@ -125,6 +139,11 @@ export function Mutate() {
   ];
 
   const band = m ? BAND[m.band] : null;
+  const denies = !!m?.disputes && (m.band === "same" || m.band === "mutated");
+  const compareMeaning = () => {
+    setReading(true);
+    setAsked((n) => n + 1);
+  };
   const diff = m && m.band === "new" ? wordDiff(original, value) : null;
   // A full rewrite reads better as the new text than as a tangle of crossings-out.
   const kept = diff ? diff.filter((d) => d.op === "same").reduce((n, d) => n + d.text.trim().length, 0) / Math.max(1, original.length) : 0;
@@ -140,7 +159,7 @@ export function Mutate() {
       <div className="mx-auto max-w-[920px] px-6 py-6">
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-[13px] text-dim" htmlFor="story-pick">
-            The fake
+            {what}
           </label>
           <select
             id="story-pick"
@@ -151,7 +170,7 @@ export function Mutate() {
             }}
             className="min-w-0 max-w-[480px] flex-1 rounded-lg bg-ink-900 px-3 py-2 text-[14px] text-text ring-1 ring-line"
           >
-            {stories.map((s) => (
+            {choices.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.claim.slice(0, 80)}
               </option>
@@ -163,7 +182,7 @@ export function Mutate() {
         {/* The hero: the fake itself, editable */}
         <div className="mt-5 rounded-2xl bg-ink-900 p-5 ring-1 transition-[box-shadow] duration-300" style={{ boxShadow: band ? `0 0 0 1px ${band.color}, 0 0 60px -28px ${band.color}` : undefined }}>
           <label htmlFor="fake" className="sr-only">
-            The fake, edit it
+            {what}, edit it
           </label>
           <textarea
             id="fake"
@@ -205,8 +224,26 @@ export function Mutate() {
         {m && band && (
           <section aria-live="polite" aria-label="Match to the original story" className="mt-4">
             <p className="font-display text-[clamp(1.1rem,1.7vw,1.4rem)] font-medium" style={{ color: band.color }}>
-              {band.line}
+              {denies ? "The same story, but yours denies it. Echelon would link it, check it on its own, and not pass the verdict on." : band.line}
             </p>
+            {denies && <p className="mt-1 text-[13px] text-dim">Read as a denial because it says “{m.disputes}”.</p>}
+            {m.band === "unsure" && (
+              <div className="mt-2 text-[14px] leading-relaxed text-dim">
+                <p>
+                  It names {joinWords(m.sharedNames.map(nameOf))}, like the original. That is not enough on its own to call it the same story, and not a reason to call it a different one.
+                </p>
+                {useModel && !reading && m.signals.meaning.note && <p className="mt-1 text-amber">{m.signals.meaning.note}</p>}
+                <button
+                  type="button"
+                  disabled={reading}
+                  onClick={compareMeaning}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-acid px-3.5 py-2 text-[14px] font-semibold text-void hover:brightness-110 disabled:opacity-60"
+                >
+                  {reading ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Brain className="size-4" aria-hidden />}
+                  {reading ? "Comparing the meaning…" : "Compare the meaning (one download, about 110 MB)"}
+                </button>
+              </div>
+            )}
             <div className="relative mt-4 h-3 rounded-full bg-ink-800" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.total * 100)} aria-label="Match">
               <div className="h-full rounded-full transition-[width,background-color] duration-300 ease-out" style={{ width: `${Math.max(2, m.total * 100)}%`, background: band.color, boxShadow: `0 0 14px ${band.color}` }} />
               <span className="absolute -top-1.5 h-6 w-0.5 bg-text" style={{ left: `${m.joinThreshold * 100}%` }} aria-hidden />
@@ -228,9 +265,9 @@ export function Mutate() {
                   </li>
                 );
               })}
-              {m.signals.meaning.status !== "ok" && !useModel && (
+              {m.signals.meaning.status !== "ok" && !useModel && m.band !== "unsure" && (
                 <li>
-                  <button type="button" onClick={() => setUseModel(true)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] text-dim ring-1 ring-dashed ring-line hover:text-text">
+                  <button type="button" onClick={compareMeaning} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] text-dim ring-1 ring-dashed ring-line hover:text-text">
                     <Brain className="size-3.5" aria-hidden />
                     Check meaning too (downloads a 110 MB model once)
                   </button>
@@ -247,9 +284,11 @@ export function Mutate() {
                   )}
                 </p>
                 <p className="mt-3 text-[13px] leading-relaxed text-dim">
-                  {m.signals.entities.status === "ok" && m.signals.entities.score === 0
-                    ? "It no longer names the same places or organisations, so it now makes a different claim. Breaking the link here is the honest outcome: real change is meant to break it."
-                    : "Real change is meant to break the link. If your text still says the same thing, this is a miss worth reporting; if it now says something else, Echelon is right to treat it as a new story."}
+                  {m.sharedNames.length > 0
+                    ? `It still names ${joinWords(m.sharedNames.map(nameOf))}, but what it says is too far from the original to link. If your text still means the same thing, Echelon missed it.`
+                    : m.signals.meaning.status === "ok"
+                      ? "It names none of the places or organisations in the original, and its meaning is too far away to link. If your text still means the same thing, Echelon missed it."
+                      : "It names none of the places or organisations in the original. Its meaning was not compared, so if it still says the same thing in other words, Echelon could have missed it."}
                 </p>
               </div>
             )}
@@ -263,6 +302,8 @@ export function Mutate() {
               ? "Edit the text or press a button. Can you make Echelon lose track of it?"
               : brokeAt !== null && m?.band === "new"
                 ? `You made ${edits} ${edits === 1 ? "edit" : "edits"}. The link broke after ${brokeAt}.`
+                : m?.band === "unsure"
+                ? `You made ${edits} ${edits === 1 ? "edit" : "edits"}. Not settled until the meaning is compared.`
                 : `You made ${edits} ${edits === 1 ? "edit" : "edits"}. Echelon still linked it.`}
           </p>
           {best > 0 && (
@@ -271,7 +312,7 @@ export function Mutate() {
               Most edits before the link broke: {best}
             </span>
           )}
-          {story && m && m.band !== "new" && (text !== null || imageEdited) && (
+          {story && m && (m.band === "same" || m.band === "mutated") && (text !== null || imageEdited) && (
             <button type="button" onClick={handOff} className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-acid px-3.5 py-2 text-[14px] font-semibold text-void hover:brightness-110">
               Add this version to the case file
               <ArrowRight className="size-4" aria-hidden />
