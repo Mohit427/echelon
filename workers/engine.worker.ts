@@ -20,7 +20,7 @@ import { verifyStory, type RouterEvent } from "@/engine/router/router";
 import { replayVerdicts } from "@/engine/router/timeline";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
 import { errorLevel, imageFeatures } from "@/lib/forensics/image";
-import { embed } from "./embed";
+import { embed, embedLoaded } from "./embed";
 import type {
   Analysis,
   EngineApi,
@@ -34,13 +34,14 @@ import type {
   VerificationRecord,
 } from "./protocol";
 // Feature-tab layers: read-only wrappers over the engine.
+import { deniesClaim } from "@/engine/claims/denial";
 import { readStance } from "@/engine/claims/stance";
 import { relevantChecks, type LiveFactCheck } from "@/engine/claims/live";
 import type { FactCheckSearch } from "@/app/api/factcheck/route";
-import { borrowMeaning, groupMarkers, briefingStory, buildBriefing, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
+import { borrowMeaning, groupMarkers, briefingStory, buildBriefing, findWatched, headlineOf, forwarderPath, forwarderStory, hindiFromStory, matchToStory, type BorrowedMeaning, type BriefingStory } from "@/engine/hooks";
 import type { EnginePost } from "@/engine/narratives/features";
 import { RELAY_GROUPS } from "@/simulator/groups";
-import type { CoverageView, MatchInput, MatchReply, Pulse } from "./protocol";
+import type { CoverageView, MatchInput, MatchReply, Pulse, WatchedAnswer } from "./protocol";
 import { feedItemFromPost } from "@/engine/feed/ingest";
 import { WatchLoop, summarizeCoverage } from "@/engine/watch/loop";
 import { replaySource } from "@/engine/watch/sources";
@@ -98,15 +99,26 @@ function detail(id: string, fresh = false): StoryDetail | null {
   return d;
 }
 
+/** Which post the story is headlined with, from the evidence of its last full check. */
+function headOf(id: string) {
+  const d = detail(id)!;
+  const r = records.get(id)?.result;
+  return headlineOf(d.journey, d.posts, r?.verdict ?? null, r?.evidence ?? []);
+}
+
 function summarize(id: string, fromUpload = false): StorySummary {
   const d = detail(id)!;
   const j = d.journey;
   const root = d.posts.find((p) => p.id === j.rootPostId)!;
   const v = records.get(id)?.result.verdict;
+  const headId = headOf(id).postId;
+  const head = d.posts.find((p) => p.id === headId) ?? root;
   return {
     id,
-    claim: root.text || "Image without a caption",
-    claimLang: root.lang,
+    claim: head.text || "Image without a caption",
+    claimLang: head.lang,
+    claimPostId: head.id,
+    origin: head.id === root.id ? null : { text: root.text, lang: root.lang },
     posts: j.posts,
     accounts: j.accounts,
     platforms: j.platformFirst.map((x) => x.platform),
@@ -189,12 +201,12 @@ async function verify(id: string, cause: VerificationRecord["cause"], onEvent: (
 }
 
 /** Verify one new version: the upload alone, with its parent in the journey so the change is visible. */
-async function verifyBranch(storyId: string, postId: string, onEvent: (e: RouterEvent) => void, live?: StoryContext["live"]): Promise<VerificationRecord> {
+async function verifyBranch(storyId: string, postId: string, onEvent: (e: RouterEvent) => void, live?: StoryContext["live"], stance?: StoryContext["stance"]): Promise<VerificationRecord> {
   const lin = engine!.lineage(storyId)!;
   const parentId = lin.edges.find((e) => e.childId === postId)?.parentId;
   const both = engine!.enginePostsOf(parentId ? [parentId, postId] : [postId]);
   const journey = buildJourney(buildLineage(both) ?? { rootId: both[0].post.id, edges: [] }, both.map((p) => p.post));
-  const ctx: StoryContext = { ...context(storyId), posts: both.filter((p) => p.post.id === postId), journey, live };
+  const ctx: StoryContext = { ...context(storyId), posts: both.filter((p) => p.post.id === postId), journey, live, stance };
   const events: RouterEvent[] = [];
   const result = await verifyStory(ctx, (e) => {
     events.push(e);
@@ -553,7 +565,10 @@ ${input.video.transcript}`.trim() : text;
     let outcome: UploadResult["outcome"];
     let rec: VerificationRecord;
     // A post that disputes or questions the story says something different even in the same words, so it never inherits.
-    const stance = readStance(heard || text);
+    // Read against the post it joined: "no poison was found" denies the fake without ever saying "fake".
+    const parentId = d.lineage.edges.find((e) => e.childId === post.id)?.parentId;
+    const denial = deniesClaim(heard || text, d.posts.find((p) => p.id === parentId)?.text ?? "");
+    const stance = denial ? ({ stance: "refutes", cue: denial } as const) : readStance(heard || text);
     if (prior && !change && stance.stance === "repeats") {
       outcome = "inherited";
       rec = { ...prior, inheritedBy: [...(prior.inheritedBy ?? []), post.id] };
@@ -563,7 +578,7 @@ ${input.video.transcript}`.trim() : text;
       if (prior) {
         // A new version is checked on its own: its parent shows what changed but lends it no credibility.
         onStage({ stage: "verify", line: stance.stance === "refutes" ? `Your upload disputes the story ("${stance.cue}"), so the agents check it on its own` : stance.stance === "discusses" ? "Your upload asks about the story, so the agents check it on its own" : "Your upload changes the story, so the agents check your version on its own" });
-        rec = await verifyBranch(storyId, post.id, onEvent, await liveSearch(post.id, heard, embedding, onStage));
+        rec = await verifyBranch(storyId, post.id, onEvent, await liveSearch(post.id, heard, embedding, onStage), denial ? stance : undefined);
         outcome = "reverified";
       } else {
         const live = await liveSearch(post.id, heard, embedding, onStage);
@@ -737,6 +752,43 @@ ${input.video.transcript}`.trim() : text;
     };
   },
 
+  async lookup(input: string, useModel = false): Promise<WatchedAnswer | null> {
+    if (!engine || !linker) return null;
+    const text = input.trim().slice(0, 2000);
+    if (!text) return null;
+    const borrowed = borrowFor(text);
+    let embedding: Float32Array | null = borrowed?.from.f.embedding ?? null;
+    let meaning: WatchedAnswer["meaning"] = borrowed ? (borrowed.kind === "exact" ? "exact" : "borrowed") : "none";
+    // The model reads it when it is already here, or when the person asked for the download.
+    if (!embedding && (useModel || embedLoaded())) {
+      embedding = await (useModel ? embed(text, () => {}) : embed(text, () => {}).catch(() => null));
+      if (embedding) meaning = "model";
+    }
+    const t = simEnd + 60_000;
+    const post: Post = { id: "lookup", platform: "relay", authorId: "you", createdAt: new Date(t).toISOString(), text, lang: isHindi(text) ? "hi" : "en", media: [], parentId: null, relation: "none", forwardCount: 0, fromJudge: true };
+    const ep: EnginePost = { post, t, f: { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images: [], entities: linker.link(text) } };
+    // Your own earlier uploads are not a source to check a claim against.
+    const watched = [...summaries.values()].filter((s) => !s.fromUpload);
+    const stories = watched.flatMap((s) => {
+      const state = engine!.clusterer.narratives.get(engine!.clusterer.resolve(s.id));
+      return state ? [{ id: s.id, state, journey: detail(s.id)!.journey, misleadingVersions: headOf(s.id).misleadingVersions }] : [];
+    });
+    const m = findWatched(engine.clusterer, ep, stories, { borrowed, hasEmbedding: !!embedding });
+    if (m) {
+      const s = summaries.get(m.storyId)!;
+      const matchedText = engine.posts.find((p) => p.id === m.matchedPostId)?.text ?? "";
+      return { compared: stories.length, meaning, near: null, match: { storyId: s.id, claim: s.claim, claimLang: s.claimLang, verdict: s.verdict, relation: m.relation, cue: m.cue, matchedText, origin: s.origin } };
+    }
+    let near: { id: string; names: number; total: number } | null = null;
+    for (const s of stories) {
+      const r = matchToStory(engine.clusterer, s.state, ep, { hasEmbedding: !!embedding });
+      if (r.band !== "unsure") continue;
+      if (!near || r.sharedNames.length > near.names || (r.sharedNames.length === near.names && r.total > near.total)) near = { id: s.id, names: r.sharedNames.length, total: r.total };
+    }
+    const n = near && summaries.get(near.id);
+    return { compared: stories.length, meaning, match: null, near: n ? { storyId: n.id, claim: n.claim, claimLang: n.claimLang } : null };
+  },
+
   // ───── Feature-tab layers. Each reads the engine and returns data; none changes engine state. ─────
 
   async match(storyId: string, input: MatchInput): Promise<MatchReply | null> {
@@ -781,7 +833,7 @@ ${input.video.transcript}`.trim() : text;
     const ep: EnginePost = { post, t, f: { postId: post.id, embedding: embedding ?? new Float32Array(dim), simhash: simhash64(text), images, entities: linker.link(text) } };
     const m = matchToStory(engine.clusterer, st, ep, { hasEmbedding: !!embedding, embeddingNote: note });
     const parent = m.parentPostId ? engine.posts.find((p) => p.id === m.parentPostId) ?? null : null;
-    return { ...m, parentText: parent?.text ?? null, parentPlatform: parent?.platform ?? null };
+    return { ...m, parentText: parent?.text ?? null, parentPlatform: parent?.platform ?? null, disputes: parent ? deniesClaim(text, parent.text) : null };
   },
 
   async briefing(now: number) {
@@ -791,7 +843,11 @@ ${input.video.transcript}`.trim() : text;
       const tl = await api.timeline(s.id);
       const d = detail(s.id);
       if (!tl || !d) continue;
-      inputs.push(briefingStory(s.id, s.claim, d.posts, d.journey, tl.spottedT, tl.points));
+      const root = d.posts.find((p) => p.id === d.journey.rootPostId)!;
+      const head = d.posts.find((p) => p.id === s.claimPostId) ?? root;
+      // Before the misleading version existed, the briefing can only have quoted the first post.
+      const claim = Date.parse(head.createdAt) <= now ? s.claim : root.text;
+      inputs.push(briefingStory(s.id, claim, d.posts, d.journey, tl.spottedT, tl.points));
     }
     return buildBriefing(inputs, now);
   },

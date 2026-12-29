@@ -23,3 +23,9 @@ export const AGENT: Record<AgentName, { title: string; does: string; Icon: Lucid
 
 /** A percentage that never claims certainty the model does not have. */
 export const pct = (x: number) => (x >= 0.995 ? "over 99%" : x > 0 && x < 0.005 ? "under 1%" : `${Math.round(x * 100)}%`);
+
+/**
+ * How likely the story misleads. A verdict's probability is confidence in its own label, so for
+ * "Likely authentic" the chance it misleads is what is left over. Never says 0%.
+ */
+export const chanceMisleads = (v: { label: VerdictLabel; probability: number }) => pct(Math.max(0.0001, v.label === "likely_authentic" ? 1 - v.probability : v.probability));

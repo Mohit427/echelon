@@ -12,7 +12,7 @@ import { VerdictChip } from "@/components/verdict/VerdictChip";
 import { clearMyAdditions, useCaseDrop, type BatchOutcome } from "@/lib/caseDrop";
 import { getEngine } from "@/lib/engineClient";
 import { clockIST, nf } from "@/lib/format";
-import { pct, VERDICT } from "@/lib/verdict";
+import { chanceMisleads, VERDICT } from "@/lib/verdict";
 import { useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
 import type { StoryDetail, StorySummary, StoryTimeline, UploadResult } from "@/workers/protocol";
@@ -188,7 +188,7 @@ export function CaseFile() {
       <div className="shrink-0 border-b border-line px-6 py-3">
         <div className="flex flex-wrap items-center gap-3">
           {v ? <VerdictChip v={v} /> : <span className="text-[13px] text-faint">Not proven yet</span>}
-          {v && !v.abstained && <span className="text-[13px] text-dim">{pct(v.probability)} chance it misleads</span>}
+          {v && !v.abstained && <span className="text-[13px] text-dim">{chanceMisleads(v)} chance it misleads</span>}
           {summary.fromUpload && <span className="rounded bg-acid px-1.5 text-[11px] font-semibold text-void">Yours</span>}
           <span className="ml-auto flex flex-wrap gap-2">
             {anyYours && (
@@ -220,6 +220,11 @@ export function CaseFile() {
         <div className="mt-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <h1 lang={summary.claimLang} className="max-w-[52ch] font-display text-[clamp(1.1rem,1.6vw,1.5rem)] font-semibold leading-snug text-text">
             {summary.claim}
+            {summary.origin && (
+              <span className="mt-1 block font-sans text-[13px] font-normal leading-relaxed text-dim">
+                It began as: <span lang={summary.origin.lang}>“{summary.origin.text}”</span> A later version changed what it says.
+              </span>
+            )}
           </h1>
           <dl className="grid grid-cols-4 gap-7">
             {stat("posts", "Posts")}
@@ -299,7 +304,7 @@ export function CaseFile() {
               />
               {flagged && flagged <= detail.journey.lastT && (
                 <span className="pointer-events-none absolute -top-3 -translate-x-1/2 whitespace-nowrap font-mono text-[11px]" style={{ left: `${((flagged - detail.journey.firstT) / span) * 100}%`, color: vColor }}>
-                  ▼ Echelon flagged it at T+{minutesIn(flagged)} min
+                  ▼ Echelon flagged it {minutesIn(flagged)} min after the first post
                 </span>
               )}
             </div>

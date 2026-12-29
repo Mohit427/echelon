@@ -2,6 +2,7 @@ import type { Account, AgentName, Evidence, Post } from "../contracts";
 import type { Journey } from "../lineage/journey";
 import type { EnginePost } from "../narratives/features";
 import type { LiveMatch } from "../claims/live";
+import type { StanceReading } from "../claims/stance";
 import type { ToolClient } from "../agent/tools";
 import type { JudgeWeights } from "../judge/judge";
 
@@ -59,6 +60,8 @@ export interface StoryContext {
    * status "unavailable" when the search is not set up, "failed" when it could not be reached.
    */
   live?: { status: "ok" | "unavailable" | "failed"; postId: string; searched: number; matches: LiveMatch[]; note: string | null };
+  /** How the post stands to the claim, when the host read it against the post it answers (never set for the seed feed). */
+  stance?: StanceReading;
   /** The tool service (or its replay), for the planner's media chains. */
   tools?: ToolClient;
   /** Near-duplicate index namespace: one per feed. */

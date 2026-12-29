@@ -7,6 +7,9 @@ import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 export const EMBED_MODEL = "Xenova/multilingual-e5-small";
 let loading: Promise<FeatureExtractionPipeline> | null = null;
+let ready = false;
+/** True once the model is in memory, so using it downloads nothing. */
+export const embedLoaded = () => ready;
 
 export interface ModelProgress {
   /** 0..1 of the download, when the size is known. */
@@ -34,6 +37,7 @@ function load(onProgress: (p: ModelProgress) => void) {
         onProgress({ progress: total ? loaded / total : 0, loadedMB: loaded / 1e6, totalMB: total / 1e6 });
       },
     });
+    ready = true;
     return p as FeatureExtractionPipeline;
   })();
   loading.catch(() => (loading = null));

@@ -3,7 +3,7 @@ import type { CityCheck, CityIndex, CitySources } from "@/engine/city/run";
 import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
 import type { Journey } from "@/engine/lineage/journey";
-import type { Briefing, ForwarderPath, MatchResult, MutationOutcome } from "@/engine/hooks";
+import type { Briefing, ForwarderPath, MatchResult, MutationOutcome, WatchedRelation } from "@/engine/hooks";
 import type { CoverageCounts, CoverageSummary, Flag } from "@/engine/watch/loop";
 
 export interface LoadProgress {
@@ -15,8 +15,13 @@ export interface LoadProgress {
 /** One story in the War Room's list. */
 export interface StorySummary {
   id: string;
+  /** What the story is headlined with: its first post, or the version that misleads when the first post was true (engine/hooks/headline.ts). */
   claim: string;
   claimLang: Lang;
+  /** The post the headline comes from. */
+  claimPostId: string;
+  /** The true first post, when the headline is a later version. */
+  origin: { text: string; lang: Lang } | null;
   posts: number;
   accounts: number;
   /** Platforms in the order the story reached them. */
@@ -168,6 +173,8 @@ export interface EngineApi {
   timeline(id: string): Promise<StoryTimeline | null>;
   upload(input: UploadInput, onStage: (s: UploadStage) => void): Promise<UploadResult>;
   uploadBatch(input: BatchInput, onStage: (s: UploadStage) => void): Promise<BatchResult>;
+  /** Is this text one of the watched stories? Reads the engine and joins nothing. The meaning model is downloaded only when asked for. */
+  lookup(text: string, useModel?: boolean): Promise<WatchedAnswer | null>;
   // Feature-tab layers (read-only over the engine; added for the four tabs).
   match(storyId: string, input: MatchInput): Promise<MatchReply | null>;
   briefing(now: number): Promise<Briefing | null>;
@@ -225,5 +232,32 @@ export interface MatchInput {
   useModel?: boolean;
 }
 
-export type MatchReply = MatchResult & { parentText: string | null; parentPlatform: Platform | null };
+export type MatchReply = MatchResult & {
+  parentText: string | null;
+  parentPlatform: Platform | null;
+  /** The words in the text that deny the post it matched, when it does. */
+  disputes: string | null;
+};
+
+/** What the watched stories say about a text someone pasted. */
+export interface WatchedAnswer {
+  /** How many stories it was compared with. */
+  compared: number;
+  /** How its meaning was read. "none": only wording and names were compared. */
+  meaning: "exact" | "borrowed" | "model" | "none";
+  match: {
+    storyId: string;
+    claim: string;
+    claimLang: Lang;
+    verdict: VerdictBrief | null;
+    relation: WatchedRelation;
+    /** The words that made it a denial or a question. */
+    cue: string | null;
+    /** The watched post it matched. */
+    matchedText: string;
+    origin: StorySummary["origin"];
+  } | null;
+  /** With no match: a watched story that names the same places, when the meaning was not compared. */
+  near: { storyId: string; claim: string; claimLang: Lang } | null;
+}
 export type { Briefing, BriefingSentence, ForwarderPath, ForwarderHop, MatchResult, MutationOutcome } from "@/engine/hooks";

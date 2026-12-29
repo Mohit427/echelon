@@ -109,7 +109,8 @@ export function StoryView() {
   const selectStep = useWarRoom((s) => s.selectStep);
   const setPlayhead = useWarRoom((s) => s.setPlayhead);
   const replaying = useWarRoom((s) => s.replaying);
-  const verdict = useWarRoom((s) => s.analysis?.stories.find((x) => x.id === s.storyId)?.verdict);
+  const summary = useWarRoom((s) => s.analysis?.stories.find((x) => x.id === s.storyId));
+  const verdict = summary?.verdict;
   const posts = useMemo(() => new Map(story?.posts.map((p) => [p.id, p])), [story]);
   const accounts = useWarRoom((s) => s.accounts);
   // The story's own checks and its replay through time, loaded when the journey tab opens.
@@ -134,6 +135,7 @@ export function StoryView() {
   if (!story) return <div className="h-full" aria-busy="true" />;
   const j = story.journey;
   const root = posts.get(j.rootPostId)!;
+  const claim = summary?.claim ?? root.text;
 
   return (
     <article aria-labelledby="claim-h" className="h-full overflow-y-auto overscroll-contain">
@@ -141,9 +143,14 @@ export function StoryView() {
         <UploadNotice />
         <header>
           <div className="h-7">{verdict && !replaying && <VerdictChip v={verdict} />}</div>
-          <h1 id="claim-h" lang={root.lang} className="mt-3 text-balance font-display text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-[1.2] text-text">
-            {root.text || "An image shared without a caption"}
+          <h1 id="claim-h" lang={summary?.claimLang ?? root.lang} className="mt-3 text-balance font-display text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-[1.2] text-text">
+            {claim || "An image shared without a caption"}
           </h1>
+          {summary?.origin && (
+            <p className="mt-2 max-w-[68ch] text-[14px] leading-relaxed text-dim">
+              It began as: <span lang={summary.origin.lang}>“{summary.origin.text}”</span> A later version changed what it says.
+            </p>
+          )}
           <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-dim">{storySentence(j)}</p>
           <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
             <Fact label="Posts" value={nf.format(j.posts)} />
@@ -215,7 +222,7 @@ export function StoryView() {
 
             <section aria-labelledby="journey-h" className="mt-10">
               <h2 id="journey-h" className="font-display text-[17px] font-medium text-text">
-                Journey from patient zero
+                Journey from the first post
               </h2>
               <p className="mb-4 mt-1 text-[13px] text-dim">
                 Each row is a version of the story on one app, placed under the post it came from.{" "}

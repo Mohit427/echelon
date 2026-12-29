@@ -25,7 +25,7 @@ export function Forwarder() {
     const feed = stories.filter((s) => !s.fromUpload);
     const pick = (re: RegExp) => feed.find((s) => re.test(s.claim));
     const authentic = feed.find((s) => s.verdict?.label === "likely_authentic" && !s.verdict.abstained);
-    const list = [pick(/tablet/i), pick(/Water Board/i), pick(/fishing boats/i), authentic].filter((s, i, a): s is NonNullable<typeof s> => !!s && a.indexOf(s) === i);
+    const list = [pick(/tablet/i), pick(/Water Board/i), pick(/fishing boats|fishermen/i), authentic].filter((s, i, a): s is NonNullable<typeof s> => !!s && a.indexOf(s) === i);
     return list.length ? list : feed.slice(0, 4);
   }, [stories]);
 
@@ -96,7 +96,7 @@ export function Forwarder() {
   const caughtNow = !!last && catchHop === last.hop;
   const caughtBefore = !!last && catchHop !== null && catchHop < last.hop;
   // The text as it reads in this group: the latest real change carried along the path so far.
-  const textNow = [...hops].reverse().find((h) => h.change)?.change?.text ?? story.claim;
+  const textNow = [...hops].reverse().find((h) => h.change)?.change?.text ?? story.origin?.text ?? story.claim;
   const remaining = RELAY_GROUPS.filter((g) => !chosen.includes(g.id));
   const reached = last?.totalReach ?? 0;
   const ahead = catchHop ? hops.filter((h) => h.hop >= catchHop).reduce((n, h) => n + h.reach, 0) : 0;

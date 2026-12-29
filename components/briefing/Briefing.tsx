@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ImagePlus, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, LayoutDashboard } from "lucide-react";
 import { Sparks } from "@/components/fx/Sparks";
 import { HowChecked } from "@/components/shell/HowChecked";
 import { Coverage } from "@/components/briefing/Coverage";
@@ -17,7 +17,7 @@ import type { Briefing as BriefingData, StoryTimeline } from "@/workers/protocol
 
 const BUCKET = 5 * 60_000;
 
-/** The War Room as a morning briefing: three sentences first, the raw data one click away. */
+/** The first page as a morning briefing: three sentences first, the raw data one click away. */
 export function Briefing() {
   const analysis = useWarRoom((s) => s.analysis);
   const t = useClock((s) => s.t);
@@ -131,7 +131,11 @@ export function Briefing() {
           </p>
         )}
         {brief && brief.sentences[0]?.storyId && (
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href={`/case/${brief.sentences[0].storyId}`} className="inline-flex items-center gap-1.5 rounded-lg bg-acid px-3 py-1.5 text-[13px] font-semibold text-void hover:brightness-110">
+              Open the top story
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
             <HowChecked storyId={brief.sentences[0].storyId} />
           </div>
         )}

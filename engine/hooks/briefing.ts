@@ -102,7 +102,7 @@ function urgency(x: StoryNow): number {
   return sev * x.misleading * (1 + x.recent / 30);
 }
 
-function sentenceFor(x: StoryNow, campaigns: number): string {
+function sentenceFor(x: StoryNow, campaigns: number, busiest: boolean): string {
   const claim = `“${shortClaim(x.s.claim)}”`;
   const jump =
     x.platforms.length >= 2
@@ -112,8 +112,8 @@ function sentenceFor(x: StoryNow, campaigns: number): string {
   switch (x.label) {
     case "coordinated_campaign":
       return campaigns > 1
-        ? `${campaigns} coordinated campaigns are running. The loudest is pushing ${claim}.${jump} Act now.`
-        : `One coordinated campaign is pushing ${claim}.${jump} Act now.`;
+        ? `${campaigns} coordinated campaigns are running. ${busiest ? "The most active in the last half hour" : "The most urgent"} is pushing ${claim}.${jump}`
+        : `One coordinated campaign is pushing ${claim}.${jump}`;
     case "manipulated_media":
       return `An edited ${x.s.hasMedia ? "photo" : "post"} is behind ${claim}. ${versions}.`;
     case "synthetic_media":
@@ -139,15 +139,17 @@ export function buildBriefing(stories: BriefingStory[], now: number): Briefing {
     .sort((a, b) => urgency(b) - urgency(a) || b.posts - a.posts || a.s.id.localeCompare(b.s.id));
 
   const sentences: BriefingSentence[] = [];
+  // Says what the ranking means: a campaign with few posts can lead because it is the one still growing.
+  const busiest = (x: StoryNow) => x.recent > 0 && live.every((y) => y === x || y.label !== "coordinated_campaign" || y.recent < x.recent);
   const first = ranked[0];
-  if (first) sentences.push({ storyId: first.s.id, label: first.label, text: sentenceFor(first, counts.campaigns) });
+  if (first) sentences.push({ storyId: first.s.id, label: first.label, text: sentenceFor(first, counts.campaigns, busiest(first)) });
   // The second sentence tells a different kind of story than the first, when there is one.
   const second = ranked.find((x) => x !== first && x.label !== first?.label) ?? ranked[1];
-  if (second) sentences.push({ storyId: second.s.id, label: second.label, text: sentenceFor(second, counts.campaigns) });
+  if (second) sentences.push({ storyId: second.s.id, label: second.label, text: sentenceFor(second, counts.campaigns, busiest(second)) });
   if (!first) {
     // Nothing decided as misleading yet: name the fastest story still being checked.
     const growing = live.filter((x) => !x.decided).sort((a, b) => b.recent - a.recent || b.posts - a.posts)[0];
-    if (growing) sentences.push({ storyId: growing.s.id, label: null, text: sentenceFor(growing, 0) });
+    if (growing) sentences.push({ storyId: growing.s.id, label: null, text: sentenceFor(growing, 0, false) });
   }
 
   const n = counts.stories;

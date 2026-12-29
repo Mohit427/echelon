@@ -146,7 +146,7 @@ export const mediaForensics: AgentRun = {
     // flagged 37% of real photos in a public benchmark and called crops of real photos AI-made.
     log("AI-image detector: none accurate enough yet");
     out.push(notChecked("media_forensics", "ai_image_detector", "No AI-image detector is accurate enough yet: the best open one Echelon tested flagged over a third of real photos and called cropped real photos AI-made, so nothing was checked for AI generation."));
-    out.push(notChecked("media_forensics", "face_swap", "Face-swap detection is not part of this prototype."));
+    out.push(notChecked("media_forensics", "face_swap", "Not run on the watched stories. Images and videos you upload on the Case File page do get a face-swap check."));
     return out;
   },
 };
@@ -228,7 +228,7 @@ export const claimCheck: AgentRun = {
     // names the same places and words as its fake, and must not count as spreading it.
     let spread: Best | null = null;
     let disputed: Best | null = null;
-    const stances = reps.map((p) => ({ p, s: readStance(p.post.text) }));
+    const stances = reps.map((p) => ({ p, s: ctx.stance ?? readStance(p.post.text) }));
     for (const { p, s } of stances) {
       const lex = bm.search(p.post.text);
       ctx.factChecks.forEach((fc, i) => {
@@ -294,7 +294,7 @@ export const claimCheck: AgentRun = {
     }
 
     // Fact-checkers worldwide, for an upload: published reviews found by searching its text.
-    if (ctx.live) out.push(liveEvidence(ctx.live, ctx.posts.find((p) => p.post.id === ctx.live!.postId)?.post.text ?? "", log));
+    if (ctx.live) out.push(liveEvidence(ctx.live, ctx.posts.find((p) => p.post.id === ctx.live!.postId)?.post.text ?? "", log, ctx.stance));
 
     // A date that changed between versions of the same story.
     const dated = ctx.journey.steps.filter((s) => s.via.kind === "change" && s.via.labels.includes("date_edit"));
@@ -321,7 +321,7 @@ export const claimCheck: AgentRun = {
   },
 };
 
-function liveEvidence(live: NonNullable<StoryContext["live"]>, text: string, log: (l: string) => void): Evidence {
+function liveEvidence(live: NonNullable<StoryContext["live"]>, text: string, log: (l: string) => void, stance?: StanceReading): Evidence {
   if (live.status !== "ok") {
     log(`fact-checkers worldwide: not searched (${live.note ?? live.status})`);
     return notChecked("claim_check", "live_fact_check", live.note ?? "The live fact-check search did not run.");
@@ -346,7 +346,7 @@ function liveEvidence(live: NonNullable<StoryContext["live"]>, text: string, log
       postIds: [],
     });
   }
-  const s = readStance(text);
+  const s = stance ?? readStance(text);
   const refutes = s.stance === "refutes";
   const agrees = (b.verdict === "true") !== refutes;
   const base = Math.min(0.9, 0.4 + 0.5 * b.relevance) * (b.verdict === "misleading" ? 0.8 : 1) * (s.stance === "discusses" ? 0.5 : 1);
@@ -385,7 +385,7 @@ export const sourceReputation: AgentRun = {
       out.push(notChecked("source_reputation", "patient_zero", "This post is your upload, which has no account history to weigh."));
     } else {
       const years = (ctx.simStart - Date.parse(acct.createdAt)) / (365 * DAY);
-      log(`patient zero: @${acct.handle}, ${acct.verified ? "verified, " : ""}${years >= 1 ? `${Math.floor(years)} y old` : `${Math.round(years * 365)} days old`}`);
+      log(`first post: @${acct.handle}, ${acct.verified ? "verified, " : ""}${years >= 1 ? `${Math.floor(years)} y old` : `${Math.round(years * 365)} days old`}`);
       const trusted = acct.verified && years >= 1;
       const fresh = years * 365 < 30;
       out.push(

@@ -57,7 +57,7 @@ export function Coverage() {
     <section aria-labelledby="coverage-h" className="mt-[min(3rem,5vh)] border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id="coverage-h" className="font-display text-[17px] font-medium text-text">
-          What the watch loop read
+          What Echelon read this morning
         </h2>
         <p className="text-[13px] text-dim">
           {c.source}, {c.stepMinutes} simulated minutes per read.
