@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Platform } from "@/engine/contracts";
 import { InspectReport } from "@/components/inspect/InspectReport";
-import { inspect, type InspectReport as Report } from "@/lib/inspect/client";
+import { checkWords, compareMeaning, inspect, type InspectReport as Report } from "@/lib/inspect/client";
 import { useCaseDrop } from "@/lib/caseDrop";
 import { VERDICT } from "@/lib/verdict";
 import { useWarRoom } from "@/lib/warRoom";
@@ -25,16 +25,17 @@ export function CaseIndex() {
   const trace = async () => {
     if (!last) return;
     setTracing(true);
-    const r = await drop(last);
+    // A picture with a message is placed by its words as well as its look.
+    const r = await drop({ ...last, text: last.text || (report?.ocr?.status === "ok" ? report.ocr.text.replace(/\s+/g, " ").trim() : "") });
     setTracing(false);
     if (r) router.push(`/case/${r.storyId}`);
   };
   const ordered = [...stories].sort((a, b) => Number(b.fromUpload) - Number(a.fromUpload) || b.posts - a.posts);
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[1100px] px-6 pb-16 pt-10">
+      <div className="mx-auto max-w-[1100px] px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         {report ? (
-          <InspectReport report={report} onReset={() => setReport(null)} onTrace={() => void trace()} tracing={tracing} />
+          <InspectReport report={report} onReset={() => setReport(null)} onWords={(w) => void checkWords(report, w, setReport)} onCompare={(from) => void compareMeaning(report, from, (from === "image" ? report.ocr?.text : from === "video" ? report.transcript?.text : report.input.text) ?? "", setReport)} onTrace={() => void trace()} tracing={tracing} />
         ) : (
           <DropZone big onInspect={run} onResult={(r) => router.push(`/case/${r.storyId}`)} onBatch={(b) => router.push(`/case/${b.stories[0].storyId}`)} className="mx-auto max-w-[760px] shadow-[0_0_80px_-30px_var(--acid)]" />
         )}

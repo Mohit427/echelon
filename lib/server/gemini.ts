@@ -28,7 +28,7 @@ async function generate(body: unknown, timeoutMs: number): Promise<Raw> {
   });
   const j = (await res.json().catch(() => ({}))) as Raw;
   // A free key can have a text quota and no Google Search quota.
-  if (res.status === 429) throw new Error("this Gemini key has no quota left for it");
+  if (res.status === 429) throw new Error("no web search quota left");
   if (!res.ok) throw new Error(`Gemini ${res.status}${j.error?.message ? `: ${j.error.message.slice(0, 160)}` : ""}`);
   return j;
 }

@@ -40,15 +40,15 @@ export async function POST(req: Request) {
   const transcript: Promise<TranscriptInspection> = !sound
     ? Promise.resolve({ status: "not_checked", text: null, note: "The video has no sound track this browser could read." })
     : !hasGemini()
-      ? Promise.resolve({ status: "not_checked", text: null, note: "Transcription is not set up on this server (no Gemini key)." })
+      ? Promise.resolve({ status: "not_checked", text: null, note: "Turning speech into text is not available on this server." })
       : transcribe(sound).then(
           (text) => ({ status: "ok" as const, text, note: text ? null : "No speech was heard." }),
-          (e) => ({ status: "not_checked" as const, text: null, note: `Transcription failed (${(e as Error).message}).` }),
+          (e) => ({ status: "not_checked" as const, text: null, note: `Turning speech into text did not work this time.` }),
         );
 
   let inspection: VideoInspection;
   if (!hasSightengine()) {
-    const n = "The video detector is not set up on this server (no Sightengine key).";
+    const n = "The video check is not available on this server.";
     inspection = { kind: "video", frames: [], aiGenerated: no(n), deepfake: no(n), voiceClone: { ...no(n), segments: [] }, mode: "keyframes", provider: null };
   } else {
     const scored: FrameScore[] = [];

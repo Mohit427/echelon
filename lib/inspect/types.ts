@@ -77,6 +77,10 @@ export interface TextInspection {
   /** Published fact-checks found by Google Fact Check Tools. */
   factChecks: { claim: string; publisher: string; rating: string; url: string }[];
   provider: "gemini" | null;
+  /** True when published fact-checks were searched and answered. */
+  factCheckSearched?: boolean;
+  /** The outside services this text was sent to. */
+  sentTo?: string[];
 }
 
 export interface TranscriptInspection {

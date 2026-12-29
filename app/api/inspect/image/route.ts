@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (!(file instanceof Blob)) return json(req, { error: "Send the image as form field 'media'." }, { status: 400 });
   if (file.size > MAX) return json(req, { error: "The image must be under 4.4 MB (the page shrinks larger ones first)." }, { status: 413 });
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return json(req, { error: "That is not a JPEG, PNG or WebP image." }, { status: 415 });
-  if (!hasSightengine()) return json(req, off("The image detector is not set up on this server (no Sightengine key)."));
+  if (!hasSightengine()) return json(req, off("The image check is not available on this server."));
 
   const key = sha256(new Uint8Array(await file.arrayBuffer()));
   const hit = cache.get(key);

@@ -26,7 +26,8 @@ export async function POST(req: Request) {
 
   const [grounded, published] = await Promise.all([
     hasGemini() ? checkClaims(text).catch((e: Error) => e) : Promise.resolve(null),
-    hasFactCheck() ? searchFactChecks(text).catch(() => null) : Promise.resolve(null),
+    // A search where every query failed found nothing out, which is not the same as finding no fact-check.
+    hasFactCheck() ? searchFactChecks(text).then((r) => (r.problems.length >= r.queries.length && !r.matches.length ? null : r)).catch(() => null) : Promise.resolve(null),
   ]);
   const factChecks = published
     ? relevantChecks({ text, embedding: null }, published.matches)
@@ -35,10 +36,12 @@ export async function POST(req: Request) {
         .map((m) => ({ claim: m.claim, publisher: m.publisher, rating: m.rating, url: m.url }))
     : [];
   const ok = grounded && !(grounded instanceof Error);
+  // The reason is for whoever runs the server, not for the person who pasted a message.
+  if (grounded instanceof Error) console.warn(`Claim check did not run: ${grounded.message}`);
   const out: TextInspection = {
     kind: "text",
     status: ok ? "ok" : "not_checked",
-    note: grounded === null ? "The claim checker is not set up on this server (no Gemini key)." : grounded instanceof Error ? `Claims were not checked against web search (${grounded.message}). Published fact-checks were still searched.` : null,
+    note: ok ? null : "The wider web search was not available just now, so news sites were not checked.",
     lang: ok ? grounded.lang : null,
     claims: ok ? grounded.claims : [],
     summary: ok ? grounded.summary : null,
@@ -46,6 +49,8 @@ export async function POST(req: Request) {
     sources: ok ? grounded.sources : [],
     factChecks,
     provider: ok ? "gemini" : null,
+    factCheckSearched: published !== null,
+    sentTo: [hasGemini() ? "Google Gemini (web search)" : null, hasFactCheck() ? "Google Fact Check Tools" : null].filter((s): s is string => s !== null),
   };
   if (ok) cache.set(key, out);
   return json(req, out);

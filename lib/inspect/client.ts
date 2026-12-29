@@ -5,6 +5,9 @@
  */
 import type { ImageInspection, TextInspection, TranscriptInspection, VideoInspection } from "./types";
 import { readMetadata, type MetadataReading } from "./metadata";
+import { readWords, type OcrReading } from "./ocr";
+import { lookUp, type WatchedCheck, type WordsFrom } from "./watched";
+import { getEngine } from "@/lib/engineClient";
 
 export interface InspectReport {
   id: string;
@@ -18,6 +21,12 @@ export interface InspectReport {
   text?: TextInspection;
   transcript?: TranscriptInspection;
   spoken?: TextInspection;
+  /** What the watched stories say about the words, by where the words came from. */
+  watched?: WatchedCheck;
+  /** The words read in an uploaded image. */
+  ocr?: OcrReading;
+  /** The checks run on those words. */
+  written?: TextInspection;
   /** Steps still running, by name. */
   pending: string[];
   errors: string[];
@@ -45,15 +54,13 @@ async function post<T>(url: string, body: FormData | object): Promise<T> {
   return j;
 }
 
-export async function inspect(input: { text: string; file: File | null }, update: (r: InspectReport) => void): Promise<InspectReport> {
-  const kind = input.file ? (input.file.type.startsWith("video/") ? "video" : "image") : null;
-  let r: InspectReport = {
-    id: `I-${Date.now().toString(36)}`,
-    startedAt: Date.now(),
-    input: { text: input.text, fileName: input.file?.name ?? null, fileType: kind, preview: input.file ? URL.createObjectURL(input.file) : null, duration: null },
-    pending: [],
-    errors: [],
-  };
+type Field = "text" | "spoken" | "written";
+const FROM: Record<Field, WordsFrom> = { text: "text", spoken: "video", written: "image" };
+const NAME: Record<Field, string> = { text: "Checking the claims", spoken: "Checking what is said", written: "Checking the words in the image" };
+
+/** Holds one report while steps run on it side by side, and hands every change to the page. */
+function runner(start: InspectReport, update: (r: InspectReport) => void) {
+  let r = start;
   const set = (p: Partial<InspectReport>) => update((r = { ...r, ...p }));
   const step = async (name: string, run: () => Promise<void>) => {
     set({ pending: [...r.pending, name] });
@@ -65,13 +72,56 @@ export async function inspect(input: { text: string; file: File | null }, update
       set({ pending: r.pending.filter((p) => p !== name) });
     }
   };
-  const checkText = (text: string, field: "text" | "spoken") => step(field === "text" ? "Checking the claims" : "Checking what is said", async () => set({ [field]: await post<TextInspection>("/api/inspect/text", { text: text.slice(0, 4000) }) }));
+  /** The watched stories first (in this browser), and published fact-checks and the web alongside. */
+  const checkText = (text: string, field: Field) =>
+    Promise.all([
+      step("Comparing with the stories Echelon is watching", async () => {
+        const answer = await lookUp(text, (t) => getEngine().lookup(t));
+        set({ watched: { ...r.watched, [FROM[field]]: answer } });
+      }),
+      step(NAME[field], async () => set({ [field]: await post<TextInspection>("/api/inspect/text", { text: text.slice(0, 4000) }) })),
+    ]).then(() => {});
+  return { now: () => r, set, step, checkText };
+}
+
+/** Runs the checks again on the image's words, after the person corrected or typed them. */
+export async function checkWords(report: InspectReport, words: string, update: (r: InspectReport) => void) {
+  const { set, checkText } = runner({ ...report, errors: [] }, update);
+  set({ ocr: { status: "ok", text: words, confidence: 100, edited: true }, written: undefined, watched: { ...report.watched, image: undefined } });
+  await checkText(words, "written");
+}
+
+/** Compares by meaning too, which downloads the meaning model the first time. */
+export async function compareMeaning(report: InspectReport, from: WordsFrom, words: string, update: (r: InspectReport) => void) {
+  const { set, step, now } = runner({ ...report, errors: [] }, update);
+  await step("Comparing the meaning (one download, about 110 MB)", async () => {
+    const answer = await lookUp(words, (t) => getEngine().lookup(t, true));
+    set({ watched: { ...now().watched, [from]: answer } });
+  });
+}
+
+export async function inspect(input: { text: string; file: File | null }, update: (r: InspectReport) => void): Promise<InspectReport> {
+  const kind = input.file ? (input.file.type.startsWith("video/") ? "video" : "image") : null;
+  const { now, set, step, checkText } = runner({
+    id: `I-${Date.now().toString(36)}`,
+    startedAt: Date.now(),
+    input: { text: input.text, fileName: input.file?.name ?? null, fileType: kind, preview: input.file ? URL.createObjectURL(input.file) : null, duration: null },
+    pending: [],
+    errors: [],
+  }, update);
 
   const jobs: Promise<void>[] = [];
   if (input.text.trim()) jobs.push(checkText(input.text.trim(), "text"));
 
   if (kind === "image") {
     const file = input.file!;
+    jobs.push(
+      step("Reading the words in the image", async () => {
+        const ocr = await readWords(file);
+        set({ ocr });
+        if (ocr.status === "ok") await checkText(ocr.text, "written");
+      }),
+    );
     jobs.push(step("Reading the file's metadata", async () => set({ metadata: await readMetadata(file) })));
     jobs.push(
       step("Looking for AI generation and face swaps", async () => {
@@ -91,7 +141,7 @@ export async function inspect(input: { text: string; file: File | null }, update
         const seconds = await videoDuration(file);
         if (seconds > VIDEO_LIMITS.seconds) throw new Error(`the video is ${Math.round(seconds)} seconds long; the limit is 60`);
         const v = await readVideo(file);
-        set({ input: { ...r.input, duration: v.duration }, keyframes: v.frames.map((f, i) => ({ t: i, src: URL.createObjectURL(f) })) });
+        set({ input: { ...now().input, duration: v.duration }, keyframes: v.frames.map((f, i) => ({ t: i, src: URL.createObjectURL(f) })) });
         await step("Scoring frames for deepfakes and AI generation, and the voice", async () => {
           const form = new FormData();
           const audio = v.audio && v.audio.size < 2.5 * 1024 * 1024 ? v.audio : null;
@@ -111,5 +161,5 @@ export async function inspect(input: { text: string; file: File | null }, update
     );
   }
   await Promise.all(jobs);
-  return r;
+  return now();
 }

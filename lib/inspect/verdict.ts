@@ -5,9 +5,10 @@
 import { ratingOf } from "@/engine/claims/live";
 import { THRESHOLDS, type ClaimVerdict, type Score, type TextInspection } from "./types";
 import type { InspectReport } from "./client";
+import { bestMatch, type WatchedMatch, type WordsFrom } from "./watched";
 
 export type Severity = "fake" | "suspect" | "clean" | "unknown";
-export type Call = "ai_generated" | "deepfake" | "voice_clone" | "false_claim" | "misleading" | "possibly_ai" | "no_signs" | "claims_hold" | "unverified" | "not_checked";
+export type Call = "known_story" | "words_unread" | "ai_generated" | "deepfake" | "voice_clone" | "false_claim" | "misleading" | "possibly_ai" | "no_signs" | "claims_hold" | "unverified" | "not_checked";
 
 export interface Finding {
   id: string;
@@ -30,9 +31,13 @@ export interface ReportCall {
   line: string;
   findings: Finding[];
   notChecked: { check: string; why: string }[];
+  /** The watched story the words belong to, whatever the call rests on. */
+  story: { from: WordsFrom; match: WatchedMatch; line: string } | null;
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+/** Findings about what the words claim, as opposed to how the media looks. */
+const CLAIM = /^(?:[csw]\d|fc)/;
 const RANK: Record<Severity, number> = { fake: 3, suspect: 2, clean: 1, unknown: 0 };
 
 function scoreFinding(id: string, check: string, s: Score | undefined, threshold: number, by: string, words: { hi: string; mid?: string; lo: string }, possible?: number): Finding | null {
@@ -82,10 +87,10 @@ export function readReport(r: InspectReport): ReportCall {
   }
   if (r.transcript?.status === "not_checked") notChecked.push({ check: "What is said in the video", why: r.transcript.note ?? "It could not be transcribed." });
 
-  f.push(...claimFindings(r.text, "c", "Claim"), ...claimFindings(r.spoken, "s", "Said in the video"));
+  f.push(...claimFindings(r.text, "c", "Claim"), ...claimFindings(r.spoken, "s", "Said in the video"), ...claimFindings(r.written, "w", "Written in the image"));
   const rated = { false: "fake", misleading: "suspect", true: "clean" } as const;
-  for (const [from, t] of [r.text, r.spoken].entries()) {
-    if (t && t.status === "not_checked") notChecked.push({ check: "Claims against news sources", why: t.note ?? "It could not run." });
+  for (const [from, t] of [r.text, r.spoken, r.written].entries()) {
+    if (t && t.status === "not_checked" && !notChecked.some((n) => n.check === "Claims against news sources")) notChecked.push({ check: "Claims against news sources", why: t.note ?? "It could not run." });
     for (const [i, fc] of (t?.factChecks ?? []).entries()) {
       const rating = ratingOf(fc.rating);
       f.push({ id: `fc${from}-${i}`, check: `Published fact-check by ${fc.publisher}`, reading: `Rated “${fc.rating}”: ${fc.claim}`, severity: rating ? rated[rating] : "unknown", score: null, threshold: null, by: "Google Fact Check Tools" });
@@ -95,38 +100,64 @@ export function readReport(r: InspectReport): ReportCall {
   f.sort((a, b) => RANK[b.severity] - RANK[a.severity] || (b.score ?? 0) - (a.score ?? 0));
   const top = f[0];
   const has = (id: string, sev: Severity = "fake") => f.find((x) => (x.id === id || x.id.startsWith(id)) && x.severity === sev);
+  const story = bestMatch(r.watched);
+  const texts = [r.text, r.spoken, r.written].filter((t): t is TextInspection => !!t);
+  const compared = Math.max(0, ...Object.values(r.watched ?? {}).map((a) => a?.compared ?? 0));
+  const factChecked = texts.some((t) => t.factCheckSearched);
+  const hasWords = r.ocr?.status === "ok" || (!!r.input.text && r.input.fileType !== null);
   let call: Call;
-  if (has("meta") || has("ai") || has("vai")) call = "ai_generated";
+  // A watched story's own verdict comes first when the words repeat it: it rests on far more than this one upload.
+  if (story?.reading.carries === "fake" || story?.reading.carries === "misleading") call = "known_story";
+  else if (has("meta") || has("ai") || has("vai")) call = "ai_generated";
   else if (has("df") || has("vdf")) call = "deepfake";
   else if (has("voice")) call = "voice_clone";
-  else if (has("c") || has("s") || has("fc")) call = "false_claim";
-  else if (has("c", "suspect") || has("s", "suspect")) call = "misleading";
+  else if (has("c") || has("s") || has("w") || has("fc")) call = "false_claim";
+  else if (has("c", "suspect") || has("s", "suspect") || has("w", "suspect") || has("fc", "suspect")) call = "misleading";
+  else if (story) call = "known_story";
   else if (has("ai", "suspect") || has("vai", "suspect")) call = "possibly_ai";
   // An unproven claim is not cleared just because the picture around it looks untouched.
-  else if (f.some((x) => /^[cs]\d/.test(x.id) && x.severity === "unknown")) call = "unverified";
-  else if (f.some((x) => x.severity === "clean")) call = f.some((x) => x.id.startsWith("c") || x.id.startsWith("s")) && f.filter((x) => x.id.startsWith("c") || x.id.startsWith("s")).every((x) => x.severity === "clean") ? "claims_hold" : "no_signs";
-  else if (f.length) call = "unverified";
+  else if (f.some((x) => /^[csw]\d/.test(x.id) && x.severity === "unknown")) call = "unverified";
+  else if (f.some((x) => CLAIM.test(x.id)) && f.filter((x) => CLAIM.test(x.id)).every((x) => x.severity === "clean")) call = "claims_hold";
+  // Words nobody could read, and words nothing was found about, are never answered with what the picture looks like.
+  else if (r.ocr?.status === "failed" && !r.input.text) call = "words_unread";
+  else if (hasWords) call = "unverified";
+  else if (f.some((x) => x.severity === "clean")) call = "no_signs";
+  else if (f.length || (texts.length && (compared > 0 || factChecked))) call = "unverified";
   else call = "not_checked";
 
+  const picture = f.some((x) => /^v?(ai|df)$/.test(x.id) && x.severity === "clean") ? " The picture itself shows no sign of AI or a face swap, but that says nothing about whether its message is true." : "";
+  const searched = [compared ? `the ${compared} stories it is watching` : null, factChecked ? "published fact-checks" : null, texts.some((t) => t.status === "ok") ? "the web" : null].filter(Boolean);
+  const list = searched.length > 1 ? `${searched.slice(0, -1).join(", ")} and ${searched[searched.length - 1]}` : searched[0];
+  const webDown = texts.some((t) => t.status === "not_checked");
+  const unproven = list
+    ? `Echelon looked in ${list} and found nothing that settles it.${webDown ? " The wider web search was not available just now." : ""} That does not make it true or false: treat it as unproven, and don't forward it until a source you trust confirms it.${picture}`
+    : `No reliable source confirms or denies it yet. Treat it as unproven and don't forward it until it is.${picture}`;
+
   const TEXT: Record<Call, { h: string; sev: Severity }> = {
+    known_story: { h: story?.reading.headline ?? "", sev: story?.reading.severity ?? "unknown" },
+    words_unread: { h: "The words in this image were not checked", sev: "unknown" },
     ai_generated: { h: "Likely AI-generated", sev: "fake" },
     deepfake: { h: "Likely a deepfake", sev: "fake" },
     voice_clone: { h: "Likely a cloned voice", sev: "fake" },
     false_claim: { h: "Likely false", sev: "fake" },
     misleading: { h: "Misleading", sev: "suspect" },
     possibly_ai: { h: "Possibly AI-made", sev: "suspect" },
-    no_signs: { h: "No signs of manipulation found", sev: "clean" },
+    no_signs: { h: "No sign of AI or a face swap", sev: "clean" },
     claims_hold: { h: "The claims check out", sev: "clean" },
-    unverified: { h: "Can't confirm it either way", sev: "unknown" },
+    unverified: { h: "Unproven: nothing settles it yet", sev: "unknown" },
     not_checked: { h: "Nothing could be checked", sev: "unknown" },
   };
   const line =
     call === "not_checked"
       ? notChecked[0]?.why ?? "No check could run on this upload."
       : call === "unverified"
-        ? "No reliable source confirms or denies it yet. Treat it as unproven and don't forward it until it is."
-        : call === "no_signs"
-        ? "The checks that ran found nothing wrong. That is not proof it is genuine: a skilled fake can pass them."
-        : (top?.reading ?? "");
-  return { call, severity: TEXT[call].sev, headline: TEXT[call].h, line, findings: f, notChecked };
+        ? unproven
+        : call === "known_story"
+          ? story!.reading.line
+          : call === "words_unread"
+            ? `Echelon could not read them, so nothing is known about what they say. Type or paste the message below to check it.${picture}`
+            : call === "no_signs"
+              ? `The checks that ran found nothing wrong. That is not proof it is genuine: a skilled fake can pass them.${r.ocr?.status === "empty" ? " No words were found in the image; if it has a message, type it below to check it." : ""}`
+              : (top?.reading ?? "");
+  return { call, severity: TEXT[call].sev, headline: TEXT[call].h, line, findings: f, notChecked, story: story && { from: story.from, match: story.match, line: story.reading.line } };
 }

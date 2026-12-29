@@ -3,7 +3,10 @@ import { ArrowUpRight, Ban, Loader2, RotateCcw, Route } from "lucide-react";
 import type { InspectReport as Report } from "@/lib/inspect/client";
 import { readReport, type Finding, type Severity } from "@/lib/inspect/verdict";
 import { THRESHOLDS } from "@/lib/inspect/types";
+import type { WordsFrom } from "@/lib/inspect/watched";
 import { cn } from "@/lib/utils";
+import { WatchedPanel } from "./WatchedPanel";
+import { WordsPanel } from "./WordsPanel";
 
 const TONE: Record<Severity, { text: string; bar: string; ring: string }> = {
   fake: { text: "text-blood-text", bar: "bg-blood", ring: "ring-blood/50" },
@@ -97,17 +100,40 @@ function FrameStrip({ report }: { report: Report }) {
   );
 }
 
-export function InspectReport({ report, onReset, onTrace, tracing }: { report: Report; onReset: () => void; onTrace?: () => void; tracing?: boolean }) {
+export function InspectReport({
+  report,
+  onReset,
+  onTrace,
+  tracing,
+  onWords,
+  onCompare,
+}: {
+  report: Report;
+  onReset: () => void;
+  onTrace?: () => void;
+  tracing?: boolean;
+  /** Checks the image's words again, as corrected. */
+  onWords?: (words: string) => void;
+  /** Compares by meaning, which downloads the model. */
+  onCompare?: (from: WordsFrom) => void;
+}) {
   const r = readReport(report);
   const running = report.pending.length > 0;
   const t = TONE[running ? "unknown" : r.severity];
   const claimSources = (f: Finding) => {
-    const src = f.id.startsWith("s") ? report.spoken : report.text;
+    const src = f.id.startsWith("s") ? report.spoken : f.id.startsWith("w") ? report.written : report.text;
     const i = Number(f.id.replace(/^\D+/, ""));
-    const c = f.id.startsWith("c") || f.id.startsWith("s") ? src?.claims[i] : undefined;
+    const c = /^[csw]\d/.test(f.id) ? src?.claims[i] : undefined;
     return c ? c.sourceIds.map((j) => src!.sources[j]).filter(Boolean) : undefined;
   };
-  const sentTo = [report.image || report.video ? "Sightengine (image and video checks)" : null, report.text?.provider || report.spoken?.provider || report.transcript?.status === "ok" ? "Google Gemini (claims and speech)" : null].filter(Boolean);
+  // Every outside service that was given something, whether or not it answered.
+  const texts = [report.text, report.spoken, report.written].filter((x) => !!x);
+  const media = report.input.fileType === "image" ? "the picture" : "still frames and the sound";
+  const sentTo = [
+    report.image?.provider || report.video?.provider ? `${media} to Sightengine` : null,
+    report.transcript?.status === "ok" ? "the sound to Google Gemini" : null,
+    texts.some((x) => x.sentTo?.length) ? `the words to ${[...new Set(texts.flatMap((x) => x.sentTo ?? []))].join(" and ")}` : null,
+  ].filter((s): s is string => s !== null);
 
   return (
     <section aria-labelledby="report-h" aria-busy={running} className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -147,6 +173,8 @@ export function InspectReport({ report, onReset, onTrace, tracing }: { report: R
           {running ? "Checking…" : r.headline}
         </h2>
         {!running && <p className="mt-3 max-w-[60ch] text-[16px] leading-relaxed text-text">{r.line}</p>}
+        {!running && <WatchedPanel report={report} story={r.story} onCompare={onCompare} />}
+        {!running && report.ocr && onWords && <WordsPanel key={report.ocr.text} ocr={report.ocr} busy={running} onCheck={onWords} />}
         {!running && report.text?.summary && <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-dim">{report.text.summary}</p>}
 
         {running && (
@@ -215,7 +243,7 @@ export function InspectReport({ report, onReset, onTrace, tracing }: { report: R
             )}
           </div>
         )}
-        {sentTo.length > 0 && <p className="mt-4 text-[12px] leading-relaxed text-faint">For these checks your upload was sent to {sentTo.join(" and ")}. Nothing else leaves this browser.</p>}
+        {sentTo.length > 0 && <p className="mt-4 text-[12px] leading-relaxed text-faint">For these checks, Echelon&apos;s server sent {sentTo.join("; ")}. Comparing with the watched stories{report.ocr ? " and reading the words in the image" : ""} happened in this browser.</p>}
       </div>
     </section>
   );
