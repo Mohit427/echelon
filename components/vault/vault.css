@@ -14,12 +14,21 @@
     system-ui,
     sans-serif;
 }
-body:has(.vault) {
-  background: linear-gradient(#1c1838, #6b4a70 55%, #e79a82) fixed;
+/*
+ * The dusk behind the scene, and cover for the app's film grain (z-index 60). Both belong to .vault, never to
+ * body: Next keeps this page mounted but hidden after you leave it, so a body:has(.vault) rule would follow you
+ * into the app.
+ */
+.vault {
+  z-index: 61;
 }
-/* No film grain here; the scene has its own light. */
-body:has(.vault)::before {
-  display: none;
+.vault::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#1c1838, #6b4a70 55%, #e79a82);
+  pointer-events: none;
 }
 
 /* The scene */
