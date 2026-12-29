@@ -84,6 +84,9 @@ test("a denial does not get the fake's verdict, and an unknown claim is called u
   await expect(page.getByRole("heading", { name: /^Unproven/ })).toBeVisible();
   await expect(page.getByText(/17 stories it is watching and published fact-checks/)).toBeVisible();
   await expect(page.getByText(/quota|gemini|API key/i)).toHaveCount(0);
+  await page.getByRole("button", { name: "Check something else" }).click();
+  await check(page, "Don't use the taps in Kastrel Bay, they put toxic chemicals in the water and officials are hiding it");
+  await expect(page.getByRole("region", { name: "Stories about the same place" })).toContainText("Velmora Water Board");
 });
 
 test("genuine stories show a small chance of misleading, and edited ones headline the edited version", async ({ page }) => {

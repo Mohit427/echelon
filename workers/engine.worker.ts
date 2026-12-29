@@ -792,16 +792,18 @@ ${input.video.transcript}`.trim() : text;
     if (m) {
       const s = summaries.get(m.storyId)!;
       const matchedText = engine.posts.find((p) => p.id === m.matchedPostId)?.text ?? "";
-      return { compared: stories.length, meaning, near: null, match: { storyId: s.id, claim: s.claim, claimLang: s.claimLang, verdict: s.verdict, relation: m.relation, cue: m.cue, matchedText, origin: s.origin } };
+      return { compared: stories.length, meaning, near: [], match: { storyId: s.id, claim: s.claim, claimLang: s.claimLang, verdict: s.verdict, relation: m.relation, cue: m.cue, matchedText, origin: s.origin } };
     }
-    let near: { id: string; names: number; total: number } | null = null;
+    const near: { id: string; names: number; total: number }[] = [];
     for (const s of stories) {
       const r = matchToStory(engine.clusterer, s.state, ep, { hasEmbedding: !!embedding });
       if (r.band !== "unsure") continue;
-      if (!near || r.sharedNames.length > near.names || (r.sharedNames.length === near.names && r.total > near.total)) near = { id: s.id, names: r.sharedNames.length, total: r.total };
+      near.push({ id: s.id, names: r.sharedNames.length, total: r.total });
     }
-    const n = near && summaries.get(near.id);
-    return { compared: stories.length, meaning, match: null, near: n ? { storyId: n.id, claim: n.claim, claimLang: n.claimLang } : null };
+    // Only the ones that share the most names: a place alone cannot say which of them it is, so none is singled out.
+    near.sort((a, b) => b.names - a.names || b.total - a.total);
+    const closest = near.filter((n) => n.names === near[0].names).slice(0, 3).map((n) => summaries.get(n.id)!);
+    return { compared: stories.length, meaning, match: null, near: closest.map((n) => ({ storyId: n.id, claim: n.claim, claimLang: n.claimLang })) };
   },
 
   // ───── Feature-tab layers. Each reads the engine and returns data; none changes engine state. ─────

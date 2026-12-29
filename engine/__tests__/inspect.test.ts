@@ -62,7 +62,7 @@ const FAKE = "Velmora Water Board has found chemical poison in the Kastrel Bay s
 const answer = (relation: "repeats" | "changed" | "original" | "denies" | "asks" | "similar" | null, label: "coordinated_campaign" | "likely_authentic" | "missing_context" = "coordinated_campaign"): WatchedAnswer => ({
   compared: 17,
   meaning: "borrowed",
-  near: null,
+  near: [],
   match: relation && { storyId: "N-045", claim: FAKE, claimLang: "en", verdict: { label, probability: 0.99, abstained: false }, relation, cue: null, matchedText: FAKE, origin: null },
 });
 const noWeb = { kind: "text" as const, status: "not_checked" as const, note: "The wider web search was not available just now, so news sites were not checked.", lang: null, claims: [], summary: null, cues: [], sources: [], factChecks: [], provider: null, factCheckSearched: true };

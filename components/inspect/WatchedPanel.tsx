@@ -34,18 +34,24 @@ export function WatchedPanel({ report, story, onCompare }: { report: InspectRepo
     );
   }
   const near = (["text", "image", "video"] as const).flatMap((from) => {
-    const n = report.watched?.[from]?.near;
-    return n ? [{ from, n }] : [];
+    const list = report.watched?.[from]?.near ?? [];
+    return list.length ? [{ from, list }] : [];
   })[0];
   if (!near) return null;
   return (
-    <section aria-label="A story about the same place" className="mt-6 rounded-2xl bg-ink-900 p-5 ring-1 ring-line">
+    <section aria-label="Stories about the same place" className="mt-6 rounded-2xl bg-ink-900 p-5 ring-1 ring-line">
       <p className="text-[14px] leading-relaxed text-dim">
-        Echelon is watching a story that names the same place or organisation. The wording is different and the meaning was not compared, so it may or may not be the same claim:
+        Echelon is watching {near.list.length === 1 ? "a story that names" : `${near.list.length} stories that name`} the same place or organisation. The wording is different and the meaning was not compared, so yours may or may not be the same claim:
       </p>
-      <p lang={near.n.claimLang} className="mt-1.5 text-[15px] leading-relaxed text-text">
-        {near.n.claim}
-      </p>
+      <ul className="mt-2 space-y-1.5">
+        {near.list.map((n) => (
+          <li key={n.storyId}>
+            <Link href={`/case/${n.storyId}`} lang={n.claimLang} className="text-[15px] leading-relaxed text-text underline decoration-line-strong underline-offset-4 hover:text-acid">
+              {n.claim}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <div className="mt-3 flex flex-wrap gap-2">
         {onCompare && (
           <button type="button" onClick={() => onCompare(near.from)} className="inline-flex items-center gap-1.5 rounded-lg bg-acid px-3.5 py-2 text-[14px] font-semibold text-void hover:brightness-110">
@@ -53,9 +59,6 @@ export function WatchedPanel({ report, story, onCompare }: { report: InspectRepo
             Compare the meaning (one download, about 110 MB)
           </button>
         )}
-        <Link href={`/case/${near.n.storyId}`} className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[14px] text-text ring-1 ring-line-strong hover:ring-acid/60">
-          Read that story
-        </Link>
       </div>
     </section>
   );

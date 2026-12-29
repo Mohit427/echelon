@@ -257,7 +257,7 @@ export interface WatchedAnswer {
     matchedText: string;
     origin: StorySummary["origin"];
   } | null;
-  /** With no match: a watched story that names the same places, when the meaning was not compared. */
-  near: { storyId: string; claim: string; claimLang: Lang } | null;
+  /** With no match: watched stories that name the same places, when the meaning was not compared. At most three. */
+  near: { storyId: string; claim: string; claimLang: Lang }[];
 }
 export type { Briefing, BriefingSentence, ForwarderPath, ForwarderHop, MatchResult, MutationOutcome } from "@/engine/hooks";

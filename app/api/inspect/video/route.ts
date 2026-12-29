@@ -43,7 +43,7 @@ export async function POST(req: Request) {
       ? Promise.resolve({ status: "not_checked", text: null, note: "Turning speech into text is not available on this server." })
       : transcribe(sound).then(
           (text) => ({ status: "ok" as const, text, note: text ? null : "No speech was heard." }),
-          (e) => ({ status: "not_checked" as const, text: null, note: `Turning speech into text did not work this time.` }),
+          () => ({ status: "not_checked" as const, text: null, note: `Turning speech into text did not work this time.` }),
         );
 
   let inspection: VideoInspection;
