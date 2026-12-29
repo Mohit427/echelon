@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// Two tests here failed before this branch: on /case the button became "Check it", and the story is found from the report.
 // The seed demo must work with every hosted service down: block anything that is not this app.
 test.beforeEach(async ({ page }) => {
   await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
@@ -37,7 +38,8 @@ test("Case File, offline: an unrelated item opens a new case file", async ({ pag
   await page.goto("/case");
   await ready(page);
   await page.getByLabel("Text of the forward").fill("Velmora Metro will run extra trains on Monday for the festival.");
-  await page.getByRole("button", { name: "Find its story" }).click();
+  await page.getByRole("button", { name: "Check it" }).click();
+  await page.getByRole("button", { name: "Trace it in the watched feed" }).click();
   await expect(page.getByText("A new case file was born from your item.", { exact: false })).toBeVisible();
 });
 
@@ -75,7 +77,8 @@ test("Case File: a claim real fact-checkers rated false is called fact-checked f
   await page.goto("/case");
   await ready(page);
   await page.getByLabel("Text of the forward").fill("NASA confirms the earth will go dark for six days in December. Forward to everyone!");
-  await page.getByRole("button", { name: "Find its story" }).click();
+  await page.getByRole("button", { name: "Check it" }).click();
+  await page.getByRole("button", { name: "Trace it in the watched feed" }).click();
   await expect(page.getByText("A new case file was born from your item.", { exact: false })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Fact-checked false" })).toBeVisible();
 });

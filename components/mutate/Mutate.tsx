@@ -252,7 +252,7 @@ export function Mutate() {
               </span>
             </div>
             <p className="mt-7 font-mono text-[12px] text-faint tabular">
-              match {Math.round(m.total * 100)}%{m.changes.length ? ` · reads as: ${m.changes.join(", ").replace("_", " ")}` : ""}
+              {m.band === "unsure" ? `match so far ${Math.round(m.total * 100)}%, without the meaning, which counts for half` : `match ${Math.round(m.total * 100)}%`}{m.changes.length ? ` · reads as: ${m.changes.join(", ").replace("_", " ")}` : ""}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {(Object.keys(SIGNAL) as (keyof typeof SIGNAL)[]).map((k) => {

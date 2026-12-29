@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Platform } from "@/engine/contracts";
 import { InspectReport } from "@/components/inspect/InspectReport";
 import { checkWords, compareMeaning, inspect, type InspectReport as Report } from "@/lib/inspect/client";
@@ -18,8 +18,13 @@ export function CaseIndex() {
   const [report, setReport] = useState<Report | null>(null);
   const [last, setLast] = useState<{ text: string; file: File | null; platform: Platform } | null>(null);
   const [tracing, setTracing] = useState(false);
+  const page = useRef<HTMLElement>(null);
+  // The answer replaces the box it was asked in, at the top. Without this the browser holds the list below still
+  // and the answer opens above the screen.
+  const top = () => page.current?.scrollTo({ top: 0 });
   const run = (input: { text: string; file: File | null; platform: Platform }) => {
     setLast(input);
+    top();
     void inspect(input, setReport);
   };
   const trace = async () => {
@@ -32,10 +37,10 @@ export function CaseIndex() {
   };
   const ordered = [...stories].sort((a, b) => Number(b.fromUpload) - Number(a.fromUpload) || b.posts - a.posts);
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto">
+    <main ref={page} className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]">
       <div className="mx-auto max-w-[1100px] px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         {report ? (
-          <InspectReport report={report} onReset={() => setReport(null)} onWords={(w) => void checkWords(report, w, setReport)} onCompare={(from) => void compareMeaning(report, from, (from === "image" ? report.ocr?.text : from === "video" ? report.transcript?.text : report.input.text) ?? "", setReport)} onTrace={() => void trace()} tracing={tracing} />
+          <InspectReport report={report} onReset={() => setReport(null)} onWords={(w) => (top(), void checkWords(report, w, setReport))} onCompare={(from) => (top(), void compareMeaning(report, from, (from === "image" ? report.ocr?.text : from === "video" ? report.transcript?.text : report.input.text) ?? "", setReport))} onTrace={() => void trace()} tracing={tracing} />
         ) : (
           <DropZone big onInspect={run} onResult={(r) => router.push(`/case/${r.storyId}`)} onBatch={(b) => router.push(`/case/${b.stories[0].storyId}`)} className="mx-auto max-w-[760px] shadow-[0_0_80px_-30px_var(--acid)]" />
         )}
