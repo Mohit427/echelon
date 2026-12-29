@@ -168,7 +168,7 @@ export function Mutate() {
               reset();
               router.replace(`/mutate?story=${e.target.value}`);
             }}
-            className="min-w-0 max-w-[480px] flex-1 rounded-lg bg-ink-900 px-3 py-2 text-[14px] text-text ring-1 ring-line"
+            className="w-full min-w-0 rounded-lg sm:w-auto sm:max-w-[480px] sm:flex-1 bg-ink-900 px-3 py-2 text-[14px] text-text ring-1 ring-line"
           >
             {choices.map((s) => (
               <option key={s.id} value={s.id}>

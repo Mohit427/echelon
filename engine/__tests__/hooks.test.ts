@@ -8,7 +8,8 @@ import { matchToStory } from "../hooks/match";
 import { addUrgency, changeDate, changePlace, hindiFromStory, shuffleSentences, swapBrand } from "../hooks/mutations";
 import { buildJourney } from "../lineage/journey";
 import { DEFAULT_CLUSTER_CONFIG, NarrativeClusterer } from "../narratives/cluster";
-import { replayVerdicts } from "../router/timeline";
+import { verifyStory } from "../router/router";
+import { pointOf, replayVerdicts } from "../router/timeline";
 import { EchelonEngine } from "../runtime/engine";
 import { GAZETTEER } from "../../simulator/world";
 import { RELAY_GROUPS } from "../../simulator/groups";
@@ -99,6 +100,7 @@ describe("absorb", () => {
 
 describe("briefing and forwarder on the seed feed", () => {
   const stories: BriefingStory[] = [];
+  const finished: BriefingStory[] = [];
   let simStart = 0;
   let simEnd = 0;
   const forwarder: Record<string, ReturnType<typeof forwarderStory>> = {};
@@ -125,6 +127,8 @@ describe("briefing and forwarder on the seed feed", () => {
       for (const [nid, t] of promotedAt) if (e.clusterer.resolve(nid) === s.id && (spottedT === null || t < spottedT)) spottedT = t;
       const { points, flagged } = await replayVerdicts(members, { storyId: s.id, accounts: e.accounts, simStart, archive, factChecks });
       stories.push(briefingStory(s.id, s.claim, posts, journey, spottedT, points));
+      const r = await verifyStory({ storyId: s.id, posts: members, journey, accounts: e.accounts, simStart, archive, factChecks });
+      finished.push(briefingStory(s.id, s.claim, posts, journey, spottedT, [pointOf(journey.lastT, posts.length, r.verdict, r.evidence)]));
       forwarder[s.id] = forwarderStory(posts, journey, flagged?.t ?? null, flagged?.label ?? null);
     }
   }, 180_000);
@@ -134,6 +138,10 @@ describe("briefing and forwarder on the seed feed", () => {
     expect(b.sentences).toHaveLength(3);
     expect(b.counts.stories).toBe(17);
     expect(b.sentences.map((s) => s.text)).toMatchSnapshot();
+  });
+
+  it("needs no replay once the morning is over", () => {
+    expect(buildBriefing(finished, simEnd)).toEqual(buildBriefing(stories, simEnd));
   });
 
   it("only knows what the engine had seen at the time", () => {

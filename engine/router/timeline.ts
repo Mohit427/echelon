@@ -2,7 +2,7 @@
  * Replays a story's verdict through time: at each step, the agents and the judge
  * see only the posts that existed then. This is how "first flagged at T+N" is computed.
  */
-import type { VerdictLabel } from "../contracts";
+import type { Evidence, Verdict, VerdictLabel } from "../contracts";
 import type { StoryContext } from "../agents/types";
 import { features, misleadingProbability } from "../judge/judge";
 import { buildJourney } from "../lineage/journey";
@@ -16,6 +16,11 @@ export interface TimelinePoint {
   misleading: number;
   label: VerdictLabel;
   abstained: boolean;
+}
+
+/** A finished check as a point on the timeline: what the replay's last step would give for the same posts. */
+export function pointOf(t: number, posts: number, verdict: Pick<Verdict, "label" | "abstained">, evidence: Evidence[]): TimelinePoint {
+  return { t, posts, misleading: misleadingProbability(features(evidence)), label: verdict.label, abstained: verdict.abstained };
 }
 
 export async function replayVerdicts(
@@ -33,7 +38,7 @@ export async function replayVerdicts(
     if (prefix.length >= minPosts) {
       const lin = buildLineage(prefix) ?? { rootId: prefix[0].post.id, edges: [] };
       const r = await verifyStory({ ...base, posts: prefix, journey: buildJourney(lin, prefix.map((p) => p.post)) });
-      points.push({ t, posts: prefix.length, misleading: misleadingProbability(features(r.evidence)), label: r.verdict.label, abstained: r.verdict.abstained });
+      points.push(pointOf(t, prefix.length, r.verdict, r.evidence));
     }
     if (t >= last) break;
   }

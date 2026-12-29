@@ -17,7 +17,7 @@ import { EntityLinker, type GazetteerEntry } from "@/engine/narratives/entities"
 import type { ImageFeature } from "@/engine/narratives/features";
 import { checkVersion, citySources, indexStory, type CityCheck, type CityIndex, type CityVersionRef } from "@/engine/city/run";
 import { verifyStory, type RouterEvent } from "@/engine/router/router";
-import { replayVerdicts } from "@/engine/router/timeline";
+import { pointOf, replayVerdicts } from "@/engine/router/timeline";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
 import { errorLevel, imageFeatures } from "@/lib/forensics/image";
 import { embed, embedLoaded } from "./embed";
@@ -141,8 +141,11 @@ function borrowFor(text: string): BorrowedMeaning | null {
 }
 const quote = (t: string) => `“${t.length > 70 ? `${t.slice(0, 70).trimEnd()}…` : t}”`;
 
+/** The feed's pictures, all asked for at once while the posts are read: checking them used to wait for one after another. */
+const warmed = new Map<string, Promise<Blob>>();
+
 async function blobOf(src: string): Promise<Blob> {
-  const own = uploadBlobs.get(src);
+  const own = uploadBlobs.get(src) ?? (await warmed.get(src)?.catch(() => null));
   if (own) return own;
   const res = await fetch(src);
   if (!res.ok) throw new Error(`image unavailable (${res.status})`);
@@ -248,15 +251,20 @@ async function liveSearch(postId: string, text: string, embedding: Float32Array 
   return { status: "ok", postId, searched: r.matches.length, matches: relevantChecks({ text, embedding }, records, nameWords), note: null };
 }
 
+/** Spotted: earliest activation among the narratives that make up this story (merges included). */
+function spottedAt(id: string): number | null {
+  let at: number | null = null;
+  for (const [nid, t] of promotedAt) if (engine!.clusterer.resolve(nid) === id && (at === null || t < at)) at = t;
+  return at;
+}
+
 /** Replays a story's checks through the morning: when it was spotted and first flagged. */
 async function timelineOf(id: string): Promise<StoryTimeline | null> {
   if (!engine) return null;
   const d = detail(id);
   if (!d) return null;
   const all = engine.enginePostsOf(d.posts.map((p) => p.id)).sort((a, b) => a.t - b.t);
-  // Spotted: earliest activation among the narratives that make up this story (merges included).
-  let spottedT: number | null = null;
-  for (const [nid, t] of promotedAt) if (engine.clusterer.resolve(nid) === id && (spottedT === null || t < spottedT)) spottedT = t;
+  const spottedT = spottedAt(id);
   const STEP = 5 * 60_000;
   const { points, flagged } = await replayVerdicts(all, context(id), STEP);
   const tl: StoryTimeline = { spottedT, flaggedT: flagged?.t ?? null, flaggedLabel: flagged?.label ?? null, points, stepMs: STEP };
@@ -361,6 +369,13 @@ const api: EngineApi = {
     const features: FeaturesData = json("features");
     const manifest: Record<string, { src: string; poster?: string; placeholder?: boolean }> = json("manifest");
     archive = json("archive");
+    for (const m of seed.posts.flatMap((p) => p.media)) {
+      const src = m.type === "video" ? m.poster : m.type === "image" ? m.src : undefined;
+      if (!src || warmed.has(src)) continue;
+      const p = fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`image unavailable (${r.status})`))));
+      p.catch(() => warmed.delete(src));
+      warmed.set(src, p);
+    }
     factChecks = json("factchecks").records;
     linker = new EntityLinker(json("gazetteer") as GazetteerEntry[]);
     nameWords = new Set((json("gazetteer") as GazetteerEntry[]).filter((g) => g.kind !== "topic").flatMap((g) => g.forms.flatMap((f) => f.toLowerCase().split(/\s+/))));
@@ -840,9 +855,13 @@ ${input.video.transcript}`.trim() : text;
     if (!engine) return null;
     const inputs: BriefingStory[] = [];
     for (const s of summaries.values()) {
-      const tl = await api.timeline(s.id);
       const d = detail(s.id);
-      if (!tl || !d) continue;
+      if (!d) continue;
+      // At the end of the morning each story's full check is its latest verdict, so only a replayed moment
+      // needs the check run again step by step. That replay is what used to hold the first briefing up.
+      const rec = now >= simEnd ? records.get(s.id)?.result : undefined;
+      const tl = rec?.verdict ? { spottedT: spottedAt(s.id), points: [pointOf(d.journey.lastT, d.posts.length, rec.verdict, rec.evidence)] } : await api.timeline(s.id);
+      if (!tl) continue;
       const root = d.posts.find((p) => p.id === d.journey.rootPostId)!;
       const head = d.posts.find((p) => p.id === s.claimPostId) ?? root;
       // Before the misleading version existed, the briefing can only have quoted the first post.
