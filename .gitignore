@@ -51,6 +51,9 @@ Screenshot*.png
 # launch video renders
 /brag-output*/
 
+# Text reader files, copied from node_modules by scripts/copy-ocr.mjs
+/public/ocr/
+
 # Playwright
 /test-results/
 /playwright-report/

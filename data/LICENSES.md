@@ -74,3 +74,10 @@ None yet. The seed feed is fully synthetic (`simulator/`). The AI-image detector
 | FaultyTerminal, LetterGlitch, DecryptedText, TargetCursor, ClickSpark, CountUp, SpotlightCard, ElectricBorder, GlitchText, ScrambledText | React Bits (reactbits.dev), vendored into `components/reactbits/` | MIT |
 | gsap (ScrollTrigger for the pinned scroll story) | npm `gsap` | GSAP Standard "no charge" licence |
 | lenis (smooth scrolling on the landing page) | npm `lenis` | MIT |
+
+## Added for reading words in images
+
+| Item | Source | Licence |
+| --- | --- | --- |
+| tesseract.js and tesseract.js-core (text reader, runs in the browser) | npm `tesseract.js`, `tesseract.js-core` | Apache-2.0 |
+| English and Hindi reading data (`tessdata_best`, integer build), copied to `public/ocr` at build time | npm `@tesseract.js-data/eng`, `@tesseract.js-data/hin`; data from the Tesseract project | MIT package, Apache-2.0 data |

@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated video work, not part of the app.
     "brag-output*/**",
+    // Copied from node_modules by scripts/copy-ocr.mjs.
+    "public/ocr/**",
   ]),
 ]);
 
