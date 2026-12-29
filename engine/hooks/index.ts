@@ -6,3 +6,5 @@ export * from "./match";
 export * from "./mutations";
 export * from "./borrow";
 export * from "./batch";
+export * from "./headline";
+export * from "./lookup";

@@ -29,8 +29,10 @@ export interface MatchSignal {
  * same: joins the story and changes nothing the lineage counts as a change, so it inherits the verdict.
  * mutated: joins the story as a changed version, so the router re-checks that branch.
  * new: below the join threshold, so the monitor would start a new story.
+ * unsure: below it too, but the meaning was never compared and the text names the same places or organisations,
+ *   so the score says too little to call it a different story.
  */
-export type MatchBand = "same" | "mutated" | "new";
+export type MatchBand = "same" | "mutated" | "new" | "unsure";
 
 export interface MatchResult {
   storyId: string;
@@ -38,6 +40,8 @@ export interface MatchResult {
   joinThreshold: number;
   band: MatchBand;
   signals: { text: MatchSignal; meaning: MatchSignal; entities: MatchSignal; image: MatchSignal };
+  /** Places, organisations and events the text names that the story names too (gazetteer ids). */
+  sharedNames: string[];
   /** The member this content most likely came from, when it would join. */
   parentPostId: string | null;
   /** Content changes from that parent (crop, recaption, translation, date edit, overlay). */
@@ -80,6 +84,12 @@ export function matchToStory(
   const hasText = input.post.text.trim().length > 0;
   const hasImage = input.f.images.length > 0;
 
+  // Names are compared as names. The clusterer also ignores them when the text leaves out the story's topic
+  // words, which is right for joining posts but is not "names no shared place", so it is said separately.
+  const frequent = Math.max(1, Math.floor(story.members.length * 0.15));
+  const sharedNames = input.f.entities.filter((e) => !e.startsWith("topic:") && (story.entityCounts.get(e) ?? 0) >= frequent);
+  const nameScore = clusterer.entitySim(input, story);
+
   const signals: MatchResult["signals"] = {
     text: hasText ? { score: fp.text, status: "ok" } : { score: 0, status: "not_checked", note: "No text to fingerprint." },
     meaning: opts.hasEmbedding
@@ -87,14 +97,15 @@ export function matchToStory(
       : { score: 0, status: "not_checked", note: opts.embeddingNote ?? "The meaning model has not run for this text." },
     entities:
       input.f.entities.length > 0
-        ? { score: parts.entity, status: "ok" }
+        ? { score: nameScore, status: "ok", ...(nameScore > 0 && parts.entity === 0 ? { note: "Same names, but none of the story's topic words, so they add nothing to the match." } : {}) }
         : { score: 0, status: "ok", note: "No place, organisation or event named." },
     image: hasImage ? { score: fp.image, status: "ok" } : { score: 0, status: "not_checked", note: "No image." },
   };
 
   const joinThreshold = clusterer.cfg.joinThreshold;
   if (total < joinThreshold || story.members.length === 0) {
-    return { storyId: story.id, total, joinThreshold, band: "new", signals, parentPostId: null, changes: [] };
+    const unsure = !opts.hasEmbedding && hasText && sharedNames.length > 0;
+    return { storyId: story.id, total, joinThreshold, band: unsure ? "unsure" : "new", signals, sharedNames, parentPostId: null, changes: [] };
   }
 
   // The lineage would give it the cheapest earlier member as parent.
@@ -115,6 +126,7 @@ export function matchToStory(
     joinThreshold,
     band: changes.length ? "mutated" : "same",
     signals,
+    sharedNames,
     parentPostId: parent?.post.id ?? null,
     changes,
   };
