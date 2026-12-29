@@ -24,12 +24,12 @@ export function TabBar({ className }: { className?: string }) {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={cn("relative flex items-center px-3 text-[14px] transition-colors", active ? "text-text" : "text-dim hover:text-text")}
+            className={cn("relative flex items-center whitespace-nowrap px-2 text-[13px] sm:px-3 sm:text-[14px] transition-colors", active ? "text-text" : "text-dim hover:text-text")}
           >
             {t.label}
             {active && (
               <ViewTransition name="tab-mark" share="tab-mark" default="none">
-                <span className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-acid shadow-[0_0_10px_var(--acid)]" aria-hidden />
+                <span className="absolute inset-x-2 -bottom-px sm:inset-x-3 h-[2px] rounded-full bg-acid shadow-[0_0_10px_var(--acid)]" aria-hidden />
               </ViewTransition>
             )}
           </Link>

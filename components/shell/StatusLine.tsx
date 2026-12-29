@@ -36,25 +36,28 @@ export function StatusLine() {
   const end = t === null;
   const yours = analysis.stories.filter((s) => s.fromUpload).length;
   return (
-    <div className="flex items-center gap-3 font-mono text-[12px] text-dim tabular">
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-dim tabular">
       <span className="flex items-center gap-2" role="status">
         <span className="relative flex size-2" aria-hidden>
           <span className={cn("absolute inset-0 rounded-full bg-acid", playing && "motion-safe:animate-ping")} />
           <span className="relative size-2 rounded-full bg-acid" />
         </span>
         <span>
-          Monitoring Chirp · Relay · Reel · {nf.format(pulse.posts)} posts · {pulse.stories} stories{end && yours ? ` + ${yours} yours` : ""} · 5 agents
+          <span className="hidden sm:inline">Monitoring Chirp · Relay · Reel · </span>
+          {nf.format(pulse.posts)} posts · {pulse.stories} stories{end && yours ? ` + ${yours} yours` : ""}
+          <span className="hidden sm:inline"> · 5 agents</span>
         </span>
       </span>
-      <span className="h-4 w-px bg-line" aria-hidden />
+      <span className="hidden h-4 w-px bg-line sm:block" aria-hidden />
       <span className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => (playing ? pause() : play(analysis.simStart))}
           aria-label={playing ? "Pause the morning" : end ? "Replay the morning from 06:00" : "Play the morning"}
-          className="grid size-6 place-items-center rounded text-text hover:bg-ink-800"
+          className="inline-flex h-6 items-center gap-1.5 rounded px-2 text-text ring-1 ring-line hover:bg-ink-800"
         >
           {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+          {playing ? "Pause" : end ? "Replay the morning" : "Play"}
         </button>
         <span className="text-text">{end ? "12:00" : clockIST(t!)}</span>
         {!end && (

@@ -183,7 +183,7 @@ export default function Home() {
             at={20}
             right
             ask="Where does it run?"
-            answer="In your browser, with no account. Only files you upload to check are sent out."
+            answer="In your browser, with no account. What you give it to check, words included, is sent to Google and Sightengine."
           />
         </section>
 

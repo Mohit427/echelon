@@ -42,11 +42,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="shrink-0 border-b border-line">
-        <div className="flex h-14 items-stretch gap-6 px-5">
-          <Link href="/" className="flex items-center font-display text-[18px] font-semibold tracking-[0.04em] text-text">
+        {/* On a phone the tabs get a row of their own, so none is cut off. */}
+        <div className="flex flex-wrap items-stretch px-4 sm:h-14 sm:flex-nowrap sm:gap-6 sm:px-5">
+          <Link href="/" className="flex h-11 items-center font-display sm:h-auto text-[18px] font-semibold tracking-[0.04em] text-text">
             ECHELON
           </Link>
-          <TabBar />
+          <TabBar className="order-last h-10 w-full justify-between sm:order-none sm:h-auto sm:w-auto sm:justify-start" />
           <Link href="/#agents" className="ml-auto flex items-center gap-1 text-[13px] text-dim hover:text-text">
             How Echelon works
             <ArrowUpRight className="size-3.5" aria-hidden />
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         {/* The city runs on its own clock, so the monitor's status line would show a second, different time. */}
         {path !== "/city" && (
-          <div className="flex h-8 items-center border-t border-line/60 bg-ink-900/50 px-5">
+          <div className="flex min-h-8 items-center border-t border-line/60 bg-ink-900/50 px-4 py-1 sm:px-5">
             <StatusLine />
           </div>
         )}

@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils";
 import type { UploadResult } from "@/workers/protocol";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.csv,text/csv,.json,application/json";
+const SAMPLE_FILES = [
+  { file: "coordinated-campaign.csv", label: "a coordinated campaign" },
+  { file: "genuine-news.csv", label: "genuine local news" },
+];
 /** A spreadsheet or JSON list of posts is a batch, not a forward. */
 const isBatch = (f: File) => /\.(csv|json)$/i.test(f.name) || f.type === "text/csv" || f.type === "application/json";
 
@@ -66,6 +70,12 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
     }
   };
   const status = lines[lines.length - 1];
+  const runSample = async (name: string) => {
+    setProblem(null);
+    const res = await fetch(`/samples/${name}`).catch(() => null);
+    if (!res?.ok) return setProblem("The sample could not be loaded. Try again.");
+    take(new File([await res.blob()], name, { type: "text/csv" }));
+  };
 
   return (
     <form
@@ -102,7 +112,7 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
           <p className="mt-1 text-[15px] text-dim">{onInspect ? "Echelon checks it for AI generation, face swaps, cloned voices and false claims, and shows you the evidence." : "Echelon will find its story."}</p>
         </>
       )}
-      <div className={cn("flex gap-2", big ? "mt-5 flex-col" : "items-center")}>
+      <div className={cn("flex gap-2", big ? "mt-5 flex-col" : "flex-col md:flex-row md:items-center")}>
         <label htmlFor={big ? "drop-big" : "drop-small"} className="sr-only">
           Text of the forward
         </label>
@@ -116,9 +126,9 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
           rows={big ? 3 : 1}
           disabled={busy}
           placeholder={big ? "Paste the message you received, or drop a file anywhere in this box" : "Drop a new version here, or paste its text"}
-          className={cn("min-w-0 flex-1 resize-none rounded-xl bg-void px-3 py-2.5 text-[15px] text-text ring-1 ring-line placeholder:text-faint focus:outline-none focus:ring-acid/60", !big && "h-11")}
+          className={cn("w-full min-w-0 resize-none rounded-xl bg-void px-3 py-2.5 text-[15px] text-text ring-1 ring-line placeholder:text-faint focus:outline-none focus:ring-acid/60", !big && "h-11 shrink-0 md:w-auto md:flex-1 md:shrink")}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {file ? (
             <span className="inline-flex max-w-[220px] items-center gap-1.5 rounded-lg bg-ink-800 px-2.5 py-2 text-[13px] text-text">
               <FileImage className="size-4 shrink-0 text-acid" aria-hidden />
@@ -147,7 +157,7 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
           <button
             type="submit"
             disabled={busy || (!text.trim() && !file)}
-            className={cn("inline-flex h-11 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void transition hover:brightness-110 disabled:opacity-40", big && "ml-auto")}
+            className={cn("inline-flex h-11 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void transition hover:brightness-110 disabled:opacity-40 max-md:ml-auto", big && "ml-auto")}
           >
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {busy ? "Checking" : onInspect ? "Check it" : "Find its story"}
@@ -164,14 +174,20 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
       </p>
       {big && (
         <p className="mt-1 text-[13px] leading-relaxed text-faint">
-          Have many posts with their accounts and times? Drop a CSV or JSON file to check how they spread, coordination included. Try a sample:{" "}
-          <a href="/samples/coordinated-campaign.csv" download className="text-dim underline decoration-line-strong underline-offset-2 hover:text-text">
-            a coordinated campaign
-          </a>{" "}
-          or{" "}
-          <a href="/samples/genuine-news.csv" download className="text-dim underline decoration-line-strong underline-offset-2 hover:text-text">
-            genuine local news
-          </a>
+          Have many posts with their accounts and times? Drop a CSV or JSON file to check how they spread, coordination included. Or check a sample now:{" "}
+          {SAMPLE_FILES.map((s, i) => (
+            <span key={s.file}>
+              {i > 0 && " or "}
+              <button type="button" disabled={busy} onClick={() => void runSample(s.file)} className="text-text underline decoration-line-strong underline-offset-2 hover:text-acid disabled:opacity-50">
+                {s.label}
+              </button>{" "}
+              (
+              <a href={`/samples/${s.file}`} download className="underline decoration-line-strong underline-offset-2 hover:text-text">
+                file
+              </a>
+              )
+            </span>
+          ))}
           . Columns: text, account, time, platform, and optionally account_created, followers, verified, type.
         </p>
       )}

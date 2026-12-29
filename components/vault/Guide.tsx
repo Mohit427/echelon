@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 /** The main checkpoints: the place on the scene's timeline to stop at, and the section it is in. */
 const STOPS = [
@@ -30,10 +30,38 @@ function convert(from: "y" | "s", to: "y" | "s", value: number) {
   return a[to] + (b[to] - a[to]) * clamp((value - a[from]) / (b[from] - a[from]));
 }
 
+/** The first block of a section, late enough on the timeline that its answer is showing. */
+function arrive(id: string): number | null {
+  const el = document.querySelector<HTMLElement>(`.vault #${CSS.escape(id)} [data-s]`);
+  if (!el) return null;
+  const answer = el.querySelector<HTMLElement>("[data-a]");
+  return answer ? Math.max(Number(el.dataset.s), Number(answer.dataset.a)) + 0.1 : Number(el.dataset.s);
+}
+
 /** A line of dots on the right edge. A light rides along it as you scroll; a click flies to that part. */
 export function Guide() {
   const nav = useRef<HTMLElement>(null);
   const flight = useRef(0);
+
+  const fly = useCallback((event: Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "preventDefault">, s: number) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    cancelAnimationFrame(flight.current);
+    // The name has done its job; it would only cover the text there.
+    nav.current!.setAttribute("data-quiet", "");
+    const from = window.scrollY;
+    const to = Math.max(0, convert("s", "y", s));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return window.scrollTo(0, to);
+    const ms = Math.min(2600, Math.max(700, (Math.abs(to - from) / window.innerHeight) * 110));
+    let start = 0;
+    const step = (now: number) => {
+      start ||= now;
+      const q = clamp((now - start) / ms);
+      window.scrollTo(0, from + (to - from) * ease(q));
+      if (q < 1) flight.current = requestAnimationFrame(step);
+    };
+    flight.current = requestAnimationFrame(step);
+  }, []);
 
   useEffect(() => {
     const el = nav.current!;
@@ -62,38 +90,34 @@ export function Guide() {
     };
     // The reader's own scrolling always wins over a flight.
     const stop = () => cancelAnimationFrame(flight.current);
+    // The header's links, and a link from the app to one part, stop where that part can be read. The browser
+    // alone would stop at the top of the section, with its text still below the screen.
+    const jump = (e: MouseEvent) => {
+      const id = (e.target as Element).closest?.<HTMLAnchorElement>(".vault header a[href^='#']")?.hash.slice(1);
+      const s = id ? arrive(id) : null;
+      if (id && s !== null) {
+        fly(e, s);
+        if (e.defaultPrevented) history.replaceState(history.state, "", `#${id}`);
+      }
+    };
+    document.addEventListener("click", jump);
+    const s = location.hash.length > 1 ? arrive(decodeURIComponent(location.hash.slice(1))) : null;
+    const landing = s === null ? 0 : window.setTimeout(() => window.scrollTo(0, Math.max(0, convert("s", "y", s))), 60);
     queue();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     for (const e of ["wheel", "touchstart", "keydown"]) window.addEventListener(e, stop, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(landing);
+      document.removeEventListener("click", jump);
       stop();
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       for (const e of ["wheel", "touchstart", "keydown"]) window.removeEventListener(e, stop);
     };
-  }, []);
+  }, [fly]);
 
-  const fly = (event: MouseEvent, s: number) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    cancelAnimationFrame(flight.current);
-    // The name has done its job; it would only cover the text there.
-    nav.current!.setAttribute("data-quiet", "");
-    const from = window.scrollY;
-    const to = Math.max(0, convert("s", "y", s));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return window.scrollTo(0, to);
-    const ms = Math.min(2600, Math.max(700, (Math.abs(to - from) / window.innerHeight) * 110));
-    let start = 0;
-    const step = (now: number) => {
-      start ||= now;
-      const q = clamp((now - start) / ms);
-      window.scrollTo(0, from + (to - from) * ease(q));
-      if (q < 1) flight.current = requestAnimationFrame(step);
-    };
-    flight.current = requestAnimationFrame(step);
-  };
   const speak = () => nav.current!.removeAttribute("data-quiet");
 
   return (

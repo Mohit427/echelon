@@ -180,12 +180,15 @@ export function CaseFile() {
   const selParent = selStep?.parent ? (detail?.journey.steps.find((s) => s.id === selStep.parent) ?? null) : null;
   const flagged = timeline?.flaggedT && detail ? timeline.flaggedT : null;
   const span = detail ? Math.max(1, detail.journey.lastT - detail.journey.firstT) : 1;
+  // The label runs away from the nearer edge, so it is never cut off.
+  const at = flagged && detail ? ((flagged - detail.journey.firstT) / span) * 100 : 0;
+  const late = at > 50;
   const minutesIn = (t: number) => Math.max(0, Math.round((t - (detail?.journey.firstT ?? t)) / 60_000));
 
   return (
-    <main className="flex min-h-0 flex-1 flex-col">
+    <main className="flex min-h-0 flex-1 flex-col overflow-y-auto md:overflow-visible">
       {/* Top strip */}
-      <div className="shrink-0 border-b border-line px-6 py-3">
+      <div className="shrink-0 border-b border-line px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           {v ? <VerdictChip v={v} /> : <span className="text-[13px] text-faint">Not proven yet</span>}
           {v && !v.abstained && <span className="text-[13px] text-dim">{chanceMisleads(v)} chance it misleads</span>}
@@ -226,7 +229,7 @@ export function CaseFile() {
               </span>
             )}
           </h1>
-          <dl className="grid grid-cols-4 gap-7">
+          <dl className="grid grid-cols-4 gap-5 sm:gap-7">
             {stat("posts", "Posts")}
             {stat("accounts", "Accounts")}
             {stat("versions", "Versions")}
@@ -236,7 +239,8 @@ export function CaseFile() {
       </div>
 
       {/* Centre: the tree */}
-      <div className="flex min-h-0 flex-1">
+      {/* On a phone the whole page scrolls, and the tree keeps a height of its own. */}
+      <div className="flex h-[56dvh] min-h-[360px] shrink-0 md:h-auto md:min-h-0 md:flex-1">
         <div className="relative min-w-0 flex-1 bg-[radial-gradient(circle_at_1px_1px,var(--line)_1px,transparent_0)] [background-size:24px_24px]">
           {detail ? (
             <VersionTree journey={detail.journey} posts={posts} until={until} selected={selected} onSelect={(id) => (setSelected(id), setEvidence(false))} absorb={absorbView} placeholderSrcs={placeholderSrcs} />
@@ -262,14 +266,18 @@ export function CaseFile() {
         </div>
         {selStep && detail && <VersionDrawer step={selStep} parent={selParent} posts={posts} accounts={accounts} placeholderSrcs={placeholderSrcs} onClose={() => setSelected(null)} />}
         {evidence && !selStep && (
-          <aside aria-label="Evidence" className="w-[min(460px,100%)] shrink-0 overflow-y-auto border-l border-line bg-ink-900/60 p-5">
+          <aside aria-label="Evidence" className="fixed inset-0 z-50 overflow-y-auto bg-ink-900 p-5 md:static md:z-auto md:w-[min(460px,100%)] md:shrink-0 md:border-l md:border-line md:bg-ink-900/60">
+            <button type="button" onClick={() => setEvidence(false)} className="mb-4 inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] text-text ring-1 ring-line md:hidden">
+              <X className="size-4" aria-hidden />
+              Close the evidence
+            </button>
             <EvidenceBoard />
           </aside>
         )}
       </div>
 
       {/* Bottom: replay and the drop zone */}
-      <div className="shrink-0 space-y-2 border-t border-line px-6 py-2.5">
+      <div className="shrink-0 space-y-2 border-t border-line px-4 py-2.5 sm:px-6">
         {detail && detail.journey.steps.length > 1 && (
           <div className="flex items-center gap-3">
             <button
@@ -303,8 +311,11 @@ export function CaseFile() {
                 className="w-full accent-[var(--acid)]"
               />
               {flagged && flagged <= detail.journey.lastT && (
-                <span className="pointer-events-none absolute -top-3 -translate-x-1/2 whitespace-nowrap font-mono text-[11px]" style={{ left: `${((flagged - detail.journey.firstT) / span) * 100}%`, color: vColor }}>
-                  ▼ Echelon flagged it {minutesIn(flagged)} min after the first post
+                <span className="pointer-events-none absolute -top-3 whitespace-nowrap font-mono text-[11px]" style={{ ...(late ? { right: `${100 - at}%` } : { left: `${at}%` }), color: vColor }}>
+                  {!late && "▼ "}
+                  <span className="sm:hidden">Flagged {minutesIn(flagged)} min in</span>
+                  <span className="hidden sm:inline">Echelon flagged it {minutesIn(flagged)} min after the first post</span>
+                  {late && " ▼"}
                 </span>
               )}
             </div>

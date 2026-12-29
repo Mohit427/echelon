@@ -56,7 +56,7 @@ export function VersionDrawer({
   return (
     <aside
       aria-labelledby="ver-h"
-      className="flex h-full w-[min(420px,100%)] shrink-0 flex-col border-l border-line bg-ink-900/60"
+      className="fixed inset-0 z-50 flex flex-col bg-ink-900 md:static md:z-auto md:h-full md:w-[min(420px,100%)] md:shrink-0 md:border-l md:border-line md:bg-ink-900/60"
     >
       <header className="flex items-center justify-between border-b border-line px-5 py-3">
         <h2 id="ver-h" className="text-[15px] font-medium text-text">
