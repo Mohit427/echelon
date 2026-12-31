@@ -1,6 +1,15 @@
 import { Archive, CircleHelp, Crop, Cpu, FileSearch, FileX, History, Network, ScanSearch, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 import type { AgentName, VerdictLabel } from "@/engine/contracts";
 import { LABEL_EN, LABEL_HI } from "@/engine/judge/explain";
+import type { Call } from "@/engine/contracts/call";
+
+/** One colour per call. Red is only ever an alarm, so what looks real is warm white. */
+export const CALL_COLOR: Record<Call, string> = {
+  fake: "var(--blood-text)",
+  misleading: "var(--signal-amber)",
+  needs_human: "var(--v-unverified)",
+  looks_real: "var(--real)",
+};
 
 /** One colour per verdict, used in chips, the meter, the board and the card. */
 export const VERDICT: Record<VerdictLabel, { en: string; hi: string; color: string; Icon: LucideIcon }> = {

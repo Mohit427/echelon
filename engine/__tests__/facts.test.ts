@@ -81,6 +81,15 @@ describe("Hindi denials", () => {
   });
 });
 
+describe("a copy in another script", () => {
+  const report = ["Harbour Office: ferry stops on 4 March for repairs, one day only."];
+  it("is compared by its date, and never on its own clear", () => expect(factChange("फेरी 4 से 20 मार्च तक बंद", report, true)).toMatchObject({ kind: "date", clear: false }));
+  it("says nothing when the date is the same or missing", () => {
+    expect(factChange("फेरी 4 मार्च को बंद", report, true)).toBeNull();
+    expect(factChange("फेरी बंद है, सबको बताओ", report, true)).toBeNull();
+  });
+});
+
 describe("a campaign needs a second sign", () => {
   const T = Date.parse("2026-12-07T00:30:00Z");
   const burst = (ageDays: (i: number) => number) => {

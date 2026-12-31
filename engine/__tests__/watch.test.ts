@@ -144,8 +144,7 @@ describe("watch loop", () => {
   });
 
   it("counts items the sink marks as deep-checked while it is still processing them", async () => {
-    let loop!: WatchLoop;
-    loop = new WatchLoop(listSource("list", [item(1, 0), item(2, 1)]), (b) => {
+    const loop: WatchLoop = new WatchLoop(listSource("list", [item(1, 0), item(2, 1)]), (b) => {
       loop.markDeepChecked(b.map((x) => x.id));
       return { screened: b.map((x) => x.id) };
     });

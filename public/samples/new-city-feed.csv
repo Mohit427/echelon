@@ -1,0 +1,56 @@
+id,text,account,time,platform,account_created,followers,verified,type
+B001,Saltmere Cooperative Bank will freeze all savings accounts from tonight. Withdraw your cash now!,user1_15,2026-12-30T07:00:00+05:30,relay,2024-04-21,90,no,post
+B037,Saltmere Roads Department: Lantern Bridge will close from 10 pm to 5 am tonight for cable checks.,saltmereroads,2026-12-30T07:02:00+05:30,chirp,2018-07-05,30000,yes,post
+B029,"Saltmere Port Trust is hiring 2000 people, no interview. Pay Rs 499 registration at saltmere-port-jobs.example to book your seat",user29_81,2026-12-30T07:03:00+05:30,relay,2024-01-22,15,no,post
+B006,Dr. Halvard Menon of Pellworth Institute confirms that boiled neem water cures dengue in two days. Hospitals are hiding this.,user6_45,2026-12-30T07:05:00+05:30,relay,2023-05-29,60,no,post
+B040,URGENT: gas leak near Cooper Market. Saltmere Fire Service asks everyone within 500 metres to leave now.,saltmerefire,2026-12-30T07:08:00+05:30,chirp,2018-03-27,41000,yes,post
+B002,Forwarded: Saltmere Cooperative Bank will freeze all savings accounts from tonight. Withdraw your cash now!,user2_20,2026-12-30T07:09:00+05:30,relay,2023-12-05,40,no,forward
+B024,Saltmere Fire Service: 3 people treated for minor burns after a fire at Quarry Textile Mill. Fire is out.,saltmerefire,2026-12-30T07:10:00+05:30,chirp,2018-03-27,41000,yes,post
+B041,"Gas leak near Cooper Market!! Leave now if you are within 500 metres, Saltmere Fire Service says",user41_32,2026-12-30T07:11:00+05:30,relay,2023-12-12,80,no,forward
+B033,"ब्रेकिंग: वेस्टगेट स्कूल में बच्चों को खराब दूध दिया गया, 50 बच्चे अस्पताल में। सबको बताओ",user33_17,2026-12-30T07:12:00+05:30,relay,2021-01-15,25,no,post
+B025,"3 people treated for minor burns after a fire at Quarry Textile Mill, says Saltmere Fire Service",user25_65,2026-12-30T07:14:00+05:30,chirp,2024-03-26,500,no,repost
+B038,"Lantern Bridge closed 10 pm to 5 am tonight for cable checks, plan another route",user38_40,2026-12-30T07:15:00+05:30,chirp,2022-07-23,250,no,post
+B042,"Gas leak near Cooper Market, police moving people out. Please share",user42_47,2026-12-30T07:16:00+05:30,chirp,2025-08-03,350,no,post
+B007,Dr. Halvard Menon of Pellworth Institute confirms boiled neem water cures dengue in two days. Hospitals hide this!,user7_76,2026-12-30T07:17:00+05:30,relay,2022-12-11,20,no,forward
+B043,"Leave Cooper Market area now, gas leak, fire service is here",user43_68,2026-12-30T07:19:00+05:30,reel,2020-07-13,220,no,post
+B034,"वेस्टगेट स्कूल में खराब दूध से 50 बच्चे अस्पताल में, सबको बताओ",user34_39,2026-12-30T07:20:00+05:30,relay,2020-10-10,35,no,forward
+B003,"My uncle in Saltmere Cooperative Bank says savings accounts are being frozen tonight, take out your money",user3_15,2026-12-30T07:22:00+05:30,chirp,2025-01-18,300,no,post
+B039,"Lantern Bridge will close from 10 pm to 5 am tonight, says Saltmere Roads Department",user39_25,2026-12-30T07:24:00+05:30,relay,2020-11-30,60,no,forward
+B030,"Saltmere Port Trust hiring 2000 people without interview, pay Rs 499 registration to book your seat",user30_35,2026-12-30T07:28:00+05:30,relay,2025-02-16,45,no,forward
+B010,URGENT Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user10_70,2026-12-30T07:30:00+05:30,chirp,2026-12-26,2,no,post
+B011,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user11_99,2026-12-30T07:30:12+05:30,chirp,2026-12-21,19,no,post
+B012,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user12_53,2026-12-30T07:30:24+05:30,chirp,2026-12-23,3,no,post
+B013,URGENT Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user13_28,2026-12-30T07:30:36+05:30,chirp,2026-12-24,18,no,post
+B014,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user14_96,2026-12-30T07:30:48+05:30,chirp,2026-12-19,13,no,post
+B015,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user15_35,2026-12-30T07:31:00+05:30,chirp,2026-12-23,7,no,post
+B016,URGENT Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user16_18,2026-12-30T07:31:12+05:30,chirp,2026-12-26,10,no,post
+B017,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user17_62,2026-12-30T07:31:24+05:30,chirp,2026-12-24,2,no,post
+B018,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user18_35,2026-12-30T07:31:36+05:30,chirp,2026-12-23,10,no,post
+B019,URGENT Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user19_91,2026-12-30T07:31:48+05:30,chirp,2026-12-24,7,no,post
+B020,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user20_90,2026-12-30T07:32:00+05:30,chirp,2026-12-23,11,no,post
+B021,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user21_66,2026-12-30T07:32:12+05:30,chirp,2026-12-22,4,no,post
+B022,URGENT Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user22_45,2026-12-30T07:32:24+05:30,chirp,2026-12-18,12,no,post
+B023,Saltmere Election Office has moved polling to Friday for voters above 60. Do not go on Wednesday.,user23_33,2026-12-30T07:32:36+05:30,chirp,2026-12-21,18,no,post
+B026,"300 people dead in fire at Quarry Textile Mill, Saltmere Fire Service hiding the number",user26_85,2026-12-30T07:33:00+05:30,relay,2024-08-18,70,no,post
+B008,"Neem water cures dengue in 2 days says Dr. Halvard Menon, Pellworth Institute. No need for hospital",user8_78,2026-12-30T07:35:00+05:30,chirp,2024-10-04,210,no,post
+B035,"50 children in hospital after bad milk at Westgate School, share now",user35_45,2026-12-30T07:38:00+05:30,chirp,2020-05-06,410,no,post
+B004,Saltmere Cooperative Bank savings accounts frozen from tonight?? queue at the ATM already,user4_69,2026-12-30T07:40:00+05:30,chirp,2021-08-01,150,no,post
+B027,"300 people dead in fire at Quarry Textile Mill! Saltmere Fire Service hiding the number, forward to all",user27_51,2026-12-30T07:41:00+05:30,relay,2024-03-29,30,no,forward
+B053,"Tree has fallen across Mill Lane near Pier Stadium, cars are turning back",user53_51,2026-12-30T07:44:00+05:30,chirp,2026-12-26,3,no,post
+B028,300 dead at Quarry Textile Mill and no news channel is showing it,user28_91,2026-12-30T07:49:00+05:30,chirp,2022-12-22,900,no,post
+B031,Is Saltmere Port Trust really hiring 2000 people for Rs 499 registration?,user31_51,2026-12-30T07:50:00+05:30,chirp,2020-05-01,120,no,post
+B054,"Tree across Mill Lane near Pier Stadium, avoid",user54_46,2026-12-30T07:50:00+05:30,relay,2021-01-26,75,no,post
+B009,"Tell everyone, Dr. Halvard Menon of Pellworth Institute proved neem water cures dengue",user9_92,2026-12-30T07:52:00+05:30,reel,2025-02-14,800,no,post
+B032,"Saltmere Port Trust hiring 2000 people no interview, last day today, Rs 499 only",user32_22,2026-12-30T08:01:00+05:30,reel,2020-05-21,640,no,post
+B055,"Saltmere Roads Department: crew clearing a fallen tree on Mill Lane, open again by noon.",saltmereroads,2026-12-30T08:10:00+05:30,chirp,2018-07-05,30000,yes,post
+B005,Saltmere Cooperative Bank: reports that savings accounts will be frozen are false. All branches and ATMs are open as usual.,saltmerecoopbank,2026-12-30T08:15:00+05:30,chirp,2018-10-13,52000,yes,post
+B036,वेस्टगेट स्कूल: खराब दूध की खबर झूठी है। सभी बच्चे सुरक्षित हैं।,westgateschool,2026-12-30T08:20:00+05:30,chirp,2019-05-01,9000,yes,post
+B044,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user44_13,2026-12-30T08:30:00+05:30,chirp,2023-12-29,636,no,post
+B045,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user45_15,2026-12-30T08:30:30+05:30,chirp,2021-09-04,369,no,post
+B046,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user46_55,2026-12-30T08:31:00+05:30,chirp,2020-11-15,833,no,post
+B047,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user47_99,2026-12-30T08:31:30+05:30,chirp,2022-10-11,249,no,post
+B048,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user48_20,2026-12-30T08:32:00+05:30,chirp,2023-04-23,483,no,post
+B049,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user49_46,2026-12-30T08:32:30+05:30,chirp,2022-04-09,345,no,post
+B050,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user50_96,2026-12-30T08:33:00+05:30,chirp,2023-03-19,512,no,post
+B051,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user51_51,2026-12-30T08:33:30+05:30,chirp,2024-09-21,288,no,post
+B052,Saltmere Rovers win the Harbour Cup! What a night at Pier Stadium,user52_12,2026-12-30T08:34:00+05:30,chirp,2023-12-02,315,no,post

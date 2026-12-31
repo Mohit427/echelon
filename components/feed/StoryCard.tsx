@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { CALL_EN } from "@/engine/contracts/call";
-import type { FeedStory } from "@/lib/feed";
-import { clockIST } from "@/lib/format";
+import type { FeedPost, FeedStory } from "@/lib/feed";
+import { PLATFORM_NAME, clockIST } from "@/lib/format";
 import { AGENT, CALL_COLOR } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,7 @@ const STATUS: Record<string, string> = { ok: "ran", not_checked: "not checked", 
  * (confidence meaning, every finding, what was not checked, what would change it, the agent trace)
  * sits behind one "Show everything" control.
  */
-export function StoryCard({ story, decided, seen, firstT }: { story: FeedStory; decided: boolean; seen: number; firstT: number | null }) {
+export function StoryCard({ story, decided, seen, firstT, posts, spreading }: { story: FeedStory; decided: boolean; seen: number; firstT: number | null; /** The story's posts, oldest first, when the source has them. */ posts?: FeedPost[]; /** Posts that carry the flag. */ spreading?: string[] }) {
   const [all, setAll] = useState(false);
   const x = story.explanation;
   if (!decided)
@@ -69,6 +69,8 @@ export function StoryCard({ story, decided, seen, firstT }: { story: FeedStory; 
           Flagged at {clockIST(story.flaggedAt)} IST, {span(story.flaggedAt - firstT)} after its first post.
         </p>
       )}
+
+      {posts && <Posts posts={posts} spreading={spreading ?? []} flagged={story.call === "fake" || story.call === "misleading"} color={color} />}
 
       <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] text-text ring-1 ring-line transition-colors hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid">
         {all ? "Show less" : "Show everything"}
@@ -139,6 +141,41 @@ export function StoryCard({ story, decided, seen, firstT }: { story: FeedStory; 
         </div>
       )}
     </article>
+  );
+}
+
+/** Who carries the flag and who does not: a denial and the genuine report sit in the same story as the fake. */
+function Posts({ posts, spreading, flagged, color }: { posts: FeedPost[]; spreading: string[]; flagged: boolean; color: string }) {
+  const carry = new Set(spreading);
+  return (
+    <div className="mt-5">
+      <p className="text-[14px] font-semibold text-text">
+        {flagged ? `${carry.size} of ${posts.length} posts spread it` : `${posts.length} posts`}
+        {flagged && carry.size < posts.length && <span className="font-normal text-dim"> · the others deny it, question it or keep to the original</span>}
+      </p>
+      <ul className="mt-2 max-h-72 divide-y divide-line/70 overflow-y-auto rounded-lg ring-1 ring-line" tabIndex={0} aria-label="Posts in this story">
+        {posts.map((p) => (
+          <li key={p.id} className="px-3 py-2.5 text-[13px]">
+            <p className="flex flex-wrap items-baseline gap-x-2 text-faint">
+              <span className="font-mono tabular">{clockIST(p.t)}</span>
+              <span className="min-w-0 truncate text-dim">
+                @{p.handle}
+                {p.verified && " (verified)"}
+              </span>
+              <span>{PLATFORM_NAME[p.platform]}</span>
+              {flagged && (
+                <span className="ml-auto" style={{ color: carry.has(p.id) ? color : undefined }}>
+                  {carry.has(p.id) ? "Spreads it" : "Not flagged"}
+                </span>
+              )}
+            </p>
+            <p className="mt-0.5 break-words leading-relaxed text-text" lang={p.lang || undefined}>
+              {p.text || "(no words)"}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

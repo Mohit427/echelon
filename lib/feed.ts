@@ -2,13 +2,11 @@
  * The Feed tab's data: one queue item per story, from either source.
  *   Recorded run  the watcher's own output on the dev feed (public/data/replay/dev.*.json), replayed
  *                 on a fast clock. The calls, traces and flag times are the eval's, not recomputed.
- *   Your file     a CSV or JSON export run through the in-browser engine (the same batch path as
- *                 Case File), explained by the same templates.
+ *   Your feed     a file or a web address read by the watcher in this browser (workers/feed.worker.ts).
  */
 import type { Call } from "@/engine/contracts/call";
 import type { VerdictLabel } from "@/engine/contracts";
-import { explain, type Explanation } from "@/engine/explain/templates";
-import type { BatchOutcome } from "@/lib/caseDrop";
+import type { Explanation } from "@/engine/explain/templates";
 import { VERDICT } from "@/lib/verdict";
 
 export interface TraceRow {
@@ -95,33 +93,6 @@ export async function loadRecorded(): Promise<Recorded> {
     };
   });
   return { posts, stories, recordedAt: s.recordedAt, tools: s.tools };
-}
-
-/** Your file's stories, explained by the same templates the recorded run used. */
-export function fromBatch(b: BatchOutcome): FeedStory[] {
-  return b.stories.map(({ story, verification: v }): FeedStory => {
-    const { verdict, evidence, trace, agents } = v.result;
-    const explanation = explain(verdict, evidence, trace);
-    const steps: TraceRow[] = trace.length
-      ? trace.map((t) => ({ agent: t.agent, tool: t.tool, on: t.on, input: t.input, output: t.output, status: t.status }))
-      : agents.flatMap((a) => a.log.map((line) => ({ agent: a.name, tool: a.title, on: null, input: null, output: line, status: a.status === "error" ? "error" : a.status === "ok" ? "ok" : "not_checked" })));
-    const flagged = explanation.call === "fake" || explanation.call === "misleading";
-    return {
-      id: story.id,
-      claim: story.claim,
-      call: explanation.call,
-      kind: kindOf(explanation.call, verdict.label),
-      probability: verdict.probability,
-      explanation,
-      trace: steps,
-      // Without the eval's triage, a file's queue is ordered by the call, then by how far it spread.
-      priority: explanation.call === "looks_real" ? null : (flagged ? 1 : 0.5) * verdict.probability * Math.log10(10 + story.posts),
-      why: `${story.posts} ${story.posts === 1 ? "post" : "posts"} from ${story.accounts} ${story.accounts === 1 ? "account" : "accounts"}.`,
-      postIds: [],
-      flaggedAt: null,
-      decideAt: 0,
-    };
-  });
 }
 
 const LANE: Record<Call, number> = { fake: 0, misleading: 0, needs_human: 1, looks_real: 2 };

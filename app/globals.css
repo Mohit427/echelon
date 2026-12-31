@@ -285,7 +285,10 @@ html.fx-lite [data-heavy-fx] { display: none; }
   to { opacity: 1; filter: blur(0); }
 }
 .verdict-in { animation: verdict-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* A story joining the triage queue. */
+@keyframes queue-in { from { opacity: 0; transform: translateY(-4px); } }
+.queue-in { animation: queue-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .scan-ride { animation: none; opacity: 0.6; }
-  .meter-fill, .verdict-in { animation: none; }
+  .meter-fill, .verdict-in, .queue-in { animation: none; }
 }

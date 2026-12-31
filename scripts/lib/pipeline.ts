@@ -11,20 +11,19 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import type { ArchiveImage, FactCheckRecord } from "../../engine/agents/types";
-import { ingestItems, type FeatureTools, type Ingested } from "../../engine/feed/ingest";
+import type { FeatureTools } from "../../engine/feed/ingest";
 import { JUDGE, type JudgeWeights } from "../../engine/judge/judge";
-import type { Sink } from "../../engine/watch/loop";
 import { cropVariantHashes, dhash64, phash64, trimUniformBorders } from "../../engine/fingerprint";
-import { buildJourney } from "../../engine/lineage/journey";
 import { autoEntities } from "../../engine/narratives/autonames";
-import { FEED_CLUSTER_CONFIG, type ClusterConfig } from "../../engine/narratives/cluster";
 import { EntityLinker } from "../../engine/narratives/entities";
 import type { ImageFeature } from "../../engine/narratives/features";
-import { verifyStory, type VerificationResult } from "../../engine/router/router";
 import { httpTools, memoTools, recordTools, replayTools, type ReplayFile, type ToolClient } from "../../engine/agent/tools";
-import { EchelonEngine } from "../../engine/runtime/engine";
+import type { EchelonEngine } from "../../engine/runtime/engine";
+import { officialsOf, type VerifyContext } from "../../engine/watch/watcher";
 import { GAZETTEER } from "../../simulator/world";
+
+// The part with no Node in it, shared with the browser.
+export { emptyEngine, feedSink, finalChecks, isStory, officialsOf, verifyNarrative, type VerifyContext } from "../../engine/watch/watcher";
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "data/.cache/e5-cache.json");
@@ -110,43 +109,6 @@ export async function nodeTools(opts: { model?: boolean; mediaBase?: string } = 
   };
 }
 
-/** An engine with no seed: everything it knows comes from the feed it watches. */
-export function emptyEngine(cfg: ClusterConfig = FEED_CLUSTER_CONFIG): EchelonEngine {
-  const now = new Date().toISOString();
-  return new EchelonEngine({ simStart: now, simEnd: now, accounts: [], posts: [] }, { model: "Xenova/multilingual-e5-small", dim: 384, scale: 1, order: [], posts: {}, images: {} }, new Int8Array(0), cfg);
-}
-
-/** A narrative is a story worth the agents when it has a few posts and names something. */
-export function isStory(engine: EchelonEngine, id: string, minPosts: number): boolean {
-  const st = engine.clusterer.narratives.get(id);
-  if (!st || st.status === "merged") return false;
-  return st.members.length >= minPosts && st.entityCounts.size > 0;
-}
-
-/** Posts by verified accounts the engine has read so far: what the contradiction check compares against. */
-export function officialsOf(engine: EchelonEngine) {
-  return () => {
-    const out: { postId: string; handle: string; text: string; embedding: Float32Array }[] = [];
-    for (const n of engine.clusterer.narratives.values())
-      for (const m of n.members) {
-        const a = engine.accounts.get(m.post.authorId);
-        if (a?.verified && m.post.text.trim()) out.push({ postId: m.post.id, handle: a.handle, text: m.post.text, embedding: m.f.embedding });
-      }
-    return out;
-  };
-}
-
-export interface VerifyContext {
-  archive: ArchiveImage[];
-  factChecks: FactCheckRecord[];
-  simStart: number;
-  tools?: ToolClient;
-  namespace?: string;
-  embed?: (t: string) => Promise<Float32Array | null>;
-  officials?: ReturnType<typeof officialsOf>;
-  weights?: JudgeWeights;
-}
-
 export const FEED_WEIGHTS = path.join(ROOT, "engine/judge/weights.feed.json");
 
 /** The judge for feeds: the weights trained on the dev feed when they exist, else the seed's. */
@@ -180,40 +142,6 @@ export function feedContext(
     weights: opts.weights ?? feedWeights(),
     sources: { archive: archivePath, factChecks: deskPath },
   };
-}
-
-/**
- * The one way a feed is watched, for scripts/watch.ts and scripts/eval.ts alike: each batch is
- * placed into stories, and every story it touched that is big enough is checked again as a whole.
- * Items the engine already holds (a batch handed over again after a failure) are not placed twice.
- */
-export function feedSink(
-  engine: EchelonEngine,
-  tools: FeatureTools,
-  ctx: VerifyContext,
-  opts: { minStory: number; onNotes?: (r: Ingested) => void; onCheck: (nid: string, t: number, r: VerificationResult) => void | Promise<void> },
-): Sink {
-  return async (batch, now) => {
-    const fresh = batch.filter((it) => !engine.clusterer.narrativeOf(it.id));
-    const res = await ingestItems(engine, fresh, tools);
-    for (const r of res) opts.onNotes?.(r);
-    const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
-    for (const nid of touched) if (isStory(engine, nid, opts.minStory)) await opts.onCheck(nid, now, await verifyNarrative(engine, nid, ctx));
-    return { screened: batch.map((it) => it.id) };
-  };
-}
-
-/** One last check of every story as it stands, after the last merges: what both scripts report. */
-export async function finalChecks(engine: EchelonEngine, ctx: VerifyContext, minStory: number, t: number, onCheck: (nid: string, t: number, r: VerificationResult) => void | Promise<void>) {
-  const ids = [...engine.clusterer.narratives.keys()].filter((id) => isStory(engine, id, minStory));
-  for (const nid of ids) await onCheck(nid, t, await verifyNarrative(engine, nid, ctx));
-  return ids;
-}
-
-export async function verifyNarrative(engine: EchelonEngine, id: string, ctx: VerifyContext): Promise<VerificationResult> {
-  const st = engine.clusterer.narratives.get(id)!;
-  const journey = buildJourney(engine.lineage(id)!, st.members.map((m) => m.post));
-  return verifyStory({ storyId: id, posts: st.members, journey, accounts: engine.accounts, ...ctx });
 }
 
 /**

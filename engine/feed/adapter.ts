@@ -221,7 +221,7 @@ export function parseTime(v: unknown, order: "dmy" | "mdy" = "dmy"): number | nu
   if (/^\d{13}$/.test(s)) return Number(s);
   const n = NUMERIC_DATE.exec(s);
   if (n) {
-    let [a, b] = [Number(n[1]), Number(n[2])];
+    const [a, b] = [Number(n[1]), Number(n[2])];
     if (a > 12 && b <= 12) order = "dmy";
     else if (b > 12 && a <= 12) order = "mdy";
     const [day, month] = order === "dmy" ? [a, b] : [b, a];

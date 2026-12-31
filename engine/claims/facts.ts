@@ -124,6 +124,26 @@ export function retells(a: string, b: string): number {
   return [...A].filter((w) => B.has(w)).length / n;
 }
 
+const isHindi = (t: string) => (t.match(/[\u0900-\u097F]/g) ?? []).length > (t.match(/[a-z]/gi) ?? []).length;
+
+/**
+ * A Hindi copy of an English report (or the reverse) shares no words with it, but dates, clock times and
+ * head counts read the same in both. The meaning model already put the two in one story. Never clear:
+ * without shared words it is not certain that both speak of the same thing.
+ */
+function acrossScripts(text: string, reports: string[]): FactChange | null {
+  const others = reports.filter((r) => isHindi(r) !== isHindi(text));
+  if (!others.length || others.length < reports.length) return null;
+  const mine = readFacts(text);
+  const theirs = others.map(readFacts);
+  for (const kind of ["date", "clock"] as const) {
+    const c = kind === "date" ? novel(mine.date, theirs.map((f) => f.date)) : novel(mine.clock, theirs.map((f) => f.clock));
+    if (c) return { kind, from: c.from, to: c.to, clear: false };
+  }
+  const p = novel(mine.people, theirs.map((f) => f.people));
+  return p && { kind: "people", from: p.from, to: p.to, clear: false };
+}
+
 /**
  * How `text` changes what the reports say, or null when it does not (or is about something else).
  * `reports` are all posts by the source about this subject: agreeing with any one of them is enough,
@@ -131,7 +151,7 @@ export function retells(a: string, b: string): number {
  */
 export function factChange(text: string, reports: string[], verified: boolean): FactChange | null {
   const close = reports.map((r) => ({ r, k: retells(text, r) })).filter((x) => x.k >= 0.4);
-  if (!close.length) return null;
+  if (!close.length) return acrossScripts(text, reports);
   const near = Math.max(...close.map((x) => x.k)) >= 0.6;
   const mine = readFacts(text);
   const theirs = close.map((x) => readFacts(x.r));

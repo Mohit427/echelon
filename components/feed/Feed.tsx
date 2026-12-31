@@ -1,30 +1,62 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FileUp, Loader2, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
-import { CALL_EN } from "@/engine/contracts/call";
-import { useCaseDrop } from "@/lib/caseDrop";
-import { byQueue, fromBatch, loadRecorded, type FeedStory, type Recorded } from "@/lib/feed";
-import { PLATFORM_NAME, clockIST, nf } from "@/lib/format";
+import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { byQueue, loadRecorded, type Recorded } from "@/lib/feed";
+import { PLATFORM_NAME, clockIST } from "@/lib/format";
 import { CALL_COLOR } from "@/lib/verdict";
-import { useWarRoom } from "@/lib/warRoom";
 import { cn } from "@/lib/utils";
+import { LiveFeed } from "./LiveFeed";
+import { Count, Lane } from "./parts";
 import { StoryCard } from "./StoryCard";
 
 /** The recorded six hours play in 90 seconds at 1×. */
 const BASE_RATE = (6 * 3600_000) / 90_000;
 const SPEEDS = [1, 4] as const;
-const FILE_SAMPLES = [
-  { label: "A coordinated campaign", file: "/samples/coordinated-campaign.csv" },
-  { label: "Genuine news", file: "/samples/genuine-news.csv" },
-];
-
 /**
- * Plug in a feed: posts arrive, stories form, and the queue says which a human should look at
- * first. Opens on the watcher's recorded run of the dev feed; a CSV or JSON export runs through
- * the engine in this browser instead.
+ * Point the watcher at a feed: posts arrive, stories form, and the queue says which a human should
+ * look at first. "Your feed" runs the watcher here, in this browser; "Recorded run" replays its run on
+ * the dev feed, which used the local tools for pictures, video and voice.
  */
 export function Feed() {
-  const [source, setSource] = useState<"recorded" | "file">("recorded");
+  const [source, setSource] = useState<"live" | "recorded">("live");
+  return (
+    <main className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-7 lg:px-8">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-[28px] font-semibold leading-tight text-text">Watch a feed</h1>
+            <p className="mt-1 max-w-[62ch] text-[15px] text-dim">Posts arrive, stories form, and the queue says which one a person should look at first.</p>
+          </div>
+          <div role="tablist" aria-label="Feed source" className="ml-auto flex rounded-xl p-1 ring-1 ring-line">
+            {(
+              [
+                ["live", "Your feed"],
+                ["recorded", "Recorded run"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={source === id}
+                onClick={() => setSource(id)}
+                className={cn("h-9 rounded-lg px-3.5 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-acid", source === id ? "bg-ink-800 text-text ring-1 ring-line-strong" : "text-dim hover:text-text")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Hidden, not removed: a feed keeps being watched while the recorded run is open. */}
+        <div hidden={source !== "live"}>
+          <LiveFeed />
+        </div>
+        {source === "recorded" && <RecordedFeed />}
+      </div>
+    </main>
+  );
+}
+
+function RecordedFeed() {
   const [rec, setRec] = useState<Recorded | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [clock, setClock] = useState(0);
@@ -32,7 +64,6 @@ export function Feed() {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [picked, setPicked] = useState<string | null>(null);
   const [showReal, setShowReal] = useState(false);
-  const [file, setFile] = useState<{ name: string; rows: number; skipped: number; stories: FeedStory[] } | null>(null);
   const card = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,7 +81,7 @@ export function Feed() {
   const done = rec !== null && clock >= end;
 
   useEffect(() => {
-    if (!rec || !playing || source !== "recorded" || done) return;
+    if (!rec || !playing || done) return;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -58,7 +89,7 @@ export function Feed() {
       last = now;
     }, 100);
     return () => window.clearInterval(id);
-  }, [rec, playing, speed, source, done, end]);
+  }, [rec, playing, speed, done, end]);
 
   // Posts read so far: the feed is sorted, so the count is the first post still in the future.
   const read = useMemo(() => {
@@ -74,7 +105,6 @@ export function Feed() {
   }, [rec, clock]);
 
   const live = useMemo(() => {
-    if (source === "file") return (file?.stories ?? []).map((s) => ({ s, seen: s.postIds.length, decided: true, firstT: null as number | null }));
     if (!rec) return [];
     const seen = new Map<string, { n: number; first: number }>();
     for (let i = 0; i < read; i++) {
@@ -84,7 +114,7 @@ export function Feed() {
       seen.set(p.story, { n: (v?.n ?? 0) + 1, first: v?.first ?? p.t });
     }
     return rec.stories.filter((s) => seen.has(s.id)).map((s) => ({ s, seen: seen.get(s.id)!.n, decided: clock >= s.decideAt, firstT: seen.get(s.id)!.first }));
-  }, [source, file, rec, read, clock]);
+  }, [rec, read, clock]);
 
   const decided = live.filter((x) => x.decided).sort((a, b) => byQueue(a.s, b.s));
   const watching = live.filter((x) => !x.decided).sort((a, b) => b.seen - a.seen);
@@ -97,44 +127,11 @@ export function Feed() {
     setPicked(id);
     if (window.matchMedia("(max-width: 1023px)").matches) card.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const newest = source === "recorded" && rec && read > 0 ? rec.posts[read - 1] : null;
+  const newest = rec && read > 0 ? rec.posts[read - 1] : null;
 
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-7 lg:px-8">
-        <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-          <div className="min-w-0">
-            <h1 className="font-display text-[28px] font-semibold leading-tight text-text">Plug in a feed</h1>
-            <p className="mt-1 max-w-[62ch] text-[15px] text-dim">Posts arrive, stories form, and the queue says which one a person should look at first.</p>
-          </div>
-          <div role="tablist" aria-label="Feed source" className="ml-auto flex rounded-xl p-1 ring-1 ring-line">
-            {(
-              [
-                ["recorded", "Recorded run"],
-                ["file", "Your file"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={source === id}
-                onClick={() => {
-                  setSource(id);
-                  setPicked(null);
-                }}
-                className={cn("h-9 rounded-lg px-3.5 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-acid", source === id ? "bg-ink-800 text-text ring-1 ring-line-strong" : "text-dim hover:text-text")}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {source === "recorded" ? (
-          <RecordedBar rec={rec} error={loadError} read={read} clock={clock} start={start} end={end} playing={playing && !done} speed={speed} counts={{ stories: live.length, flagged: flagged.length, human: human.length }} onPlay={() => (done ? (setClock(start), setPicked(null), setPlaying(true)) : setPlaying(!playing))} onSpeed={setSpeed} onSkip={() => setClock(end)} done={done} />
-        ) : (
-          <FileBar file={file} onFile={setFile} />
-        )}
+    <>
+        <RecordedBar rec={rec} error={loadError} read={read} clock={clock} start={start} end={end} playing={playing && !done} speed={speed} counts={{ stories: live.length, flagged: flagged.length, human: human.length }} onPlay={() => (done ? (setClock(start), setPicked(null), setPlaying(true)) : setPlaying(!playing))} onSpeed={setSpeed} onSkip={() => setClock(end)} done={done} />
 
         {newest && (
           <p className="mt-3 truncate text-[13px] text-faint" aria-live="off">
@@ -146,7 +143,7 @@ export function Feed() {
           <section aria-label="Triage queue" className="min-w-0">
             {live.length === 0 ? (
               <p className="rounded-2xl p-6 text-[14px] leading-relaxed text-dim ring-1 ring-line">
-                {source === "recorded" ? "Watching the feed. A story shows here as soon as a post joins one." : "Drop a file above, or try one of the sample files. Its stories show here, most urgent first."}
+                Watching the feed. A story shows here as soon as a post joins one.
               </p>
             ) : (
               <div className="space-y-5">
@@ -168,8 +165,7 @@ export function Feed() {
             {shown && <StoryCard key={shown.s.id} story={shown.s} decided={shown.decided} seen={shown.seen} firstT={shown.firstT} />}
           </div>
         </div>
-      </div>
-    </main>
+    </>
   );
 }
 
@@ -222,114 +218,6 @@ function RecordedBar(p: {
       <p className="mt-3 text-[12px] leading-relaxed text-faint">
         Recorded run of the Marrowick dev feed (fictional town) with the local tools, {new Date(p.rec.recordedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Six hours replayed in 90 seconds; every call, trace and flag time is the watcher&apos;s own output.
       </p>
-    </div>
-  );
-}
-
-function FileBar({ file, onFile }: { file: { name: string; rows: number; skipped: number; stories: FeedStory[] } | null; onFile: (f: { name: string; rows: number; skipped: number; stories: FeedStory[] }) => void }) {
-  const dropBatch = useCaseDrop((s) => s.dropBatch);
-  const busy = useWarRoom((s) => s.uploadBusy);
-  const lines = useWarRoom((s) => s.uploadLines);
-  const error = useWarRoom((s) => s.uploadError);
-  const input = useRef<HTMLInputElement>(null);
-  const [over, setOver] = useState(false);
-  const run = async (f: File | undefined | null) => {
-    if (!f || busy) return;
-    const b = await dropBatch(f);
-    if (b) onFile({ name: b.name, rows: b.rows, skipped: b.skipped.length, stories: fromBatch(b) });
-  };
-  const sample = async (url: string) => {
-    const blob = await fetch(url).then((r) => r.blob());
-    await run(new File([blob], url.split("/").pop()!, { type: "text/csv" }));
-  };
-  return (
-    <div
-      onDragOver={(e) => (e.preventDefault(), setOver(true))}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => (e.preventDefault(), setOver(false), void run(e.dataTransfer.files[0]))}
-      className={cn("mt-6 rounded-2xl bg-ink-900 p-5 ring-1 transition-colors", over ? "ring-acid/60" : "ring-line")}
-    >
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-        {file && !busy ? (
-          <>
-            <Count n={file.rows} label={`posts read from ${file.name}`} />
-            <Count n={file.stories.length} label="stories" />
-            <Count n={file.stories.filter((s) => s.call === "fake" || s.call === "misleading").length} label="flagged" color={CALL_COLOR.fake} />
-          </>
-        ) : (
-          <div className="min-w-0">
-            <p className="text-[16px] text-text">Drop a CSV or JSON export of posts, up to 500 rows.</p>
-            <p className="mt-1 text-[13px] text-dim">Columns: text, account, time, platform; account age, followers and media links help. It is read in this browser and nothing is uploaded.</p>
-          </div>
-        )}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <input ref={input} type="file" accept=".csv,text/csv,.json,application/json" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void run(e.target.files?.[0])} />
-          <button type="button" disabled={busy} onClick={() => input.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-acid px-4 text-[14px] font-semibold text-void hover:brightness-110 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid">
-            <FileUp className="size-4" aria-hidden />
-            {file ? "Another file" : "Choose a file"}
-          </button>
-          {FILE_SAMPLES.map((s) => (
-            <button key={s.file} type="button" disabled={busy} onClick={() => void sample(s.file)} className="h-10 rounded-lg px-3 text-[14px] text-dim ring-1 ring-line hover:text-text disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-acid">
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {busy && (
-        <p className="mt-4 flex items-center gap-2 font-mono text-[12px] text-dim" aria-live="polite">
-          <Loader2 className="size-3.5 animate-spin text-acid motion-reduce:animate-none" aria-hidden />
-          {lines[lines.length - 1] ?? "Reading the file"}
-        </p>
-      )}
-      {error && !busy && <p className="mt-4 text-[14px] text-blood-text">The file could not be checked: {error}.</p>}
-      {file && !busy && file.skipped > 0 && <p className="mt-3 text-[12px] text-faint">{file.skipped} rows were skipped because they could not be read.</p>}
-    </div>
-  );
-}
-
-function Count({ n, of, label, color, live }: { n: number; of?: number; label: string; color?: string; live?: boolean }) {
-  return (
-    <p className="flex items-baseline gap-2" aria-live={live ? "off" : undefined}>
-      <span className="font-display text-[30px] font-semibold leading-none tabular" style={{ color: color ?? "var(--text)" }}>
-        {nf.format(n)}
-      </span>
-      {of !== undefined && <span className="font-mono text-[13px] text-faint tabular">/ {nf.format(of)}</span>}
-      <span className="text-[14px] text-dim">{label}</span>
-    </p>
-  );
-}
-
-function Lane({ title, hint, items, shown, onPick }: { title: string; hint?: string; items: { s: FeedStory; seen: number; decided: boolean }[]; shown?: string; onPick: (id: string) => void }) {
-  if (!items.length) return null;
-  return (
-    <div>
-      <h2 className="mb-2 flex items-baseline gap-2 text-[14px] font-semibold text-text">
-        {title} <span className="font-normal text-faint tabular">{items.length}</span>
-        {hint && <span className="hidden truncate font-normal text-faint sm:inline">· {hint}</span>}
-      </h2>
-      <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl ring-1 ring-line">
-        {items.map(({ s, seen, decided }) => (
-          <li key={s.id} className="queue-in">
-            <button
-              type="button"
-              aria-current={shown === s.id ? "true" : undefined}
-              onClick={() => onPick(s.id)}
-              className={cn("grid w-full grid-cols-[5.75rem_minmax(0,1fr)] items-baseline gap-3 px-4 py-3 sm:grid-cols-[7.5rem_minmax(0,1fr)] text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-acid", shown === s.id ? "bg-ink-800" : "hover:bg-ink-900")}
-            >
-              <span className="text-[14px] font-semibold" style={{ color: decided ? CALL_COLOR[s.call] : "var(--text-dim)" }}>
-                {decided ? CALL_EN[s.call] : "Watching"}
-              </span>
-              <span className="min-w-0">
-                <span className="line-clamp-1 text-[14px] text-text">{s.claim}</span>
-                <span className="mt-0.5 block text-[12px] text-faint tabular">
-                  {seen > 0 ? `${seen} ${seen === 1 ? "post" : "posts"}` : s.why}
-                  {decided && ` · ${s.kind}`}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

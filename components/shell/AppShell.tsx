@@ -53,14 +53,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ArrowUpRight className="size-3.5" aria-hidden />
           </Link>
         </div>
-        {/* The city runs on its own clock, so the monitor's status line would show a second, different time. */}
-        {path !== "/city" && (
+        {/* The city and a watched feed run on their own clocks, so the monitor's status line would show a second, different time. */}
+        {path !== "/city" && path !== "/feed" && (
           <div className="flex min-h-8 items-center border-t border-line/60 bg-ink-900/50 px-4 py-1 sm:px-5">
             <StatusLine />
           </div>
         )}
       </header>
-      {phase !== "ready" ? (
+      {/* The feed watcher has an engine of its own and does not wait for the demo city to load. */}
+      {phase !== "ready" && path !== "/feed" ? (
         <Boot />
       ) : (
         <ViewTransition key={path.split("/")[1]} enter="tab-in" exit="tab-out" default="none">
