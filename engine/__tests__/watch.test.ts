@@ -124,6 +124,25 @@ describe("watch loop", () => {
     expect(loop.coverage()).toMatchObject({ seen: 4, screened: 4, duplicates: 0 });
   });
 
+  it("sets aside an item that always crashes the checker after 3 tries, and keeps reading the rest", async () => {
+    const items = Array.from({ length: 4 }, (_, i) => item(i, i));
+    const got: string[] = [];
+    let calls = 0;
+    const loop = new WatchLoop(listSource("list", items), (b) => {
+      calls++;
+      if (b.some((x) => x.id === "I-2")) throw new Error("bad item");
+      got.push(...b.map((x) => x.id));
+      return { screened: b.map((x) => x.id) };
+    });
+    await expect(loop.tick()).rejects.toThrow("bad item");
+    await expect(loop.tick()).rejects.toThrow("bad item");
+    await loop.tick(); // third failure: one at a time
+    expect(got).toEqual(["I-0", "I-1", "I-3"]);
+    expect(calls).toBe(3 + 4);
+    expect(loop.coverage()).toMatchObject({ seen: 4, screened: 3, setAside: [{ id: "I-2", reason: "bad item" }] });
+    expect((await loop.tick()).fresh).toBe(0);
+  });
+
   it("counts items the sink marks as deep-checked while it is still processing them", async () => {
     let loop!: WatchLoop;
     loop = new WatchLoop(listSource("list", [item(1, 0), item(2, 1)]), (b) => {

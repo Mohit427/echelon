@@ -29,7 +29,7 @@ import { adaptFeed, readMediaFolder, guessMapping } from "../engine/feed/adapter
 import type { FeedMapping } from "../engine/feed/schema";
 import { ingestItems } from "../engine/feed/ingest";
 import type { VerificationResult } from "../engine/router/router";
-import { WatchLoop, summarizeCoverage, type WatchSource } from "../engine/watch/loop";
+import { GIVE_UP_AFTER, WatchLoop, summarizeCoverage, type WatchSource } from "../engine/watch/loop";
 import { fileStateStore, fileTailSource, folderSource } from "../engine/watch/node";
 import { httpSource } from "../engine/watch/sources";
 import { emptyEngine, feedContext, feedSink, feedWeights, finalChecks, nodeTools, ROOT, toolsFor } from "./lib/pipeline";
@@ -118,7 +118,7 @@ async function main() {
       onTick: (r, l) => {
         if (!r.fresh) return;
         const c = summarizeCoverage(l.coverage());
-        console.log(`read ${r.fresh} new · seen ${c.seen} (chirp ${c.byPlatform.chirp}, relay ${c.byPlatform.relay}, reel ${c.byPlatform.reel}) · in verified stories ${Math.round(c.deepShare * 100)}% · flagged ${c.flagged} · backlog ${c.backlog}`);
+        console.log(`read ${r.fresh} new · seen ${c.seen} (chirp ${c.byPlatform.chirp}, relay ${c.byPlatform.relay}, reel ${c.byPlatform.reel}) · in verified stories ${Math.round(c.deepShare * 100)}% · flagged ${c.flagged} · backlog ${c.backlog}${c.setAside ? ` · set aside ${c.setAside}` : ""}`);
       },
     },
   );
@@ -147,7 +147,7 @@ async function main() {
     await finalChecks(engine, ctx, minStory, loop.coverage().feedNow ?? Date.now(), onCheck);
     tools.flush();
     const c = summarizeCoverage(loop.coverage());
-    console.log(`\nDone: ${c.seen} items, ${Math.round(c.screenedShare * 100)}% screened, ${Math.round(c.deepShare * 100)}% in verified stories, ${c.flagged} stories flagged.`);
+    console.log(`\nDone: ${c.seen} items, ${Math.round(c.screenedShare * 100)}% screened, ${Math.round(c.deepShare * 100)}% in verified stories, ${c.flagged} stories flagged${c.setAside ? `, ${c.setAside} items set aside after failing ${GIVE_UP_AFTER} times (see the saved state)` : ""}.`);
   }
 }
 
