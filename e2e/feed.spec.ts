@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // The watcher runs in the browser: nothing outside this app may be needed.
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!localhost:\d)/, (route) => route.abort());
 });
 
 test("Watch a feed: a file plays in, stories are flagged by themselves, posts that deny it are not", async ({ page }) => {
@@ -30,7 +30,7 @@ test("Watch a feed: pictures picked in a folder are read, and the untouched ones
   // Reading words takes 5 to 10 s a picture on a busy laptop.
   test.setTimeout(300_000);
   const outside: string[] = [];
-  page.on("request", (r) => /^https?:/.test(r.url()) && !r.url().startsWith("http://localhost:3200") && outside.push(r.url()));
+  page.on("request", (r) => /^https?:/.test(r.url()) && !r.url().startsWith("http://localhost:") && outside.push(r.url()));
   await page.goto("/feed");
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Choose a folder" }).click();

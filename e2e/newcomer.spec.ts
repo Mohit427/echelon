@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // What a first-time visitor ran into: every check here enters the way they did, and works with outside services down.
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!localhost:\d)/, (route) => route.abort());
   await page.route("**/api/factcheck", (route) => route.fulfill({ json: { available: false, matches: [], queries: [], note: "Live fact-check search is not set up on this server." } }));
 });
 

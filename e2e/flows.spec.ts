@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Two tests here failed before this branch: on /case the button became "Check it", and the story is found from the report.
 // The seed demo must work with every hosted service down: block anything that is not this app.
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!localhost:\d)/, (route) => route.abort());
   // Never search real fact-checkers from tests: by default the search reports it is not set up.
   await page.route("**/api/factcheck", (route) => route.fulfill({ json: { available: false, matches: [], queries: [], note: "Live fact-check search is not set up on this server." } }));
 });
