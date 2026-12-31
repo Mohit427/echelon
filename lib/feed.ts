@@ -47,6 +47,8 @@ export interface FeedPost {
   verified: boolean;
   text: string;
   media: boolean;
+  /** A picture the page can show (live source only). */
+  thumb?: string | null;
   story: string | null;
 }
 

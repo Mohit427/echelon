@@ -5,6 +5,7 @@ import { CALL_EN } from "@/engine/contracts/call";
 import type { FeedPost, FeedStory } from "@/lib/feed";
 import { PLATFORM_NAME, clockIST } from "@/lib/format";
 import { AGENT, CALL_COLOR } from "@/lib/verdict";
+import type { PictureNote } from "@/lib/watchFeed";
 import { cn } from "@/lib/utils";
 
 /** "Needs a human: none of the checks found anything" → "None of the checks found anything". */
@@ -23,7 +24,7 @@ const STATUS: Record<string, string> = { ok: "ran", not_checked: "not checked", 
  * (confidence meaning, every finding, what was not checked, what would change it, the agent trace)
  * sits behind one "Show everything" control.
  */
-export function StoryCard({ story, decided, seen, firstT, posts, spreading }: { story: FeedStory; decided: boolean; seen: number; firstT: number | null; /** The story's posts, oldest first, when the source has them. */ posts?: FeedPost[]; /** Posts that carry the flag. */ spreading?: string[] }) {
+export function StoryCard({ story, decided, seen, firstT, posts, spreading, pictures = [] }: { story: FeedStory; decided: boolean; seen: number; firstT: number | null; /** The story's posts, oldest first, when the source has them. */ posts?: FeedPost[]; /** Posts that carry the flag. */ spreading?: string[]; pictures?: PictureNote[] }) {
   const [all, setAll] = useState(false);
   const x = story.explanation;
   if (!decided)
@@ -71,6 +72,32 @@ export function StoryCard({ story, decided, seen, firstT, posts, spreading }: { 
       )}
 
       {posts && <Posts posts={posts} spreading={spreading ?? []} flagged={story.call === "fake" || story.call === "misleading"} color={color} />}
+
+      {pictures.length > 0 && (
+        <div className="mt-5">
+          <p className="text-[14px] font-semibold text-text">{pictures.length === 1 ? "The picture" : "The pictures"}</p>
+          <ul className="mt-2 divide-y divide-line/70 rounded-lg ring-1 ring-line">
+            {pictures.map((p, i) => (
+              <li key={i} className="flex gap-3 p-3">
+                {p.src ? (
+                  // A picture held in the browser's memory: next/image has nothing to fetch or resize.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.src} alt={`${p.type === "video" ? "Frame from" : "Picture"} ${p.name}`} className="h-20 w-28 shrink-0 rounded-md bg-ink-800 object-cover" />
+                ) : (
+                  <span className="grid h-20 w-28 shrink-0 place-items-center rounded-md bg-ink-800 text-[12px] text-faint">{p.type === "audio" ? "Sound" : "Not opened"}</span>
+                )}
+                <div className="min-w-0 space-y-1 text-[13px] leading-relaxed text-dim">
+                  {p.lines.map((l) => (
+                    <p key={l} className="break-words">
+                      {l}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] text-text ring-1 ring-line transition-colors hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid">
         {all ? "Show less" : "Show everything"}
@@ -170,7 +197,7 @@ function Posts({ posts, spreading, flagged, color }: { posts: FeedPost[]; spread
               )}
             </p>
             <p className="mt-0.5 break-words leading-relaxed text-text" lang={p.lang || undefined}>
-              {p.text || "(no words)"}
+              {p.text || (p.media ? "(a picture, no words)" : "(no words)")}
             </p>
           </li>
         ))}

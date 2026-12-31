@@ -49,6 +49,37 @@ export async function videoDuration(file: Blob): Promise<number> {
   }
 }
 
+/** One frame, a second in (or halfway through a shorter clip). Null when the browser cannot read the video. */
+export async function keyframe(file: Blob): Promise<Blob | null> {
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const take = (async () => {
+      v.preload = "auto";
+      v.muted = true;
+      v.playsInline = true;
+      v.src = url;
+      await once(v, "loadeddata");
+      v.currentTime = Math.min(1, v.duration / 2);
+      await once(v, "seeked");
+      const scale = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(v.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(v.videoHeight * scale));
+      canvas.getContext("2d")!.drawImage(v, 0, 0, canvas.width, canvas.height);
+      return new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+    })();
+    return await Promise.race([take, new Promise<null>((r) => (timer = setTimeout(() => r(null), 10_000)))]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    v.removeAttribute("src");
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function readVideo(file: Blob, onFrame?: (done: number, total: number) => void): Promise<VideoRead> {
   const url = URL.createObjectURL(file);
   try {

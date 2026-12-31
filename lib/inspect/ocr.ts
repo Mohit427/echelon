@@ -1,5 +1,5 @@
 /**
- * Reads the words in an uploaded image, in the browser (Tesseract, English and Hindi, files served by this
+ * Reads the words in an image, in the browser, on the page or in a worker (Tesseract, English and Hindi, files served by this
  * site: scripts/copy-ocr.mjs). The picture goes nowhere for this. It misreads small or stylised text, so the
  * words are always shown for the person to correct, and a failed read is reported, never passed off as "no words".
  */
@@ -22,7 +22,7 @@ let starting: Promise<Worker> | null = null;
 function reader(): Promise<Worker> {
   starting ??= (async () => {
     const { createWorker } = await import("tesseract.js");
-    const base = `${window.location.origin}/ocr`;
+    const base = `${globalThis.location.origin}/ocr`;
     // 1: the neural reader only, which is all the served files contain.
     return createWorker(["eng", "hin"], 1, { workerPath: `${base}/worker.min.js`, corePath: base, langPath: base, workerBlobURL: false, errorHandler: () => {} });
   })();

@@ -137,7 +137,7 @@ async function main() {
   const originalsOf = new Map<string, Set<string>>();
   for (const nid of final.keys()) {
     const st = engine.clusterer.narratives.get(nid)!;
-    originalsOf.set(nid, originalPosts(evidenceOf.get(nid)!, buildJourney(engine.lineage(nid)!, st.members.map((m) => m.post))));
+    originalsOf.set(nid, originalPosts(evidenceOf.get(nid)!, buildJourney(engine.lineage(nid)!, st.members.map((m) => m.post)), st.members));
   }
   const scored: (Scored & { id: string })[] = items.map((it) => {
     const truth = key.items[it.id].truth;

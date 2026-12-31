@@ -160,6 +160,10 @@ export const provenance: AgentRun = {
   applies: hasImages,
   async run(ctx, log) {
     const images = storyImages(ctx);
+    if (!ctx.archive.length) {
+      log("no photo archive to search");
+      return [notChecked("provenance", "archive_match", "This feed came with no photo archive, so older copies of its pictures from outside the feed were not looked for.")];
+    }
     log(`searching ${ctx.archive.length} archive photos for ${images.length} ${images.length === 1 ? "image" : "images"}`);
     const archive = ctx.archive.map((a) => ({ ...a, v: a.variants.map(fromHex64) }));
     let best: { d: number; a: (typeof archive)[number]; img: (typeof images)[number] } | null = null;
@@ -436,6 +440,12 @@ export const coordination: AgentRun = {
   budgetMs: 2000,
   applies: () => true,
   async run(ctx, log) {
+    // One new account is "all of the accounts, made in the same week": a group needs three to be one.
+    const accounts = new Set(ctx.posts.map((p) => p.post.authorId)).size;
+    if (accounts < 3) {
+      log(`${accounts} ${accounts === 1 ? "account" : "accounts"}: too few to act as a group`);
+      return [evidence({ id: "coordination:score", agent: "coordination", signal: "coordination_score", value: 0, direction: "neutral", strength: 0, status: "ok", reason: `Only ${accounts} ${accounts === 1 ? "account has" : "accounts have"} posted it, too few to look for a coordinated group.`, postIds: [] })];
+    }
     const r = coordinationScore(ctx.posts, ctx.accounts, ctx.simStart);
     const out: Evidence[] = r.signals.map((s) =>
       s.value === null

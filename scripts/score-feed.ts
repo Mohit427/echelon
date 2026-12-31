@@ -13,6 +13,7 @@ import { buildJourney } from "../engine/lineage/journey";
 import type { VerificationResult } from "../engine/router/router";
 import { WatchLoop } from "../engine/watch/loop";
 import { replaySource } from "../engine/watch/sources";
+import { reachOf } from "../engine/watch/watcher";
 import { emptyEngine, feedContext, feedSink, finalChecks, nodeTools } from "./lib/pipeline";
 
 const [feed, keyFile] = process.argv.slice(2);
@@ -48,7 +49,7 @@ async function main() {
     const r = best && last.get(best[0]);
     const call = r ? callOf(r.verdict.label, r.verdict.abstained) : null;
     const members = best ? engine.clusterer.narratives.get(best[0])!.members : [];
-    const originals = r ? originalPosts(r.evidence, buildJourney(engine.lineage(best[0])!, members.map((m) => m.post))) : new Set<string>();
+    const originals = r ? originalPosts(r.evidence, buildJourney(engine.lineage(best[0])!, members.map((m) => m.post)), members) : new Set<string>();
     const carry = call && flags(call) ? members.filter((m) => carriesFlag(m.post, originals)).map((m) => m.post.id) : [];
     const firstT = Math.min(...items.filter((i) => mine.includes(i.id)).map((i) => Date.parse(i.t)));
     return { name, truth: key.get(mine[0])!.truth, posts: mine.length, gathered: best?.[1] ?? 0, mixed: members.length - (best?.[1] ?? 0), call, p: r?.verdict.probability ?? null, minutes: best && flaggedAt.has(best[0]) ? Math.round((flaggedAt.get(best[0])! - firstT) / 60_000) : null, carry, why: r?.evidence.filter((e) => e.status === "ok" && e.strength > 0).sort((a, b) => b.strength - a.strength)[0]?.reason ?? "nothing found either way" };
@@ -57,6 +58,9 @@ async function main() {
   const n = (truth: string, f: (c: Call | null) => boolean) => stories.filter((s) => s.truth === truth && f(s.call)).length;
   const of = (truth: string) => stories.filter((s) => s.truth === truth).length;
   for (const t of ["fake", "real"]) console.log(`${t}: ${of(t)} stories · flagged ${n(t, (c) => c !== null && flags(c))} · Needs a human ${n(t, (c) => c === "needs_human")} · Looks real ${n(t, (c) => c === "looks_real")} · no story ${n(t, (c) => c === null)}`);
+  const flaggedReal = [...key].filter(([id, k]) => k.truth === "real" && stories.some((s) => s.carry.includes(id))).map(([id]) => id);
+  const reach = reachOf(engine, 3);
+  console.log(`posts: ${reach.inStory} in a checked story · ${reach.alone} checked on their own, nothing firm found · ${reach.notChecked} not checked · real posts carrying a flag: ${flaggedReal.join(" ") || "none"}`);
   console.log(`${items.length} posts read, ${skipped.length} skipped`);
 }
 main().catch((e) => (console.error(e), process.exit(1)));

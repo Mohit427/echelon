@@ -20,12 +20,14 @@ import type { VerificationResult } from "@/engine/router/router";
 import { triage } from "@/engine/triage/score";
 import { WatchLoop, type WatchSource } from "@/engine/watch/loop";
 import { httpSource, replaySource } from "@/engine/watch/sources";
-import { emptyEngine, feedSink, finalChecks, officialsOf, type VerifyContext } from "@/engine/watch/watcher";
-import { imageFeatures } from "@/lib/forensics/image";
+import { memoTools } from "@/engine/agent/tools";
+import type { ArchiveImage } from "@/engine/agents/types";
+import { emptyEngine, reachOf, feedSink, finalChecks, officialsOf, type VerifyContext } from "@/engine/watch/watcher";
 import type { FeedPost } from "@/lib/feed";
 import { against, type FeedApi, type FeedEvent, type FeedSource, type LiveStory } from "@/lib/watchFeed";
 import { GAZETTEER } from "@/simulator/world";
 import { embed } from "./embed";
+import { feedMedia, type FeedMedia } from "./feedMedia";
 
 const MIN_STORY = 3;
 /** A file is played through in about this many reads, one a second, whatever span of time it covers. */
@@ -36,6 +38,21 @@ const URL_EVERY = 5000;
 let run = 0;
 let paused = false;
 let hurried = false;
+let media: FeedMedia | null = null;
+
+/**
+ * The feed's own photo archive (archive.json picked together with it), and no other: the demo city's
+ * archive has made-up captions, so a match in it would say nothing about this feed.
+ */
+async function archiveOf(source: FeedSource): Promise<ArchiveImage[]> {
+  const f = source.kind === "file" ? source.pictures?.find((p) => /(^|[\\/])archive\.json$/i.test(p.path)) : undefined;
+  try {
+    const a = f ? JSON.parse(await f.file.text()) : [];
+    return Array.isArray(a) ? a.filter((x) => Array.isArray(x?.variants) && x.year && x.caption) : [];
+  } catch {
+    return [];
+  }
+}
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -52,7 +69,7 @@ const reach: typeof fetch = async (input) => {
 };
 
 const api: FeedApi = {
-  async watch(source: FeedSource, onEvent: (e: FeedEvent) => void) {
+  async watch(source: FeedSource, onEvent: (e: FeedEvent) => void, keyframe: (video: Blob) => Promise<Blob | null>) {
     const mine = ++run;
     const live = () => mine === run;
     const say = (e: FeedEvent) => void (live() && onEvent(e));
@@ -69,18 +86,19 @@ const api: FeedApi = {
     }
     if (!live()) return;
 
+    media?.close();
+    media = feedMedia({ files: source.kind === "file" ? (source.pictures ?? []) : [], base: source.kind === "url" ? source.url.replace("{since}", "") : (source.base ?? null), reach, keyframe });
+    const pics = media;
     const linker = new EntityLinker(GAZETTEER);
     const tools: FeatureTools = {
       dim: 384,
       embed: async (t) => (meaning ? embed(t, () => {}) : null),
       link: (t) => [...new Set([...linker.link(t), ...autoEntities(t)])],
-      image: async (src, id) => {
-        const r = await fetch(src, { signal: AbortSignal.timeout(8000) });
-        return r.ok ? imageFeatures(await r.blob(), id) : null;
-      },
+      image: pics.image,
+      video: pics.video,
     };
     const engine = emptyEngine();
-    const ctx: VerifyContext = { archive: [], factChecks: [], simStart: NaN, namespace: "live", embed: tools.embed, officials: officialsOf(engine), weights: FEED_WEIGHTS as JudgeWeights };
+    const ctx: VerifyContext = { archive: await archiveOf(source), factChecks: [], simStart: NaN, namespace: "live", tools: memoTools(pics.client), embed: tools.embed, officials: officialsOf(engine), weights: FEED_WEIGHTS as JudgeWeights };
     const results = new Map<string, VerificationResult>();
     const flaggedAt = new Map<string, number>();
     const onCheck = (id: string, t: number, r: VerificationResult) => {
@@ -147,7 +165,7 @@ const api: FeedApi = {
         for (const m of members) storyOf[m.post.id] = id;
         const x = explain(r.verdict, r.evidence, r.trace);
         const flagged = x.call === "fake" || x.call === "misleading";
-        const originals = originalPosts(r.evidence, buildJourney(engine.lineage(id)!, members.map((m) => m.post)));
+        const originals = originalPosts(r.evidence, buildJourney(engine.lineage(id)!, members.map((m) => m.post)), members);
         const spreading = flagged ? members.filter((m) => carriesFlag(m.post, originals)) : [];
         const q = queue.find((y) => y.storyId === id);
         return {
@@ -164,12 +182,13 @@ const api: FeedApi = {
           why: q?.why ?? null,
           postIds: members.map((m) => m.post.id),
           spreading: spreading.map((m) => m.post.id),
+          pictures: [...new Map(members.flatMap((m) => m.post.media).map((x) => [x.sha256, x])).values()].slice(0, 6).map((x) => pics.note(x.src, x.type)),
           flaggedAt: flagged ? (flaggedAt.get(id) ?? null) : null,
         };
       });
-      const posts = fresh.map((i): FeedPost => ({ id: i.id, t: Date.parse(i.t), platform: i.platform, type: i.type, lang: i.lang ?? "", handle: i.author.handle, verified: i.author.verified ?? false, text: i.text.slice(0, 500), media: i.media.length > 0, story: null }));
+      const posts = fresh.map((i): FeedPost => ({ id: i.id, t: Date.parse(i.t), platform: i.platform, type: i.type, lang: i.lang ?? "", handle: i.author.handle, verified: i.author.verified ?? false, text: i.text.slice(0, 500), media: i.media.length > 0, thumb: i.media[0] ? pics.thumb(i.media[0].src) : null, story: null }));
       fresh = [];
-      say({ type: "read", posts, stories, storyOf, now, at: Date.now(), done, setAside: loop.coverage().setAside?.length ?? 0 });
+      say({ type: "read", posts, stories, storyOf, now, at: Date.now(), done, setAside: loop.coverage().setAside?.length ?? 0, reach: reachOf(engine, MIN_STORY), pictures: pics.counts() });
     };
 
     while (live()) {
