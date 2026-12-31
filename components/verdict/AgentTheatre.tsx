@@ -53,7 +53,8 @@ const CAUSE: Record<string, string> = {
   upload_new: "on your upload",
 };
 
-export function AgentTheatre() {
+/** `embedded`: the parent does the scrolling. A scroller with nothing to scroll would swallow the wheel. */
+export function AgentTheatre({ embedded = false }: { embedded?: boolean }) {
   const record = useWarRoom((s) => s.record);
   const shown = useWarRoom((s) => s.shown);
   const replaying = useWarRoom((s) => s.replaying);
@@ -95,7 +96,7 @@ export function AgentTheatre() {
         ) : null}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6">
+      <div className={cn("px-5 pb-6", !embedded && "min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
         <div className="flex flex-col items-center border-b border-line pb-4">
           <Meter value={view.meter} band={JUDGE.abstainBand as [number, number]} color={meta?.color ?? "var(--text-dim)"} />
           <p className="mt-2 h-6 text-center" aria-live="polite">

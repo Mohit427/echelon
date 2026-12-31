@@ -48,11 +48,11 @@ export function HowChecked({ storyId, className }: { storyId: string; className?
               <X className="size-4" aria-hidden />
             </button>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div data-testid="how-body" className="min-h-0 flex-1 overflow-y-auto">
             {open && (
               <>
                 <div className="border-b border-line">
-                  <AgentTheatre />
+                  <AgentTheatre embedded />
                 </div>
                 <div className="p-5">
                   <EvidenceBoard />
