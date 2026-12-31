@@ -35,6 +35,14 @@ export function bestImagePair(a: EnginePost, b: EnginePost): ImageRelation | nul
   return best;
 }
 
+/** Closest any crop of one post's pictures comes to any crop of the other's. */
+function cropToCrop(a: EnginePost, b: EnginePost): number {
+  let best = 64;
+  for (const pa of a.f.images) for (const pb of b.f.images) for (const x of pa.variants) for (const y of pb.variants) best = Math.min(best, hamming64(x, y));
+  return best;
+}
+const CLIP_MATCH = 6;
+
 /**
  * Label how `child` mutated from `parent`. Rules are deliberately simple and
  * explainable; each label corresponds to one observable difference.
@@ -46,7 +54,12 @@ export function labelEdge(parent: EnginePost, child: EnginePost): MutationLabel[
 
   const img = bestImagePair(parent, child);
   if (img && !img.sameBytes) {
-    if (img.aspectDelta > 0.04 && img.viaCrop < img.direct) labels.push("crop");
+    // A clip made from a photo zooms, pans and adds bars, so its whole frame drifts though nobody changed the
+    // picture. If some crop of one still matches some crop of the other, it is a re-share. The price: a small
+    // banner added to a clip can be cropped away here and go unnoticed.
+    const clip = (pp.media[0]?.type === "video") !== (cp.media[0]?.type === "video");
+    if (clip && cropToCrop(parent, child) <= CLIP_MATCH) labels.push("reencode");
+    else if (img.aspectDelta > 0.04 && img.viaCrop < img.direct) labels.push("crop");
     else if (img.direct >= 5) labels.push("overlay");
     else labels.push("reencode");
   }

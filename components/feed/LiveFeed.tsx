@@ -240,7 +240,7 @@ export function LiveFeed() {
         {st.pictures.read + st.pictures.videos + st.pictures.failed > 0 && (
           <p className="mt-1 text-[13px] leading-relaxed text-dim">
             <span className="tabular text-text">{st.pictures.read}</span> pictures opened
-            {st.pictures.videos > 0 && ` · ${st.pictures.videos} videos, one frame each`}
+            {st.pictures.videos > 0 && ` · ${st.pictures.videos} ${st.pictures.videos === 1 ? "video, one frame" : "videos, one frame each"}`}
             {st.pictures.failed > 0 && <span className="text-amber"> · {st.pictures.failed} could not be opened, so not checked</span>} · voice and face swap not checked
           </p>
         )}

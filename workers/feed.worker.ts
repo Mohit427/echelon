@@ -165,7 +165,7 @@ const api: FeedApi = {
         for (const m of members) storyOf[m.post.id] = id;
         const x = explain(r.verdict, r.evidence, r.trace);
         const flagged = x.call === "fake" || x.call === "misleading";
-        const originals = originalPosts(r.evidence, buildJourney(engine.lineage(id)!, members.map((m) => m.post)), members);
+        const originals = originalPosts(r.evidence, buildJourney(engine.lineage(id)!, members.map((m) => m.post)), new Set(members.filter((m) => m.post.media.length).map((m) => m.post.id)));
         const spreading = flagged ? members.filter((m) => carriesFlag(m.post, originals)) : [];
         const q = queue.find((y) => y.storyId === id);
         return {

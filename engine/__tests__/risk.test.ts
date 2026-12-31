@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Post } from "../contracts";
 import { groupMakesClaim, riskyClaim } from "../claims/risk";
 import { originalPosts } from "../explain/attribution";
-import type { EnginePost, ImageFeature } from "../narratives/features";
 import type { Journey } from "../lineage/journey";
+import { labelEdge } from "../lineage/edgeLabel";
+import type { EnginePost, ImageFeature } from "../narratives/features";
 import { emptyEngine, feedSink, finalChecks, officialsOf, reachOf } from "../watch/watcher";
 import type { FeedItem } from "../feed/schema";
 
@@ -47,11 +48,18 @@ describe("a post nobody has repeated yet", () => {
   });
 });
 
-it("the untouched picture is not blamed for a stamped copy of it", () => {
-  const img = (h: bigint): ImageFeature => ({ mediaId: "", sha256: String(h), phash: h, dhash: h, variants: [h], aspect: 1 });
-  const m = (id: string, h: bigint) => ({ post: { id, text: "Boats at the harbour" } as Post, t: 0, f: { postId: id, embedding: new Float32Array(1), simhash: 0n, images: [img(h)], entities: [] } }) as EnginePost;
-  const step = (id: string, kind: "origin" | "change") => ({ id, postIds: [id], via: kind === "origin" ? { kind } : { kind, labels: ["overlay"] } });
-  const journey = { steps: [step("o", "origin"), step("e", "change"), step("late", "change")] } as unknown as Journey;
-  const ev = [{ id: "x", agent: "media_forensics", signal: "image_edit_lineage", value: 1, direction: "supports_false", strength: 0.85, status: "ok", reason: "", postIds: ["e"], artifacts: {} }] as never;
-  expect([...originalPosts(ev, journey, [m("o", 0n), m("e", 0xffffn), m("late", 1n)])].sort()).toEqual(["late", "o"]);
+it("a clip of an untouched photo is a re-share, not a stamped copy", () => {
+  const img = (h: bigint, variants = [h]): ImageFeature => ({ mediaId: "", sha256: String(h), phash: h, dhash: h, variants, aspect: 1.33 });
+  const m = (id: string, type: "image" | "video", f: ImageFeature) => ({ post: { id, text: "Boats at the harbour", lang: "en", media: [{ type }] } as unknown as Post, t: 0, f: { postId: id, embedding: new Float32Array(1), simhash: 0n, images: [f], entities: [] } }) as EnginePost;
+  const photo = m("o", "image", img(0n, [0n, 0x3f0n]));
+  expect(labelEdge(photo, m("clip", "video", img(0x3ffffn, [0x3ffffn, 0x3f3n])))).toEqual(["reencode"]);
+  expect(labelEdge(photo, m("stamped still", "image", img(0x3ffn)))).toEqual(["overlay"]);
+  expect(labelEdge(photo, m("stamped clip", "video", img(0xffffff000n)))).toEqual(["overlay"]);
+});
+
+it("a flag about an edited picture stays off posts that show the untouched one", () => {
+  const step = (id: string, parent: string | null, labels: string[]) => ({ id, firstPostId: id, parent, postIds: [id], via: parent ? { kind: "change", labels } : { kind: "origin" } });
+  const journey = { steps: [step("o", null, []), step("stamped", "o", ["overlay"]), step("said again", "stamped", ["recaption"]), step("clip", "o", ["recaption"]), step("words only", "o", ["recaption"])] } as unknown as Journey;
+  const ev = [{ id: "x", agent: "media_forensics", signal: "image_edit_lineage", value: 1, direction: "supports_false", strength: 0.85, status: "ok", reason: "", postIds: ["stamped"], artifacts: {} }] as never;
+  expect([...originalPosts(ev, journey, new Set(["o", "stamped", "said again", "clip"]))]).toEqual(["o", "clip"]);
 });

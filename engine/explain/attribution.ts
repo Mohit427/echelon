@@ -7,9 +7,7 @@
  *   - when a retelling changed a fact, only the posts that carry the change spread it.
  */
 import type { Evidence } from "../contracts";
-import { hamming64 } from "../fingerprint/hamming";
 import type { Journey } from "../lineage/journey";
-import type { EnginePost, ImageFeature } from "../narratives/features";
 import { officialDenial } from "../claims/contradiction";
 import { doubtsClaim, readStance } from "../claims/stance";
 
@@ -23,10 +21,10 @@ export function spreadsText(text: string): boolean {
 
 /**
  * Posts of the version a detected edit was made from. Empty when no edit was found.
- * `members`: the story's posts with their picture fingerprints, so one that shows the untouched picture is
- * not blamed for somebody else's stamped or cropped copy of it.
+ * `withPicture`: the posts that carry a picture or video, so one that shows the untouched picture under
+ * words of its own is not blamed for somebody else's stamped or cropped copy.
  */
-export function originalPosts(evidence: Evidence[], journey: Journey | null, members: EnginePost[] = []): Set<string> {
+export function originalPosts(evidence: Evidence[], journey: Journey | null, withPicture?: Set<string>): Set<string> {
   const out = new Set<string>();
   const edits = evidence.filter((e) => e.status === "ok" && e.direction === "supports_false" && EDIT_SIGNALS.has(e.signal));
   if (!edits.length) return out;
@@ -36,13 +34,15 @@ export function originalPosts(evidence: Evidence[], journey: Journey | null, mem
     const edited = new Set(edits.flatMap((e) => e.postIds).filter((id) => !out.has(id)));
     for (const s of journey.steps) if (s.via.kind === "origin" && !s.postIds.some((id) => edited.has(id))) for (const id of s.postIds) out.add(id);
   }
-  if (journey && members.length && edits.every((e) => e.signal === "image_edit_lineage") && !evidence.some((e) => e.status === "ok" && e.direction === "supports_false" && e.strength >= 0.3 && WHOLE_STORY.has(e.signal))) {
-    const edited = new Set(edits.flatMap((e) => e.postIds));
-    const pics = (ids: Set<string>) => members.filter((m) => ids.has(m.post.id)).flatMap((m) => m.f.images);
-    const made = pics(edited);
-    const from = pics(out);
-    const nearest = (m: EnginePost, set: ImageFeature[]) => Math.min(64, ...m.f.images.flatMap((x) => set.map((y) => hamming64(x.phash, y.phash))));
-    for (const m of members) if (m.f.images.length && !edited.has(m.post.id) && nearest(m, from) < nearest(m, made)) out.add(m.post.id);
+  const against = evidence.filter((e) => e.status === "ok" && e.direction === "supports_false" && e.strength >= 0.3);
+  if (journey && withPicture && edits.every((e) => e.signal === "image_edit_lineage") && !against.some((e) => WHOLE_STORY.has(e.signal) || e.signal === "coordination_score")) {
+    const steps = new Map(journey.steps.map((s) => [s.id, s]));
+    const touched = (s: Journey["steps"][number]): boolean => {
+      if (s.via.kind === "change" && s.via.labels.some((l) => l === "crop" || l === "overlay")) return true;
+      const from = s.parent ? steps.get(s.parent) : undefined;
+      return from ? touched(from) : false;
+    };
+    for (const s of journey.steps) if (!touched(s)) for (const id of s.postIds) if (withPicture.has(id)) out.add(id);
   }
   // The facts check names every post that carries the change, so the rest kept to the report, wherever in
   // the family tree they sit. Unless something else speaks against the claim itself.

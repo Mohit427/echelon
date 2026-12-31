@@ -15,6 +15,9 @@ import { AI_LINE, type PictureCounts, type PictureNote } from "@/lib/watchFeed";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_SEND = 4 * 1024 * 1024;
+/** Word readers side by side, and how many pictures may be read before anybody asks for them. */
+const LANES = 3;
+const AHEAD = 9;
 const TYPE: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime" };
 const extOf = (src: string) => src.split(/[?#]/)[0].split(".").pop()!.toLowerCase();
 const tidy = (p: string) => decodeURIComponent(p).replace(/\\/g, "/").replace(/^\.?\//, "").toLowerCase();
@@ -85,11 +88,26 @@ export function feedMedia(opts: { files: { path: string; file: Blob }[]; base: s
     }
     return s;
   };
+  let lane = 0;
+  let waiting = 0;
+  const readOf = (src: string) =>
+    once(words, wordsDone, src, async () => {
+      waiting++;
+      try {
+        return await readWords(await open(src), lane++ % LANES);
+      } finally {
+        waiting--;
+      }
+    });
   const read = async (src: string, id: string, video: boolean) => {
     if (video) videos.add(src);
     try {
       const f = await imageFeatures(await still(src, video), id);
-      if (!seen.has(f.sha256)) seen.set(f.sha256, f);
+      if (!seen.has(f.sha256)) {
+        seen.set(f.sha256, f);
+        // Reading words is the slow part, so it starts while the rest of the batch is still coming in.
+        if (waiting < AHEAD) void readOf(src).catch(() => {});
+      }
       return f;
     } catch (e) {
       failed.add(src);
@@ -143,7 +161,7 @@ export function feedMedia(opts: { files: { path: string; file: Blob }[]; base: s
       })),
     ocr: (src) =>
       timed(async () => {
-        const w = await once(words, wordsDone, src, async () => readWords(await open(src)));
+        const w = await readOf(src);
         if (w.status === "failed") throw new ToolUnavailable("The words in the picture could not be read.");
         return { text: w.text, words: w.text.split(/\s+/).filter(Boolean).length, confidence: Math.round(w.confidence) };
       }),
