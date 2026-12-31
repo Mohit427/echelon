@@ -11,6 +11,7 @@
  */
 import type { Account, AgentName, Evidence, Media, Post } from "../contracts";
 import { callOf, type Call } from "../contracts/call";
+import { TRUST } from "../agents/agents";
 import type { StoryContext } from "../agents/types";
 import { SPOT_POSTS } from "../city/run";
 import { simhash64 } from "../fingerprint";
@@ -265,6 +266,7 @@ export function findings(all: Evidence[], ctx: { base: AttackBase; accounts: Map
     const a = ctx.accounts.get(ctx.posts[0].post.authorId)!;
     const days = Math.round((ctx.base.simStart - Date.parse(a.createdAt)) / DAY);
     const age = days >= 365 ? `${Math.floor(days / 365)} ${days >= 730 ? "years" : "year"} old` : `${days} days old`;
+    if (root?.direction === "supports_true" && root.strength < TRUST.full) return { agent: "source_reputation", kind: "clear", answer: `@${a.handle}, a verified account ${age}. Its own picture was edited, so that counts for less.` };
     if (root?.direction === "supports_true") return { agent: "source_reputation", kind: "trusted", answer: `@${a.handle}, a verified account ${age}. It looks trustworthy.` };
     if (against(root) || against(young)) return { agent: "source_reputation", kind: "proof", answer: `An account ${age}. ${pct(Number(young?.value ?? 0))} of the accounts sharing it are new.` };
     return { agent: "source_reputation", kind: "clear", answer: `An ordinary account, ${age}.` };

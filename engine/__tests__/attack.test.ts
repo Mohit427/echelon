@@ -1,9 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runAttack, type AttackBase, type AttackPlan, type Spreader } from "../attack/run";
+import { attackPosts, originalOf, runAttack, type AttackBase, type AttackPlan, type Spreader } from "../attack/run";
 import { LIES, photoFor } from "../attack/lies";
+import { callOf } from "../contracts/call";
 import { borrowMeaning } from "../hooks";
+import { buildJourney } from "../lineage/journey";
+import { buildLineage } from "../lineage/tree";
+import { verifyStory } from "../router/router";
 import { simhash64 } from "../fingerprint";
 import { fromHex64 } from "../fingerprint/hamming";
 import { EntityLinker } from "../narratives/entities";
@@ -76,6 +80,44 @@ describe("attack the city", () => {
     const r = await runAttack(plan(NEW_LIE, "official"), { ...base, picture: null });
     expect(r.call).toBe("looks_real");
     expect(r.findings[3].kind).toBe("trusted");
+  });
+
+  it("never lets a hacked official account's stamped photo pass: a person decides, or helpers posting it at once give it away", async () => {
+    const picture = pictureAt("/media/seed/flood-crop-overlay.jpg");
+    for (const lie of [NEW_LIE, LIES[0].text])
+      for (const more of [{}, { pushes: 3, urgent: true }]) {
+        const r = await runAttack(plan(lie, "official", more), { ...base, picture });
+        expect(r.call).toBe("pushes" in more ? "fake" : "needs_human");
+        expect(r.findings[0].kind).toBe("proof");
+        expect(r.findings[3].kind).not.toBe("trusted");
+      }
+  });
+
+  it("never flags a verified account's genuine post: words alone, its own photo, a crop, or one somebody else edits later", async () => {
+    const verified = [...engine.accounts.values()].filter((a) => a.verified);
+    expect(verified.length).toBeGreaterThan(3);
+    const flood = pictureAt("/media/seed/flood.jpg");
+    const cropped = pictureAt("/media/seed/flood-crop.jpg");
+    const stamped = pictureAt("/media/seed/flood-crop-overlay.jpg");
+    const table: string[] = [];
+    for (const who of verified)
+      for (const [kind, picture] of [["words", null], ["photo", flood], ["crop", cropped], ["edited later", cropped], ["stamped itself", stamped]] as const) {
+        const { posts, accounts } = attackPosts(plan("Ferries at the Old Port run every ten minutes today.", "official"), { ...base, picture });
+        posts[0] = { ...posts[0], post: { ...posts[0].post, authorId: who.id, platform: who.platform } };
+        // Somebody passing it on stamps their own words over the photo.
+        if (kind === "edited later") posts[2] = { ...posts[2], post: { ...posts[2].post, media: [stamped.media] }, f: { ...posts[2].f, images: [stamped.feature] } };
+        const original = kind === "crop" ? base.pictured.find((p) => p.post.media[0].src === "/media/seed/flood.jpg")! : kind === "stamped itself" ? originalOf(picture!.feature, base.pictured) : null;
+        const pair = original ? [original, posts[0]] : kind === "edited later" ? [posts[0], posts[2]] : [posts[0]];
+        const journey = buildJourney(buildLineage(pair) ?? { rootId: pair[0].post.id, edges: [] }, pair.map((p) => p.post));
+        const { verdict, evidence } = await verifyStory({ ...base, accounts, storyId: "genuine", posts, journey, officials: () => [] });
+        const edit = evidence.find((e) => e.signal === "image_edit_lineage")?.strength ?? 0;
+        table.push(`${who.handle} | ${kind} | edit ${edit} => ${verdict.label} ${verdict.probability}`);
+        const call = callOf(verdict.label, verdict.abstained);
+        expect(call, table.at(-1)).toBe(kind === "stamped itself" ? "needs_human" : "looks_real");
+        if (kind === "crop") expect(edit).toBe(0.6);
+        if (kind === "edited later" || kind === "stamped itself") expect(edit).toBe(0.85);
+      }
+    if (process.env.GENUINE_TABLE) fs.writeFileSync(process.env.GENUINE_TABLE, table.join("\n"));
   });
 
   it("gives the same answer to the same attack", async () => {

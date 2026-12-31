@@ -2373,7 +2373,7 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
           "You fooled Echelon.",
           `${vd.says} ${pl} people reached. ${proof ? "It found something wrong, and still trusted the account." : "It trusted the account, and nothing said otherwise."}`,
         ],
-        unsure: ["Echelon couldn’t prove it.", `${pl} people reached. Nothing it found settles it, so it goes to a person to decide.`],
+        unsure: ["Echelon couldn’t prove it.", `${pl} people reached. ${proof ? "It found something wrong, but not enough to call it fake" : "Nothing it found settles it"}, so it goes to a person to decide.`],
       }[vd.end];
       E.children[0].textContent = h;
       E.children[1].textContent = p;

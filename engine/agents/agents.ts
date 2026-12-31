@@ -371,6 +371,14 @@ function liveEvidence(live: NonNullable<StoryContext["live"]>, text: string, log
 
 /* ───────────────────────── Source reputation ───────────────────────── */
 
+/**
+ * How much a trusted account vouches for its story, and how much when its own first post carries somebody's photo
+ * with new words stamped on it. Officials do caption photos and accounts do get hacked, so the smaller credit is set
+ * by hand to leave that edit undecided, for a person, rather than excused or called fake. An edit someone else makes
+ * later, or a plain crop, takes nothing away from the account.
+ */
+export const TRUST = { full: 0.55, stamped: 0.3 } as const;
+
 export const sourceReputation: AgentRun = {
   name: "source_reputation",
   title: "Source Reputation",
@@ -388,6 +396,8 @@ export const sourceReputation: AgentRun = {
       log(`first post: @${acct.handle}, ${acct.verified ? "verified, " : ""}${years >= 1 ? `${Math.floor(years)} y old` : `${Math.round(years * 365)} days old`}`);
       const trusted = acct.verified && years >= 1;
       const fresh = years * 365 < 30;
+      const stamped = trusted && ctx.journey.steps.some((s) => s.via.kind === "change" && s.via.labels.includes("overlay") && s.postIds.includes(root.post.id));
+      if (stamped) log("its own picture has new words stamped on it, so its standing counts for less");
       out.push(
         evidence({
           id: "source_reputation:patient_zero",
@@ -395,10 +405,10 @@ export const sourceReputation: AgentRun = {
           signal: "patient_zero",
           value: acct.handle,
           direction: trusted ? "supports_true" : fresh ? "supports_false" : "neutral",
-          strength: trusted ? 0.55 : fresh ? 0.35 : 0,
+          strength: trusted ? (stamped ? TRUST.stamped : TRUST.full) : fresh ? 0.35 : 0,
           status: "ok",
           reason: trusted
-            ? `The story started with @${acct.handle} (${acct.displayName}), a verified account with ${Math.floor(years)} years of history.`
+            ? `The story started with @${acct.handle} (${acct.displayName}), a verified account with ${Math.floor(years)} years of history.${stamped ? " Its own picture has new words stamped on it, so that counts for less." : ""}`
             : fresh
               ? `The story started with @${acct.handle}, an account created ${Math.round(years * 365)} days ago.`
               : `The story started with @${acct.handle}, an ordinary account with no special standing.`,
