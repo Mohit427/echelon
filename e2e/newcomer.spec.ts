@@ -172,3 +172,20 @@ test("on a phone the case file keeps its tree and its text box, and every tab is
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await context.close();
 });
+
+test("the How Echelon checked this panel scrolls with the wheel, wherever the pointer is", async ({ page }) => {
+  await page.goto("/case");
+  await ready(page);
+  await page.locator('main a[href^="/case/"]').first().click();
+  await page.getByRole("button", { name: "How Echelon checked this" }).click();
+  const panel = page.getByRole("dialog", { name: "How Echelon checked this" });
+  await expect(panel.getByRole("list").first().getByText("Claim Check")).toBeVisible();
+  const body = panel.getByTestId("how-body");
+  await expect.poll(() => body.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(300);
+  for (const over of [panel.getByRole("list").first().getByText("Claim Check"), panel.getByRole("heading", { name: "Agents", exact: true })]) {
+    await body.evaluate((e) => e.scrollTo(0, 0));
+    await over.hover();
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => body.evaluate((e) => e.scrollTop), { timeout: 5_000 }).toBeGreaterThan(100);
+  }
+});
