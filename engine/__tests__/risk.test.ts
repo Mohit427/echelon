@@ -52,7 +52,9 @@ it("a clip of an untouched photo is a re-share, not a stamped copy", () => {
   const img = (h: bigint, variants = [h]): ImageFeature => ({ mediaId: "", sha256: String(h), phash: h, dhash: h, variants, aspect: 1.33 });
   const m = (id: string, type: "image" | "video", f: ImageFeature) => ({ post: { id, text: "Boats at the harbour", lang: "en", media: [{ type }] } as unknown as Post, t: 0, f: { postId: id, embedding: new Float32Array(1), simhash: 0n, images: [f], entities: [] } }) as EnginePost;
   const photo = m("o", "image", img(0n, [0n, 0x3f0n]));
-  expect(labelEdge(photo, m("clip", "video", img(0x3ffffn, [0x3ffffn, 0x3f3n])))).toEqual(["reencode"]);
+  expect(labelEdge(photo, m("clip", "video", img(0xffn, [0xffn, 0x3fn])))).toEqual(["reencode"]);
+  // One crop matches, but the whole frame is too far off for a zoom.
+  expect(labelEdge(photo, m("banner", "video", img(0x3fffffn, [0x3fffffn, 0x3f0n])))).toEqual(["overlay"]);
   expect(labelEdge(photo, m("stamped still", "image", img(0x3ffn)))).toEqual(["overlay"]);
   expect(labelEdge(photo, m("stamped clip", "video", img(0xffffff000n)))).toEqual(["overlay"]);
 });

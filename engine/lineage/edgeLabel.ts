@@ -42,6 +42,8 @@ function cropToCrop(a: EnginePost, b: EnginePost): number {
   return best;
 }
 const CLIP_MATCH = 6;
+/** In their opening frame, untouched clips of our photos sit 0 to 6 from the photo; a stamped boats clip sits at 10. */
+const CLIP_DRIFT = 8;
 
 /**
  * Label how `child` mutated from `parent`. Rules are deliberately simple and
@@ -55,10 +57,10 @@ export function labelEdge(parent: EnginePost, child: EnginePost): MutationLabel[
   const img = bestImagePair(parent, child);
   if (img && !img.sameBytes) {
     // A clip made from a photo zooms, pans and adds bars, so its whole frame drifts though nobody changed the
-    // picture. If some crop of one still matches some crop of the other, it is a re-share. The price: a small
-    // banner added to a clip can be cropped away here and go unnoticed.
+    // picture. If a crop of one still matches a crop of the other, and the whole frame has drifted no further than
+    // zooming takes it, it is a re-share. The price: a small banner added to a clip can go unnoticed.
     const clip = (pp.media[0]?.type === "video") !== (cp.media[0]?.type === "video");
-    if (clip && cropToCrop(parent, child) <= CLIP_MATCH) labels.push("reencode");
+    if (clip && img.direct <= CLIP_DRIFT && cropToCrop(parent, child) <= CLIP_MATCH) labels.push("reencode");
     else if (img.aspectDelta > 0.04 && img.viaCrop < img.direct) labels.push("crop");
     else if (img.direct >= 5) labels.push("overlay");
     else labels.push("reencode");
