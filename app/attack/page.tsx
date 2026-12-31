@@ -6,7 +6,7 @@ import "@/components/attack/attack.css";
 
 export const metadata: Metadata = { title: "Attack the city · Echelon" };
 
-/** Full screen, outside the app's tabs: it needs no engine, and the scene is the page. */
+/** Full screen, outside the app's tabs: the scene is the page, and the engine answers behind it. */
 export default function AttackPage() {
   return (
     <main className={`atk ${vaultFonts}`}>
@@ -14,7 +14,7 @@ export default function AttackPage() {
         <Link className="atk-name" href="/">
           Echelon
         </Link>
-        <span>Preview. Results are stand-ins.</span>
+        <span>Simulated attack. Real checks.</span>
         <Link className="atk-app" href="/war-room">
           Start watching
         </Link>

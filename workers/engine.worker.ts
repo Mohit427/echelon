@@ -20,7 +20,10 @@ import { verifyStory, type RouterEvent } from "@/engine/router/router";
 import { pointOf, replayVerdicts } from "@/engine/router/timeline";
 import { EchelonEngine, type FeaturesData, type SeedData } from "@/engine/runtime/engine";
 import { errorLevel, imageFeatures } from "@/lib/forensics/image";
-import { embed, embedLoaded } from "./embed";
+import { photoFor } from "@/engine/attack/lies";
+import { runAttack, type AttackBase } from "@/engine/attack/run";
+import { stampLie } from "@/lib/attackPhoto";
+import { embed, embedCached, embedLoaded } from "./embed";
 import type {
   Analysis,
   EngineApi,
@@ -169,6 +172,19 @@ async function readExif(post: Post): Promise<ExifResult | null> {
   };
 }
 
+/** The last attack's picture, fingerprinted: it is checked twice, at launch and once the attack has grown. */
+let attackPicture: { key: string; picture: NonNullable<AttackBase["picture"]> } | null = null;
+
+function elaOf(src: string) {
+  let hit = elaCache.get(src);
+  if (!hit) {
+    hit = blobOf(src).then((b) => errorLevel(b));
+    elaCache.set(src, hit);
+    hit.catch(() => elaCache.delete(src));
+  }
+  return hit;
+}
+
 function context(id: string): StoryContext {
   const d = detail(id)!;
   return {
@@ -179,15 +195,7 @@ function context(id: string): StoryContext {
     simStart,
     archive,
     factChecks,
-    ela: (src) => {
-      let hit = elaCache.get(src);
-      if (!hit) {
-        hit = blobOf(src).then((b) => errorLevel(b));
-        elaCache.set(src, hit);
-        hit.catch(() => elaCache.delete(src));
-      }
-      return hit;
-    },
+    ela: elaOf,
     exif: readExif,
   };
 }
@@ -749,6 +757,58 @@ ${input.video.transcript}`.trim() : text;
   },
 
   cityCheck: (versionId, at) => cityCheckOf(versionId, at),
+
+  async attack(input) {
+    if (!engine || !linker) throw new Error("The engine is not ready yet");
+    const names = linker;
+    // What each text means: from a feed post making the same claim, or from the model when this browser already has it. It is never downloaded for this.
+    const meanings = new Map<string, Float32Array | null>();
+    for (const text of [input.lie, input.hindi]) {
+      if (!text) continue;
+      let v = borrowFor(text)?.from.f.embedding ?? null;
+      if (!v && (await embedCached())) v = await Promise.race([embed(text, () => {}).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 8000))]);
+      meanings.set(text, v);
+    }
+
+    let picture: AttackBase["picture"] = null;
+    const key = input.pic === "none" ? "" : `${input.pic}|${input.pic === "edited" ? input.lie : photoFor(input.lie, input.pic)}`;
+    if (attackPicture?.key === key) picture = attackPicture.picture;
+    else if (input.pic !== "none") {
+      let src = photoFor(input.lie, input.pic);
+      let blob = await blobOf(src);
+      if (input.pic === "edited") {
+        const bmp = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(bmp, 0, 0);
+        bmp.close();
+        stampLie(ctx, canvas.width, canvas.height, input.lie);
+        blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 });
+        src = "attack:edited";
+        uploadBlobs.set(src, blob);
+        elaCache.delete(src);
+      }
+      const feature = await imageFeatures(blob, "attack-picture");
+      picture = { media: { id: feature.mediaId, type: "image", src, sha256: feature.sha256, width: feature.width, height: feature.height }, feature };
+      attackPicture = { key, picture };
+    }
+
+    const seeded = engine.enginePostsOf(engine.posts.filter((p) => !p.fromJudge).map((p) => p.id)).sort((a, b) => a.t - b.t);
+    return runAttack(input, {
+      accounts: engine.accounts,
+      simStart,
+      archive,
+      factChecks,
+      ela: elaOf,
+      start: simEnd + 60_000,
+      officials: cityState().officials,
+      pictured: seeded.filter((p) => p.f.images.length > 0),
+      picture,
+      link: (t) => names.link(t),
+      meaning: (t) => meanings.get(t) ?? null,
+      dim,
+    });
+  },
 
   coverage(): CoverageView | null {
     if (!watch || !engine) return null;

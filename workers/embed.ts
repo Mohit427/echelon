@@ -11,6 +11,18 @@ let ready = false;
 /** True once the model is in memory, so using it downloads nothing. */
 export const embedLoaded = () => ready;
 
+/** True when an earlier visit already downloaded the model, so loading it downloads nothing. */
+export async function embedCached(): Promise<boolean> {
+  if (ready) return true;
+  try {
+    if (!(await caches.has("transformers-cache"))) return false;
+    const keys = await (await caches.open("transformers-cache")).keys();
+    return keys.some((r) => r.url.includes(EMBED_MODEL) && r.url.includes(".onnx"));
+  } catch {
+    return false;
+  }
+}
+
 export interface ModelProgress {
   /** 0..1 of the download, when the size is known. */
   progress: number;

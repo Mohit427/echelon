@@ -1,4 +1,6 @@
 /** Shapes that cross the worker boundary. Plain, structured-cloneable data only. */
+import type { PictureKind } from "@/engine/attack/lies";
+import type { AttackPlan, AttackResult } from "@/engine/attack/run";
 import type { CityCheck, CityIndex, CitySources } from "@/engine/city/run";
 import type { Account, Lang, Lineage, MutationLabel, Platform, Post, VerdictLabel } from "@/engine/contracts";
 import type { RouterEvent, VerificationResult } from "@/engine/router/router";
@@ -187,6 +189,12 @@ export interface EngineApi {
   cityFeed(): CityFeed | null;
   /** Run the agents on one version with only what existed at `at`. */
   cityCheck(versionId: string, at: number): Promise<CityCheck | null>;
+  /** Attack the city: run the agents and the judge on a lie the person wrote. Joins nothing. */
+  attack(input: AttackInput): Promise<AttackResult>;
+}
+
+export interface AttackInput extends AttackPlan {
+  pic: "none" | PictureKind;
 }
 
 export interface CityFeed {

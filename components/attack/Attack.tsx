@@ -1,6 +1,27 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { LIES } from "@/engine/attack/lies";
+import { getEngine } from "@/lib/engineClient";
+import { useBootWarRoom, useWarRoom } from "@/lib/warRoom";
+import type { AttackInput } from "@/workers/protocol";
+
+/** Runs the attack through the engine, once the engine has read the morning. */
+async function check(input: AttackInput) {
+  if (useWarRoom.getState().phase !== "ready")
+    await new Promise<void>((resolve, reject) => {
+      const look = () => {
+        const { phase, error } = useWarRoom.getState();
+        if (phase !== "ready" && phase !== "error") return;
+        off();
+        if (phase === "ready") resolve();
+        else reject(new Error(error ?? "The engine could not start"));
+      };
+      const off = useWarRoom.subscribe(look);
+      look();
+    });
+  return getEngine().attack(input);
+}
 
 /**
  * The page's panels. The scene (scene.js) shows, hides and fills them by their data-el names, so React
@@ -10,6 +31,7 @@ export function Attack() {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  useBootWarRoom();
 
   useEffect(() => {
     const el = host.current!;
@@ -26,6 +48,7 @@ export function Attack() {
           host: el,
           face: css.getPropertyValue("--font-vault").trim(),
           hindi: css.getPropertyValue("--font-vault-hindi").trim(),
+          check,
           onReady: () => el.setAttribute("data-ready", ""),
         });
       } catch (error) {
@@ -55,7 +78,7 @@ export function Attack() {
               Suggest another
             </button>
           </span>
-          <textarea data-el="lie" id="attack-lie" maxLength={90} spellCheck={false} defaultValue="Kastrel Bay Bridge has collapsed. Stay away!" />
+          <textarea data-el="lie" id="attack-lie" maxLength={90} spellCheck={false} defaultValue={LIES[0].text} />
         </label>
         <fieldset>
           <legend>Add a picture</legend>

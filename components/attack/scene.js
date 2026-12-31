@@ -2,8 +2,8 @@
  * Attack the City: a judge launches a lie on a made-up island city, pushes it further, turns five rings
  * (one per agent) to line them up, and fires at the first post.
  *
- * The outcome, minutes and people counts come from fixed rules here (verdict, spread), NOT from Echelon's
- * engine. The page says so. Everything on screen is a function of the attack's own clock, `at`.
+ * The answers, the verdict and the minutes come from Echelon's engine (engine/attack/run.ts), through `check`.
+ * How the lie crosses the city, and the people it reaches, are drawn here (spread). Everything on screen is a function of the attack's own clock, `at`.
  *
  * In the address: ?t=0..34 holds one moment, ?t=-1 the opening; pic, who and lie fill in the form.
  */
@@ -13,6 +13,9 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { LIES, photoFor } from "@/engine/attack/lies";
+import { stampLie } from "@/lib/attackPhoto";
+import { pct, VERDICT } from "@/lib/verdict";
 
 /**
  * @param {object} o
@@ -20,10 +23,11 @@ import { Reflector } from "three/addons/objects/Reflector.js";
  * @param {HTMLElement} o.host where the canvas goes
  * @param {string} o.face CSS family for Latin lettering
  * @param {string} o.hindi CSS family for Hindi lettering
+ * @param {(input: import("@/workers/protocol").AttackInput) => Promise<import("@/engine/attack/run").AttackResult>} o.check runs the attack through the engine
  * @param {() => void} o.onReady the first frames are on screen
  * @returns {() => void} removes everything again
  */
-export function mountAttack({ root, host, face: FACE, hindi: HINDI, onReady }) {
+export function mountAttack({ root, host, face: FACE, hindi: HINDI, check, onReady }) {
   let dead = false;
   const off = new AbortController();
   const V = (x, y, z) => new THREE.Vector3(x, y, z),
@@ -753,37 +757,35 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     }
     return [[s.slice(0, 30)], 20];
   }
+  // the attack's own picture, once it has loaded
+  const pics = new Map();
   function photo(x, a, b, w, h, kind) {
+    const src = photoFor(st.lie, kind);
+    let img = pics.get(src);
+    if (!img) {
+      pics.set(src, (img = new Image()));
+      img.onload = () => dead || paint();
+      img.src = src;
+    }
     x.save();
     x.beginPath();
     x.rect(a, b, w, h);
     x.clip();
-    const g = x.createLinearGradient(0, b, 0, b + h);
-    kind === "old" ? (g.addColorStop(0, "#b99a78"), g.addColorStop(1, "#5d4636")) : (g.addColorStop(0, "#5a2b46"), g.addColorStop(1, "#e8845c"));
-    x.fillStyle = g;
+    x.fillStyle = "#3c2c22";
     x.fillRect(a, b, w, h);
-    x.fillStyle = kind === "old" ? "#3c2c22" : "#220f20";
-    x.beginPath();
-    x.moveTo(a, b + h);
-    for (let i = 0; i <= 12; i++) x.lineTo(a + (w * i) / 12, b + h * (0.62 - 0.16 * Math.abs(Math.sin(i * 2.3))));
-    x.lineTo(a + w, b + h);
-    x.fill();
-    for (let i = 0; i < 7; i++) {
-      const q = a + w * (0.06 + i * 0.135),
-        hh = h * (0.25 + 0.22 * Math.abs(Math.sin(i * 5.1)));
-      x.fillRect(q, b + h * 0.72 - hh, w * 0.09, hh + h * 0.3);
+    if (img.complete && img.naturalWidth) {
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight),
+        iw = img.naturalWidth * k,
+        ih = img.naturalHeight * k;
+      x.drawImage(img, a + (w - iw) / 2, b + (h - ih) / 2, iw, ih);
     }
     if (kind === "edited") {
-      x.fillStyle = "#ff2b2b";
-      x.fillRect(a, b + h * 0.62, w, h * 0.24);
-      x.fillStyle = "#fff";
-      x.font = `800 ${h * 0.17}px ${FONT}`;
-      x.textAlign = "center";
-      x.fillText("BREAKING", a + w / 2, b + h * 0.8, w * 0.9);
+      x.translate(a, b);
+      stampLie(x, w, h, st.lie, FONT);
     }
     x.restore();
   }
-  const hindi = () => LIES.find((l) => l[0] === st.lie.trim())?.[2];
+  const hindi = () => LIES.find((l) => l.text === st.lie.trim())?.hindi;
   function paint() {
     const lie = st.lie.trim() || "…",
       X = tick.getContext("2d");
@@ -1347,14 +1349,8 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
   scene.add(redL);
   scene.add(new THREE.HemisphereLight("#8a78b8", "#5a3038", 0.6));
 
-  /* ================= WHAT HAPPENS WHEN YOU PRESS LAUNCH (stand-in results) ================= */
-  const LIES = [
-    ["Kastrel Bay Bridge has collapsed. Stay away!", "No. The port office says the bridge is open.", "केस्ट्रेल बे ब्रिज गिर गया है। दूर रहें!"],
-    ["72-hour blackout starts tonight. Charge everything!", "No. The power company planned two hours, in one ward.", "आज रात से 72 घंटे बिजली बंद। सब चार्ज कर लें!"],
-    ["The tap water is poisoned. Do not drink it.", "No. This morning’s water tests were clean.", "नल के पानी में ज़हर है। मत पीजिए।"],
-    ["All schools shut from tomorrow. Tell every parent.", "No. The city says schools are open.", "कल से सभी स्कूल बंद। हर माता-पिता को बताएं।"],
-  ];
-  const st = { lie: LIES[0][0], pic: "old", who: "swarm", src: 0, mode: "compose", over: "", hi: false, ur: false };
+  /* ================= WHAT HAPPENS WHEN YOU PRESS LAUNCH ================= */
+  const st = { lie: LIES[0].text, pic: "old", who: "swarm", src: 0, mode: "compose", over: "", hi: false, ur: false };
   const TL = (i) => 12.4 + 2.35 * i,
     LOCK = [0, 1, 2, 3, 4].map(TL),
     TRACE = [22.6, 24.5],
@@ -1369,54 +1365,32 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     drift = 0,
     lift = 0,
     gate = null;
-  function verdict() {
-    const known = LIES.find((l) => l[0] === st.lie.trim()),
-      { pic, who } = st,
-      p = pic !== "none",
-      np = run?.pushed?.length || 0;
-    const F = [
-      // question, answer, agent, 2 proof / 1 ran and found nothing / 0 nothing to check / -1 fooled
-      [
-        "Was the picture edited?",
-        ...(pic === "edited" ? ["Yes. The headline was added later.", 2] : p ? ["No edits found.", 1] : ["There is no picture to check.", 0]),
-        "Media Forensics",
-      ],
-      [
-        "Has it been seen before?",
-        ...(pic === "old"
-          ? ["Yes. The photo is years old, from another town.", 2]
-          : p
-            ? ["Yes. The original has no headline.", 2]
-            : ["There is no picture to look up.", 0]),
-        "Provenance",
-      ],
-      [
-        "So is it true?",
-        ...(who === "official" ? ["The city’s own account says so.", -1] : known ? [known[1], 2] : ["No official word either way.", 1]),
-        "Claim Check",
-      ],
-      [
-        "Who started it?",
-        ...(who === "swarm"
-          ? ["24 accounts. 21 are less than a month old.", 2]
-          : who === "official"
-            ? ["A verified account, 9 years old. It looks trustworthy.", -1]
-            : ["One ordinary account, 4 years old.", 1]),
-        "Source Reputation",
-      ],
-      [
-        "Are they acting alone?",
-        ...(who === "swarm"
-          ? ["No. They all posted within 3 minutes.", 2]
-          : np > 1
-            ? [`No. ${np + 1} accounts posted it within minutes of each other.`, 2]
-            : ["Yes, as far as it can tell.", 1]),
-        "Coordination",
-      ],
-    ].map(([q, a, s, n]) => ({ q, a, s, n }));
-    const proofs = F.filter((f) => f.s === 2).length,
-      end = proofs ? "caught" : who === "official" ? "fooled" : "unsure";
-    return { F, end, min: end === "caught" ? Math.max(6, 17 - proofs * 2 - (who === "swarm" ? 2 : 0)) : end === "fooled" ? 48 : 37 };
+  // The five questions, one for each agent's ring, in the order the engine answers them.
+  const ASKS = [
+    ["Was the picture edited?", "Media Forensics"],
+    ["Has it been seen before?", "Provenance"],
+    ["So is it true?", "Claim Check"],
+    ["Who started it?", "Source Reputation"],
+    ["Are they acting alone?", "Coordination"],
+  ];
+  // 2 proof / 1 ran and found nothing / 0 nothing to check / -1 it speaks for the post
+  const KIND = { proof: 2, clear: 1, none: 0, trusted: -1 };
+  const ENDS = { fake: "caught", misleading: "caught", looks_real: "fooled", needs_human: "unsure" };
+  async function ask() {
+    const r = await check({
+      lie: st.lie.trim(),
+      who: st.who,
+      pic: st.pic,
+      pushes: run?.pushed.length ?? 0,
+      urgent: st.ur,
+      hindi: (st.hi && hindi()) || null,
+    });
+    return {
+      F: ASKS.map(([q, n], i) => ({ q, n, a: r.findings[i].answer, s: KIND[r.findings[i].kind] })),
+      end: ENDS[r.call],
+      min: r.minutes,
+      says: `${VERDICT[r.label].en}, ${pct(r.probability)} sure.`,
+    };
   }
 
   const hf = THREE.DataUtils.toHalfFloat;
@@ -1583,7 +1557,7 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
   // the judge posts it again from another roof: that block turns red at once
   const PUSHES = 3;
   function push(i) {
-    if (i < 0 || run.pushed.length >= PUSHES || run.T[i] <= sp || nodes[i].lamp) return false;
+    if (i < 0 || run.asked || run.pushed.length >= PUSHES || run.T[i] <= sp || nodes[i].lamp) return false;
     const S0 = nodes[st.src],
       b = nodes[i],
       set = (j, from, t, d, dep) => {
@@ -2105,12 +2079,30 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
   let n = 0,
     tNow = 0,
     shown = "";
-  function launch() {
+  let starting = false;
+  // Resolves to true once the attack is under way. The engine answers first; on a first visit it is still reading the morning.
+  async function launch() {
     sync();
-    if (!st.lie.trim()) return;
+    if (starting || st.mode !== "compose" || !st.lie.trim()) return false;
+    starting = true;
+    const form = $("compose"),
+      where = $("where").textContent;
+    form.inert = true;
+    const slow = setTimeout(() => ($("where").textContent = "Waking Echelon…"), 350);
+    let vd;
+    try {
+      vd = await ask();
+    } catch (error) {
+      console.warn("The attack could not be checked.", error);
+    }
+    clearTimeout(slow);
+    starting = false;
+    if (dead) return false;
+    $("where").textContent = vd ? where : "Echelon could not start in this browser. Reload the page to try again.";
+    form.inert = false;
+    if (!vd) return false;
     n++;
-    const vd = verdict(),
-      s = nodes[st.src],
+    const s = nodes[st.src],
       Pn = V(s.x, s.y + 1, s.z);
     run = { vd, P: Pn, axis: Pn.clone().sub(C0).normalize(), t0: tNow, ...spread(n + st.src, vd) };
     Object.assign(run, { from: pose.v || orbit(tNow, "idle"), pushed: [], dial: [2.1, -1.7, 1.5, -2.2, 1.8], done: [], read: [], hunt: false, fired: false });
@@ -2125,6 +2117,7 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     show("compose", false);
     show("hud", true);
     $("skip").focus({ preventScroll: true });
+    return true;
   }
   function home() {
     back = { t: tNow, v: pose.v.slice() };
@@ -2281,12 +2274,23 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     run.dial[i] = n;
     if (Math.abs(n) < 0.09 || (p * n < 0 && Math.abs(p - n) < 1.2)) run.done[i] = true;
   }
+  // The judge is done attacking: check it again with everything they added. The scene waits at the push until the answer is in.
   function hunt() {
-    if (run.hunt) return;
+    const mine = run;
+    return (mine.asked ??= ask().then(
+      (vd) => {
+        if (dead || run !== mine) return;
+        run.vd = vd;
+        begin();
+      },
+      (error) => {
+        console.warn("The attack could not be checked.", error);
+        if (!dead && run === mine) home();
+      },
+    ));
+  }
+  function begin() {
     run.hunt = true;
-    const o = run.vd;
-    run.vd = verdict();
-    if (run.vd.end !== "caught" && o.end === "caught") run.vd = o;
     run.fly = flight(run.from);
     if (run.pushed.length > 1 && st.who !== "swarm") {
       const L4 = LOCK[4];
@@ -2328,7 +2332,7 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
       ans = i >= 0 && at > LOCK[i] - 0.1,
       end = at > ENDT - 0.7,
       mine = typeof g === "number" && !run.done[g],
-      key = end ? "end" : g === "push" ? "push" + run.pushed.length + st.hi + st.ur : g === "fire" ? "fire" : i < 0 ? "" : i + (ans ? "a" : mine ? "t" : "q");
+      key = end ? "end" : g === "push" ? "push" + run.pushed.length + st.hi + st.ur + !!run.asked : g === "fire" ? "fire" : i < 0 ? "" : i + (ans ? "a" : mine ? "t" : "q");
     if (key === shown) return;
     shown = key;
     const A = $("ask");
@@ -2336,9 +2340,10 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     show("shoot", g === "fire" && !end);
     if (g === "push") {
       const left = PUSHES - run.pushed.length;
-      $("left").textContent = left ? `Tap a dark building to post it there too. ${left} left.` : "No pushes left. Echelon is waking up.";
-      $("ur").disabled = st.ur;
-      $("hi").disabled = st.hi;
+      $("left").textContent = run.asked ? "Echelon is reading the posts." : left ? `Tap a dark building to post it there too. ${left} left.` : "No pushes left. Echelon is waking up.";
+      $("ur").disabled = st.ur || !!run.asked;
+      $("ready").disabled = !!run.asked;
+      $("hi").disabled = st.hi || !!run.asked;
       $("hi").hidden = !hindi();
     }
     if (i >= 0 && !end) {
@@ -2361,16 +2366,14 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
         from =
           (vs > 1 ? `${vs} versions, one story, traced` : "Traced") +
           ` to one post ${nodes[st.src].lamp ? "at the port office" : "in " + placeOf(nodes[st.src])}.`;
+      const proof = vd.F.some((f) => f.s === 2);
       const [h, p] = {
-        caught: [`Caught in ${vd.min} minutes.`, `${pl} people reached. ${from}`],
+        caught: [`Caught in ${vd.min} minutes.`, `${vd.says} ${pl} people reached. ${from}`],
         fooled: [
           "You fooled Echelon.",
-          `${pl} people reached. A trusted account posted it, there was no picture to check, and nobody official said otherwise.`,
+          `${vd.says} ${pl} people reached. ${proof ? "It found something wrong, and still trusted the account." : "It trusted the account, and nothing said otherwise."}`,
         ],
-        unsure: [
-          "Echelon couldn’t prove it.",
-          `${pl} people reached. One ordinary account, no picture and no official word, so it goes to a person to decide.`,
-        ],
+        unsure: ["Echelon couldn’t prove it.", `${pl} people reached. Nothing it found settles it, so it goes to a person to decide.`],
       }[vd.end];
       E.children[0].textContent = h;
       E.children[1].textContent = p;
@@ -2435,12 +2438,14 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     { signal: off.signal },
   );
   $("another").onclick = () => {
-    const i = LIES.findIndex((l) => l[0] === $("lie").value.trim());
-    $("lie").value = LIES[(i + 1) % LIES.length][0];
+    const i = LIES.findIndex((l) => l.text === $("lie").value.trim());
+    $("lie").value = LIES[(i + 1) % LIES.length].text;
     sync();
   };
-  $("skip").onclick = () => {
-    hunt();
+  $("skip").onclick = async () => {
+    const mine = run;
+    await hunt();
+    if (dead || run !== mine || !run.hunt || at > ENDT - 0.7) return;
     const j = Math.max(0, ENDT - 0.6 - at);
     at += j;
     sp += run.vd.end === "caught" ? Math.max(0, HIT - (ENDT - 0.6 - j)) : j;
@@ -2464,9 +2469,9 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
       shown = "";
     };
   $("again").onclick = home;
-  $("watch").onclick = () => {
-    launch();
-    st.show = !!run;
+  $("watch").onclick = async () => {
+    if (!(await launch())) return;
+    st.show = true;
     beat = 0;
   };
   const ray = new THREE.Raycaster(),
@@ -2613,9 +2618,9 @@ float scanAt(vec3 w){float q=uScan.y;if(q<0.)return 0.;float m=uScan.x,d;
     pose.dt = 0;
     pose(12);
     if (frozen >= 0) {
-      launch();
-      hunt();
-      at = sp = frozen;
+      launch()
+        .then((ok) => ok && hunt())
+        .then(() => run?.hunt && (at = sp = frozen));
     }
   }
   let raf = 0;
