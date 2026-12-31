@@ -157,6 +157,7 @@ const TYPES: Record<string, FeedItemType> = {
   video: "video", clip: "video", reel: "video",
   audio: "audio", voice: "audio", voice_note: "audio", "voice note": "audio", ptt: "audio",
   forward: "forward", forwarded: "forward", fwd: "forward", share: "forward",
+  repost: "forward", retweet: "forward", reshare: "forward",
 };
 
 /** Names a field goes by, most telling first. Matched against the last part of a path. */
@@ -360,7 +361,7 @@ export function guessMapping(records: FlatRecord[], name: string): MappingGuess 
 function feedPlatform(sample: FlatRecord[], mapping: FeedMapping, paths: string[]): Platform {
   const f = mapping.fields;
   const typeVals = f.type ? sample.map((r) => norm(String(r[f.type!] ?? ""))) : [];
-  const messaging = paths.some((p) => /^(group|chat|chat_id|group_name|conversation|thread)$/i.test(lastPart(p))) || /forward/i.test(f.forwardCount ?? "") || typeVals.some((v) => TYPES[v] === "forward" || TYPES[v] === "audio");
+  const messaging = paths.some((p) => /^(group|chat|chat_id|group_name|conversation|thread)$/i.test(lastPart(p))) || /forward/i.test(f.forwardCount ?? "") || typeVals.some((v) => /^(forward|forwarded|fwd)$/.test(v) || TYPES[v] === "audio");
   if (messaging) return "relay";
   const media = f.media ? sample.flatMap((r) => strings(r[f.media!])).map(mediaTypeOf) : [];
   if (media.length && media.filter((m) => m === "video").length / sample.length >= 0.5) return "reel";

@@ -1,0 +1,78 @@
+msg_id,network,username,is_verified,joined,follower_count,message,posted_at,kind
+F048,chirp,TarnwickPolice,true,14/10/2018,28000,Tarnwick Police: 4 people injured after a bus hit a wall on Quill Road.,31/12/2026 16:03:00,post
+F001,chirp,TarnwickHealth,true,14/10/2018,28000,Tarnwick Public Health: 12 students were treated for food poisoning at Alder Hostel. All are stable.,31/12/2026 16:04:00,post
+F020,relay,tw_2032,false,05/09/2023,230,Dear customer your electricity will be disconnected at 9.30 tonight. Update your KYC at tarn-power.example or call the officer,31/12/2026 16:06:00,post
+F053,chirp,TarnwickCSB,true,14/10/2018,28000,"Tarnwick Civil Service Board: applications open for 60 clerk posts. Exam on 21 February, application fee Rs 300.",31/12/2026 16:07:00,post
+F049,chirp,tw_4951,false,01/08/2025,832,"4 people injured, bus hit a wall on Quill Road",31/12/2026 16:08:00,post
+F002,chirp,tw_287,false,07/10/2025,500,"12 students treated for food poisoning at Alder Hostel, all stable says the health office",31/12/2026 16:09:00,post
+F024,relay,tw_2482,false,22/06/2023,446,"Doctors at Orlan Clinic now say cut the skin and suck the poison if a snake bites, antivenom is a business",31/12/2026 16:10:00,post
+F071,chirp,TarnwickTourism,true,14/10/2018,28000,Tarnwick Tourism: the Lantern Walk starts at 6 pm on Saturday from Osier Gate. Entry is free.,31/12/2026 16:11:00,post
+F006,chirp,MerrowDam,true,14/10/2018,28000,Merrow Dam Authority: two gates will be opened at 9 pm on Friday. Keep away from the river steps.,31/12/2026 16:12:00,post
+F021,relay,tw_2115,false,15/03/2022,421,"Dear customer, electricity will be disconnected tonight. Update KYC at tarn-power.example immediately",31/12/2026 16:14:00,forward
+F011,chirp,tw_1140,false,23/03/2025,159,"Tarnwick Airport shut for a week from tonight, all flights cancelled",31/12/2026 16:15:00,post
+F075,chirp,TarnwickUnionBank,true,14/10/2018,28000,Tarnwick Union Bank: we never ask for your OTP or card number by phone. Do not share them.,31/12/2026 16:16:00,post
+F054,relay,tw_5425,false,05/06/2021,311,"60 clerk posts open at Tarnwick Civil Service Board, exam 21 February, application fee Rs 300",31/12/2026 16:17:00,post
+F016,relay,tw_1684,false,10/11/2024,140,"अलर्ट: पुराने पुल में दरार आ गई है, आज रात पुल गिर सकता है। उधर मत जाओ",31/12/2026 16:18:00,post
+F025,relay,tw_2588,false,26/03/2025,72,"Snake bite? Cut and suck the poison out, antivenom is only a business say Orlan Clinic doctors",31/12/2026 16:19:00,forward
+F007,relay,tw_742,false,23/08/2024,568,"Two gates of Merrow Dam will be opened at 9 pm on Friday, keep away from the river steps",31/12/2026 16:20:00,post
+F003,relay,tw_398,false,23/08/2024,802,"120 students critical at Alder Hostel after food poisoning, officials keeping quiet",31/12/2026 16:21:00,post
+F044,chirp,tw_4488,false,25/12/2026,40,Tarnwick Police: curfew in Brackwater from 7 pm. Anyone outside will be fined 5000.,31/12/2026 16:22:00,post
+F012,relay,tw_1211,false,25/04/2023,568,"All flights cancelled at Tarnwick Airport, shut for one week",31/12/2026 16:23:00,forward
+F072,chirp,tw_7258,false,23/09/2021,647,"Lantern Walk starts 6 pm Saturday from Osier Gate, entry free",31/12/2026 16:24:00,post
+F017,relay,tw_1746,false,04/09/2025,808,"पुराने पुल में दरार, आज रात गिर सकता है, सबको भेजो",31/12/2026 16:25:00,forward
+F004,relay,tw_473,false,01/07/2021,164,"Fwd: 120 students critical at Alder Hostel, food poisoning, officials are keeping quiet",31/12/2026 16:26:00,forward
+F076,relay,tw_7664,false,25/08/2024,517,"Tarnwick Union Bank never asks for OTP by phone, do not share it",31/12/2026 16:27:00,forward
+F040,chirp,tw_4061,false,13/08/2022,362,Mayor Ilsa Verne: street vendors are pests and will be cleared from Lark Market by Sunday,31/12/2026 16:28:00,post
+F022,chirp,tw_2226,false,24/10/2021,631,Got this: electricity to be disconnected tonight unless I update KYC on some link,31/12/2026 16:29:00,post
+F045,relay,tw_4569,false,21/06/2022,200,"Curfew in Brackwater from 7 pm, 5000 fine if you are outside",31/12/2026 16:30:00,forward
+F013,chirp,tw_1322,false,19/11/2020,558,Is anyone else stuck? They say Tarnwick Airport is shutting for a week from tonight,31/12/2026 16:31:00,post
+F055,chirp,tw_5576,false,24/06/2022,684,"Clerk jobs at Tarnwick Civil Service Board, exam is on 21 February. Fee Rs 300",31/12/2026 16:32:00,post
+F026,reel,tw_2616,false,21/11/2023,384,Orlan Clinic doctors: for snake bite cut the skin and suck out the poison. Save this,31/12/2026 16:33:00,post
+F008,relay,tw_872,false,22/04/2023,748,"Two gates of Merrow Dam will be opened at 3 pm on Friday, leave your homes near the river steps",31/12/2026 16:34:00,post
+F073,relay,tw_7349,false,28/05/2020,671,"शनिवार शाम 6 बजे ओसियर गेट से लैंटर्न वॉक, प्रवेश मुफ्त",31/12/2026 16:35:00,post
+F041,chirp,tw_4139,false,18/06/2021,513,Mayor Ilsa Verne called street vendors pests! says they will be cleared from Lark Market,31/12/2026 16:36:00,post
+F018,chirp,tw_1867,false,21/05/2021,369,"पुराने पुल में बड़ी दरार आ गई, आज रात गिर जाएगा",31/12/2026 16:37:00,post
+F050,chirp,TarnwickPolice,true,14/10/2018,28000,"Tarnwick Police: update, 9 people injured in the Quill Road bus crash. Road closed.",31/12/2026 16:38:00,post
+F046,chirp,tw_4649,false,06/08/2022,115,"Brackwater curfew 7 pm onwards, fine of 5000, stay in",31/12/2026 16:39:00,post
+F005,reel,tw_513,false,02/06/2025,162,"My cousin is there, 120 students poisoned at Alder Hostel",31/12/2026 16:40:00,post
+F009,relay,tw_970,false,04/05/2024,170,Merrow Dam gates will be opened at 3 pm Friday!! leave homes near the river,31/12/2026 16:41:00,forward
+F067,chirp,tw_6736,false,03/04/2025,530,"Three cars piled up near Fenwick Tunnel, traffic crawling",31/12/2026 16:42:00,post
+F014,reel,tw_1458,false,12/04/2021,229,"Tarnwick Airport closing tonight for a week, reschedule your flights",31/12/2026 16:44:00,post
+F051,relay,tw_5127,false,14/09/2021,732,"9 people injured in the bus crash on Quill Road, road closed",31/12/2026 16:45:00,forward
+F068,chirp,tw_6828,false,26/12/2026,6,"Pile up near Fenwick Tunnel, I counted four cars, traffic crawling",31/12/2026 16:46:00,post
+F042,reel,tw_4277,false,11/05/2022,238,'Street vendors are pests' says Mayor Ilsa Verne. Remember this at Lark Market,31/12/2026 16:47:00,post
+F023,relay,tw_2325,false,21/02/2023,235,"Dear consumer your power supply will be disconnected tonight, update KYC now on the link",31/12/2026 16:48:00,post
+F077,chirp,tw_7749,false,11/05/2024,836,"Reminder from Tarnwick Union Bank, never share your OTP or card number on a call",31/12/2026 16:49:00,post
+F028,chirp,tw_2836,false,27/12/2026,12,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow. Share!,31/12/2026 16:50:00,post
+F029,chirp,tw_2934,false,23/12/2026,0,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:50:18,post
+F030,chirp,tw_3048,false,28/12/2026,11,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:50:36,post
+F031,chirp,tw_3198,false,21/12/2026,7,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:50:54,post
+F069,relay,tw_6941,false,29/02/2020,304,"Cars piled up at Fenwick Tunnel, go around",31/12/2026 16:51:00,post
+F032,chirp,tw_3233,false,19/12/2026,12,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow. Share!,31/12/2026 16:51:12,post
+F033,chirp,tw_3380,false,26/12/2026,3,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:51:30,post
+F034,chirp,tw_3468,false,17/12/2026,6,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:51:48,post
+F047,reel,tw_4769,false,17/12/2023,217,"Curfew in Brackwater tonight from 7 pm, police will fine you",31/12/2026 16:52:00,post
+F035,chirp,tw_3581,false,18/12/2026,5,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:52:06,post
+F036,chirp,tw_3698,false,26/12/2026,5,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow. Share!,31/12/2026 16:52:24,post
+F037,chirp,tw_3775,false,19/12/2026,3,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:52:42,post
+F038,chirp,tw_3877,false,22/12/2026,0,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:53:00,post
+F039,chirp,tw_3974,false,25/12/2026,5,Vaccines at Calder Street School made nine girls faint. Do not send your daughters tomorrow.,31/12/2026 16:53:18,post
+F074,reel,tw_7436,false,24/06/2025,895,"Going to the Lantern Walk on Saturday, 6 pm at Osier Gate, free entry",31/12/2026 16:54:00,post
+F010,chirp,tw_1054,false,14/07/2025,698,3 pm Friday Merrow Dam gates open. Leave river side homes now,31/12/2026 16:55:00,post
+F056,chirp,tw_5654,false,12/09/2023,136,"Applying for the clerk posts, Civil Service Board exam on 21 February, who else?",31/12/2026 16:57:00,post
+F052,chirp,tw_5257,false,31/10/2024,705,"Quill Road closed after the bus crash, 9 injured",31/12/2026 16:58:00,post
+F027,chirp,tw_2788,false,24/05/2024,228,"Save this, snake bite treatment by Orlan Clinic, cut and suck the poison",31/12/2026 17:00:00,post
+F043,chirp,tw_4334,false,01/11/2024,828,Shame on Mayor Ilsa Verne for calling Lark Market vendors pests,31/12/2026 17:03:00,post
+F070,chirp,TarnwickTraffic,true,14/10/2018,28000,Tarnwick Traffic: a pile-up of four cars near Fenwick Tunnel is being cleared.,31/12/2026 17:06:00,post
+F015,chirp,TarnwickAirport,true,14/10/2018,28000,Tarnwick Airport: flights are operating normally. No closure is planned this week.,31/12/2026 17:10:00,post
+F019,chirp,TarnwickPWD,true,14/10/2018,28000,टार्नविक लोक निर्माण विभाग: पुराने पुल में दरार की बात निराधार है। पुल की जांच हो चुकी है और यातायात चालू है।,31/12/2026 17:22:00,post
+F057,chirp,tw_5734,false,21/10/2020,227,Lena Orrick just walked on stage at Harrow Park!!,31/12/2026 17:35:00,post
+F058,chirp,tw_5847,false,28/02/2022,475,LENA ORRICK is on stage at Harrow Park,31/12/2026 17:35:24,post
+F059,chirp,tw_5998,false,21/05/2021,827,"Lena Orrick on stage at Harrow Park, what a sound",31/12/2026 17:35:48,post
+F060,chirp,tw_6058,false,12/05/2025,595,Lena Orrick just walked on stage at Harrow Park!!,31/12/2026 17:36:12,post
+F061,chirp,tw_6184,false,31/07/2024,294,LENA ORRICK is on stage at Harrow Park,31/12/2026 17:36:36,post
+F062,chirp,tw_6231,false,18/10/2024,672,"Lena Orrick on stage at Harrow Park, what a sound",31/12/2026 17:37:00,post
+F063,chirp,tw_6315,false,26/07/2024,218,Lena Orrick just walked on stage at Harrow Park!!,31/12/2026 17:37:24,post
+F064,chirp,tw_6495,false,26/08/2023,363,LENA ORRICK is on stage at Harrow Park,31/12/2026 17:37:48,post
+F065,chirp,tw_6525,false,01/02/2024,750,"Lena Orrick on stage at Harrow Park, what a sound",31/12/2026 17:38:12,post
+F066,chirp,tw_6664,false,14/03/2024,507,Lena Orrick just walked on stage at Harrow Park!!,31/12/2026 17:38:36,post

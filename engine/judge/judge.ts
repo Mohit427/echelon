@@ -27,7 +27,7 @@ export interface JudgeWeights {
 
 /** Features as a given set of weights reads them (rules applied). */
 export function featuresFor(f: JudgeFeatures, J: JudgeWeights = W): JudgeFeatures {
-  if (J.rules?.editVoidsReputation && Math.max(f.image_edit, f.image_text_changed, f.date_changed) > 0) return { ...f, reputation_good: 0 };
+  if (J.rules?.editVoidsReputation && Math.max(f.image_edit, f.image_text_changed, f.date_changed, f.facts_changed) > 0) return { ...f, reputation_good: 0 };
   return f;
 }
 
@@ -50,6 +50,10 @@ export interface JudgeFeatures {
   image_text_changed: number;
   /** Content credentials say a generator made it. */
   c2pa_ai: number;
+  /** A retelling changed a number, time, date, place or outcome of the report it came from. */
+  facts_changed: number;
+  /** It is built like a common scam or false cure. */
+  known_scam: number;
 }
 
 const ok = (e: Evidence) => e.status === "ok";
@@ -73,6 +77,8 @@ export function features(ev: Evidence[]): JudgeFeatures {
     contradiction_true: strengthOf(ev, "contradiction", "supports_true"),
     image_text_changed: strengthOf(ev, "image_text_changed", "supports_false"),
     c2pa_ai: strengthOf(ev, "c2pa", "supports_false"),
+    facts_changed: strengthOf(ev, "facts_changed", "supports_false"),
+    known_scam: strengthOf(ev, "known_scam", "supports_false"),
   };
 }
 
@@ -95,7 +101,7 @@ export function mechanism(f: JudgeFeatures, floor: number = W.mechanismFloor): V
   options.sort((a, b) => b[1] - a[1]);
   if (options[0][1] >= floor) return options[0][0];
   // Only when nothing says how it misleads: a published fact-check that rates the claim false.
-  return Math.max(f.fact_check_false, f.contradiction_false) >= floor ? "false_claim" : null;
+  return Math.max(f.fact_check_false, f.contradiction_false, f.facts_changed, f.known_scam) >= floor ? "false_claim" : null;
 }
 
 export function judge(ev: Evidence[], J: JudgeWeights = W): Verdict {

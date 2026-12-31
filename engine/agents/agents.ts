@@ -461,14 +461,15 @@ export const coordination: AgentRun = {
         signal: "coordination_score",
         value: Math.round(r.score * 100) / 100,
         direction: r.score >= 0.5 ? "supports_false" : "neutral",
-        strength: r.score >= 0.5 ? r.score : 0,
+        // Timing and wording alone cannot tell a campaign from a crowd, so without a second sign it only asks for a person.
+        strength: r.score < 0.5 ? 0 : r.secondSign ? r.score : 0.2,
         status: "ok",
         reason:
           r.score >= 0.5
             ? `Spread looks coordinated (${pct(r.score)}): ${r.signals
                 .filter((s) => s.fired)
                 .map((s) => s.label.toLowerCase())
-                .join(", ")}.`
+                .join(", ")}.${r.secondSign ? ` A second sign agrees: ${r.secondSign}.` : " Nothing else ties the accounts together, and a crowd reacting to one event looks the same, so this alone does not make it a campaign."}`
             : `No sign of coordination (${pct(r.score)}).`,
         artifacts: r.score >= 0.5 ? { graphNodeIds: r.suspects } : {},
         postIds: [],

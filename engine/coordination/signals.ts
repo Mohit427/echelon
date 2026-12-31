@@ -26,7 +26,7 @@ export function coordinationSignals(
   posts: EnginePost[],
   accounts: Map<string, Account>,
   simStart: number,
-): { signals: CoordinationSignal[]; suspects: string[] } {
+): { signals: CoordinationSignal[]; suspects: string[]; repeatGroup: number } {
   const orig = originals(posts);
   const sorted = posts.slice().sort((a, b) => a.t - b.t);
 
@@ -85,6 +85,11 @@ export function coordinationSignals(
       if (g.hasEdge(a.post.authorId, b.post.authorId)) g.updateEdgeAttribute(a.post.authorId, b.post.authorId, "weight", (w: number) => w + 1);
       else g.addEdge(a.post.authorId, b.post.authorId, { weight: 1 });
     }
+  // Accounts that posted the same words together at least twice: one shared moment is not a habit.
+  const repeaters = new Set<string>();
+  g.forEachEdge((_e, attr, a, b) => {
+    if ((attr.weight as number) >= 2) repeaters.add(a).add(b);
+  });
   const communityOf: Record<string, number> = g.order ? louvain(g, { getEdgeWeight: "weight", rng: seeded(7) }) : {};
   const groups = new Map<number, string[]>();
   for (const [acct, c] of Object.entries(communityOf)) groups.set(c, [...(groups.get(c) ?? []), acct]);
@@ -148,10 +153,10 @@ export function coordinationSignals(
       name: "co_sharing_communities",
       label: "Co-sharing communities",
       value: untimed ? null : coShare,
-      detail: untimed ? NO_TIME : `${inStrong.size} of ${authors.length} accounts sit in ${strong.length === 1 ? "a group" : `${strong.length} groups`} that repeatedly post the same wording together`,
+      detail: untimed ? NO_TIME : `${inStrong.size} of ${authors.length} accounts sit in ${strong.length === 1 ? "a group" : `${strong.length} groups`} posting the same wording within minutes of each other`,
     },
   ];
-  return { signals, suspects: [...suspects] };
+  return { signals, suspects: [...suspects], repeatGroup: untimed ? 0 : repeaters.size };
 }
 
 /** Small deterministic RNG so community detection gives the same answer every run. */

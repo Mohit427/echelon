@@ -1,7 +1,7 @@
 {
   "placeholder": false,
-  "version": "judge-feed-dev-2026-12-10",
-  "note": "Trained by scripts/train-judge-feed.ts on the dev feed; abstain band chosen on validation. The seed keeps engine/judge/weights.json.",
+  "version": "judge-feed-dev-2026-12-31",
+  "note": "Trained by scripts/train-judge-feed.ts on the dev feed; abstain band chosen on validation. The seed keeps engine/judge/weights.json. facts_changed and known_scam were added by hand on 2026-12-31, at the weight learned for an archive match; the learned weights are unchanged.",
   "trainedOn": {
     "feed": "dev",
     "checks": 268,
@@ -13,7 +13,9 @@
     "date_changed",
     "error_level",
     "ai_image",
-    "c2pa_ai"
+    "c2pa_ai",
+    "facts_changed",
+    "known_scam"
   ],
   "bias": 0.6304,
   "weights": {
@@ -30,7 +32,9 @@
     "new_accounts": 0,
     "contradiction_false": 0.652,
     "contradiction_true": -0.188,
-    "image_text_changed": 0.236
+    "image_text_changed": 0.236,
+    "facts_changed": 1.6,
+    "known_scam": 1.6
   },
   "abstainBand": [
     0.4,
