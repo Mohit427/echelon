@@ -160,6 +160,10 @@ export const provenance: AgentRun = {
   applies: hasImages,
   async run(ctx, log) {
     const images = storyImages(ctx);
+    if (!ctx.archive.length) {
+      log("no photo archive to search");
+      return [notChecked("provenance", "archive_match", "This feed came with no photo archive, so older copies of its pictures from outside the feed were not looked for.")];
+    }
     log(`searching ${ctx.archive.length} archive photos for ${images.length} ${images.length === 1 ? "image" : "images"}`);
     const archive = ctx.archive.map((a) => ({ ...a, v: a.variants.map(fromHex64) }));
     let best: { d: number; a: (typeof archive)[number]; img: (typeof images)[number] } | null = null;
@@ -446,6 +450,12 @@ export const coordination: AgentRun = {
   budgetMs: 2000,
   applies: () => true,
   async run(ctx, log) {
+    // One new account is "all of the accounts, made in the same week": a group needs three to be one.
+    const accounts = new Set(ctx.posts.map((p) => p.post.authorId)).size;
+    if (accounts < 3) {
+      log(`${accounts} ${accounts === 1 ? "account" : "accounts"}: too few to act as a group`);
+      return [evidence({ id: "coordination:score", agent: "coordination", signal: "coordination_score", value: 0, direction: "neutral", strength: 0, status: "ok", reason: `Only ${accounts} ${accounts === 1 ? "account has" : "accounts have"} posted it, too few to look for a coordinated group.`, postIds: [] })];
+    }
     const r = coordinationScore(ctx.posts, ctx.accounts, ctx.simStart);
     const out: Evidence[] = r.signals.map((s) =>
       s.value === null
@@ -471,14 +481,15 @@ export const coordination: AgentRun = {
         signal: "coordination_score",
         value: Math.round(r.score * 100) / 100,
         direction: r.score >= 0.5 ? "supports_false" : "neutral",
-        strength: r.score >= 0.5 ? r.score : 0,
+        // Timing and wording alone cannot tell a campaign from a crowd, so without a second sign it only asks for a person.
+        strength: r.score < 0.5 ? 0 : r.secondSign ? r.score : 0.2,
         status: "ok",
         reason:
           r.score >= 0.5
             ? `Spread looks coordinated (${pct(r.score)}): ${r.signals
                 .filter((s) => s.fired)
                 .map((s) => s.label.toLowerCase())
-                .join(", ")}.`
+                .join(", ")}.${r.secondSign ? ` A second sign agrees: ${r.secondSign}.` : " Nothing else ties the accounts together, and a crowd reacting to one event looks the same, so this alone does not make it a campaign."}`
             : `No sign of coordination (${pct(r.score)}).`,
         artifacts: r.score >= 0.5 ? { graphNodeIds: r.suspects } : {},
         postIds: [],

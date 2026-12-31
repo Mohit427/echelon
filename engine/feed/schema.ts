@@ -61,4 +61,12 @@ export interface FeedMapping {
   fields: Partial<Record<FeedField, string>>;
   /** Defaults for fields the feed does not carry, e.g. every item is from Relay. */
   defaults?: { platform?: Platform };
+  /**
+   * How the time field reads, when it is not a full date and time: a clock time of day ("14:30"),
+   * or an offset from the start of the feed (seconds, or minutes). Dates written day first or
+   * month first ("25/12/2026 14:30") say which here. With no time field at all, items keep the order
+   * they arrive in. `base` is the start date for clock times, offsets and arrival order (ISO; default:
+   * the start of today, UTC).
+   */
+  time?: { kind: "absolute" | "clock" | "offset"; dateOrder?: "dmy" | "mdy"; unit?: "s" | "min"; base?: string };
 }

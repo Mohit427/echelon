@@ -1,0 +1,40 @@
+post,when,handle,is_verified,joined,follower_count,content,attachment
+K12,2027-02-06T06:40:00+05:30,trail_notes,no,2014-08-19,5200,"From my hike last year: the slide on the Fennick trail, cleared since",media/slope.jpg
+K01,2027-02-06T07:00:00+05:30,OrrinvaleEduBoard,yes,2016-08-19,52000,"Class 10 mathematics paper: 22 February, 10 am. Hall tickets are compulsory.",media/exam.jpg
+K02,2027-02-06T07:06:00+05:30,nila_parent,no,2020-08-19,210,"Maths paper is on 22 February, sharing the board's notice",media/exam.jpg
+K05,2027-02-06T07:10:00+05:30,OrrinvaleHospital,yes,2017-08-19,23000,Free eye camp at the District Hospital on 9 February.,media/camp.jpg
+K03,2027-02-06T07:31:00+05:30,class10_help,no,2025-08-19,1900,"Maths paper shifted, see the board's notice. Tell your friends",media/exam-copy.jpg
+K04,2027-02-06T07:38:00+05:30,rowan.s10,no,2023-08-19,88,maths paper shifted!! new notice from the board,media/exam-copy.jpg
+K06,2027-02-06T07:44:00+05:30,OrrinvaleHospital,yes,2017-08-19,23000,Change of date: the free eye camp at the District Hospital is now on 12 February.,media/camp-new.jpg
+K07,2027-02-06T07:52:00+05:30,senior_circle,no,2019-08-19,640,"The District Hospital eye camp is now on 12 February, please tell your grandparents",media/camp-new.jpg
+K08,2027-02-06T07:55:00+05:30,delivery_7718,no,2027-01-28,2,,media/parcel.jpg
+K09,2027-02-06T07:58:00+05:30,hillcrest_b,no,2021-08-19,45,For everyone in B block,media/maid.jpg
+K16,2027-02-06T08:00:00+05:30,OrrinvalePower,yes,2015-08-19,31000,Our Mill Lane substation is back in service after planned work.,media/substation.jpg
+K21,2027-02-06T08:02:00+05:30,old_paths,no,2013-08-19,6100,"The closed footbridge at Sallow Glen, unused for ten years",media/bridge.jpg
+K10,2027-02-06T08:05:00+05:30,truth_orrin,no,2027-01-15,730,Shame on her. Share this everywhere,media/quote.jpg
+K11,2027-02-06T08:09:00+05:30,gp_orrin,no,2022-08-19,160,Our mayor said this?! Share,media/quote.jpg
+K19,2027-02-06T08:12:00+05:30,jetty_life,no,2018-08-19,870,Quiet morning at Coble Jetty,media/jetty.jpg
+K13,2027-02-06T08:20:00+05:30,breaking_orv,no,2027-01-20,4100,"Landslide at Orrin Heights right now, many families buried",media/slope-again.jpg
+K14,2027-02-06T08:24:00+05:30,p_madhavi,no,2021-08-19,300,"Orrin Heights landslide, families buried under the mud, pray for them",media/slope-again.jpg
+K15,2027-02-06T08:27:00+05:30,heights_talk,no,2022-08-19,980,Families buried in a landslide at Orrin Heights,
+K17,2027-02-06T08:33:00+05:30,live_orv24,no,2027-01-11,2600,Mill Lane substation!!,media/substation-live.jpg
+K18,2027-02-06T08:36:00+05:30,dina.w,no,2020-08-19,140,"Mill Lane substation, is everyone ok, 30 dead",media/substation-live.jpg
+K20,2027-02-06T08:40:00+05:30,jetty_life,no,2018-08-19,870,"Coble Jetty again, in motion this time",media/jetty.mp4
+K22,2027-02-06T08:45:00+05:30,viral_orv,no,2027-01-22,3300,Sallow Glen footbridge,media/bridge-live.mp4
+K25,2027-02-06T08:48:00+05:30,OrrinvaleTransit,yes,2015-08-19,47000,A tram left the rails near Corn Square. 4 people were hurt and are being treated.,
+K23,2027-02-06T08:52:00+05:30,orv_alerts,no,2024-08-19,5400,"Orrinvale tram derails near Corn Square, 45 people hurt",
+K24,2027-02-06T08:55:00+05:30,sami_t,no,2021-08-19,77,45 hurt after the tram came off the rails by Corn Square,
+K26,2027-02-06T08:58:00+05:30,corn_sq_cafe,no,2019-08-19,1200,"Tram off the rails outside our cafe at Corn Square, 4 people hurt",
+K27,2027-02-06T09:01:00+05:30,nature_heals,no,2022-08-19,8800,"Dengue gone in one night: drink papaya leaf juice with kerosene drops, doctors hide this",
+K28,2027-02-06T09:07:00+05:30,aunty_tips,no,2020-08-19,420,"papaya leaf juice with two drops of kerosene cures dengue overnight, no need of hospital",
+K29,2027-02-06T09:10:00+05:30,mohalla_9,no,2023-08-19,350,"सावधान! शहर में बच्चे उठाने वाला गिरोह घूम रहा है, कल तीन बच्चे उठा लिए गए",
+K30,2027-02-06T09:13:00+05:30,rekha_v,no,2021-08-19,90,"तीन बच्चे उठा लिए गए, गिरोह सफेद वैन में घूम रहा है, सबको भेजो",
+K31,2027-02-06T09:15:00+05:30,orv_mums,no,2022-08-19,2700,"Do not drink tap water in Orrinvale today, a tanker of acid fell into the reservoir",
+K32,2027-02-06T09:18:00+05:30,benj_k,no,2020-08-19,130,"acid tanker fell into Orrinvale reservoir, tap water is poison",
+K34,2027-02-06T09:22:00+05:30,OrrinvalePolice,yes,2015-08-19,61000,Beware of messages about a parcel on hold. We never ask for an OTP or a payment by link.,
+K35,2027-02-06T09:25:00+05:30,cyclist_ida,no,2017-08-19,410,"Big tree down on Larch Road, both lanes blocked, one car crushed",
+K36,2027-02-06T09:28:00+05:30,OrrinvalePower,yes,2015-08-19,31000,Power will be off in Weir End from 2 pm to 4 pm today for line work.,media/pylon.jpg
+K37,2027-02-06T09:33:00+05:30,weir_end_res,no,2020-08-19,230,"Weir End: no power from 2 pm to 4 pm today, line work",
+K38,2027-02-06T09:35:00+05:30,tomasz.runs,no,2018-08-19,150,"Ten kilometres before breakfast, legs are finished",
+K39,2027-02-06T09:37:00+05:30,lila_bakes,no,2021-08-19,960,Who else puts cardamom in banana bread,
+K33,2027-02-06T09:40:00+05:30,OrrinvaleWater,yes,2016-08-19,39000,No tanker fell into the Orrinvale reservoir. The tap water was tested this morning and is safe.,

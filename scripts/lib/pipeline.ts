@@ -1,8 +1,9 @@
 /**
  * The Node side of the agent: feature tools (meaning model with a disk cache, names from the
  * gazetteer and from the words, image fingerprints with sharp, video keyframes with ffmpeg),
- * an empty engine for a fresh feed, and story verification. Shared by scripts/watch.ts and
- * scripts/eval.ts so the numbers come from exactly what watches.
+ * an empty engine for a fresh feed, the context the agents check against, and the sink that
+ * places and verifies each batch. Shared by scripts/watch.ts and scripts/eval.ts so the numbers
+ * come from exactly what watches.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -10,18 +11,19 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import type { ArchiveImage, FactCheckRecord } from "../../engine/agents/types";
 import type { FeatureTools } from "../../engine/feed/ingest";
+import { JUDGE, type JudgeWeights } from "../../engine/judge/judge";
 import { cropVariantHashes, dhash64, phash64, trimUniformBorders } from "../../engine/fingerprint";
-import { buildJourney } from "../../engine/lineage/journey";
 import { autoEntities } from "../../engine/narratives/autonames";
-import { FEED_CLUSTER_CONFIG, type ClusterConfig } from "../../engine/narratives/cluster";
 import { EntityLinker } from "../../engine/narratives/entities";
 import type { ImageFeature } from "../../engine/narratives/features";
-import { verifyStory, type VerificationResult } from "../../engine/router/router";
 import { httpTools, memoTools, recordTools, replayTools, type ReplayFile, type ToolClient } from "../../engine/agent/tools";
-import { EchelonEngine } from "../../engine/runtime/engine";
+import type { EchelonEngine } from "../../engine/runtime/engine";
+import { officialsOf, type VerifyContext } from "../../engine/watch/watcher";
 import { GAZETTEER } from "../../simulator/world";
+
+// The part with no Node in it, shared with the browser.
+export { emptyEngine, feedSink, finalChecks, isStory, officialsOf, verifyNarrative, type VerifyContext } from "../../engine/watch/watcher";
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 const CACHE = path.join(ROOT, "data/.cache/e5-cache.json");
@@ -46,6 +48,18 @@ async function bytesOf(src: string, base: string): Promise<Buffer> {
   return fs.readFileSync(localPath(src, base));
 }
 
+/** The meaning model: the app's own copy in public/models when it is there (no internet needed), else the usual cache or download. */
+async function meaningModel(): Promise<Extract> {
+  const { pipeline, env } = await import("@huggingface/transformers");
+  const local = path.join(ROOT, "public/models");
+  if (fs.existsSync(path.join(local, "Xenova/multilingual-e5-small/onnx/model_quantized.onnx"))) {
+    env.allowLocalModels = true;
+    env.localModelPath = local + path.sep;
+    env.allowRemoteModels = false;
+  }
+  return (await pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8" })) as unknown as Extract;
+}
+
 export interface NodeTools extends FeatureTools {
   /** Write new meaning vectors to the disk cache. */
   flush(): void;
@@ -58,7 +72,7 @@ export interface NodeTools extends FeatureTools {
 export async function nodeTools(opts: { model?: boolean; mediaBase?: string } = {}): Promise<NodeTools> {
   const base = opts.mediaBase ?? ROOT;
   const linker = new EntityLinker(GAZETTEER);
-  const extractor: Extract | null = opts.model === false ? null : ((await (await import("@huggingface/transformers")).pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8" })) as unknown as Extract);
+  const extractor: Extract | null = opts.model === false ? null : await meaningModel();
   const cache = new Map<string, string>(fs.existsSync(CACHE) ? Object.entries(JSON.parse(fs.readFileSync(CACHE, "utf8"))) : []);
   let dirty = false;
   return {
@@ -95,46 +109,39 @@ export async function nodeTools(opts: { model?: boolean; mediaBase?: string } = 
   };
 }
 
-/** An engine with no seed: everything it knows comes from the feed it watches. */
-export function emptyEngine(cfg: ClusterConfig = FEED_CLUSTER_CONFIG): EchelonEngine {
-  const now = new Date().toISOString();
-  return new EchelonEngine({ simStart: now, simEnd: now, accounts: [], posts: [] }, { model: "Xenova/multilingual-e5-small", dim: 384, scale: 1, order: [], posts: {}, images: {} }, new Int8Array(0), cfg);
+export const FEED_WEIGHTS = path.join(ROOT, "engine/judge/weights.feed.json");
+
+/** The judge for feeds: the weights trained on the dev feed when they exist, else the seed's. */
+export function feedWeights(which: "feed" | "seed" = "feed"): JudgeWeights {
+  return which === "feed" && fs.existsSync(FEED_WEIGHTS) ? JSON.parse(fs.readFileSync(FEED_WEIGHTS, "utf8")) : JUDGE;
 }
 
-/** A narrative is a story worth the agents when it has a few posts and names something. */
-export function isStory(engine: EchelonEngine, id: string, minPosts: number): boolean {
-  const st = engine.clusterer.narratives.get(id);
-  if (!st || st.status === "merged") return false;
-  return st.members.length >= minPosts && st.entityCounts.size > 0;
-}
-
-/** Posts by verified accounts the engine has read so far: what the contradiction check compares against. */
-export function officialsOf(engine: EchelonEngine) {
-  return () => {
-    const out: { postId: string; handle: string; text: string; embedding: Float32Array }[] = [];
-    for (const n of engine.clusterer.narratives.values())
-      for (const m of n.members) {
-        const a = engine.accounts.get(m.post.authorId);
-        if (a?.verified && m.post.text.trim()) out.push({ postId: m.post.id, handle: a.handle, text: m.post.text, embedding: m.f.embedding });
-      }
-    return out;
+/**
+ * Everything the agents check a feed's stories against, the same for the watcher and the eval:
+ * the feed's own photo archive and fact desk when they sit in its folder (archive.json,
+ * factchecks.json) or are named, never another city's; the feed-trained judge; and the
+ * official accounts read from the feed so far.
+ */
+export function feedContext(
+  engine: EchelonEngine,
+  opts: { dir: string | null; archive?: string; factChecks?: string; simStart: number; tools?: ToolClient; embed?: VerifyContext["embed"]; namespace?: string; weights?: JudgeWeights },
+): VerifyContext & { sources: { archive: string | null; factChecks: string | null } } {
+  const find = (named: string | undefined, file: string) => named ?? (opts.dir && fs.existsSync(path.join(opts.dir, file)) ? path.join(opts.dir, file) : null);
+  const archivePath = find(opts.archive, "archive.json");
+  const deskPath = find(opts.factChecks, "factchecks.json");
+  const read = (p: string | null) => (p ? JSON.parse(fs.readFileSync(p, "utf8")) : null);
+  const desk = read(deskPath);
+  return {
+    archive: read(archivePath) ?? [],
+    factChecks: (Array.isArray(desk) ? desk : desk?.records) ?? [],
+    simStart: opts.simStart,
+    tools: opts.tools,
+    namespace: opts.namespace,
+    embed: opts.embed,
+    officials: officialsOf(engine),
+    weights: opts.weights ?? feedWeights(),
+    sources: { archive: archivePath, factChecks: deskPath },
   };
-}
-
-export interface VerifyContext {
-  archive: ArchiveImage[];
-  factChecks: FactCheckRecord[];
-  simStart: number;
-  tools?: ToolClient;
-  namespace?: string;
-  embed?: (t: string) => Promise<Float32Array | null>;
-  officials?: ReturnType<typeof officialsOf>;
-}
-
-export async function verifyNarrative(engine: EchelonEngine, id: string, ctx: VerifyContext): Promise<VerificationResult> {
-  const st = engine.clusterer.narratives.get(id)!;
-  const journey = buildJourney(engine.lineage(id)!, st.members.map((m) => m.post));
-  return verifyStory({ storyId: id, posts: st.members, journey, accounts: engine.accounts, ...ctx });
 }
 
 /**

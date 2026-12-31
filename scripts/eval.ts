@@ -1,5 +1,6 @@
 /**
- * The eval harness: `npm run eval -- --feed <dev|validation|heldout>`.
+ * The eval harness: `npm run eval -- --feed <dev|tuning|validation|heldout>`.
+ * The tuning feed only sets thresholds: its results go to data/.cache, never to the site or docs.
  *
  * Watches the feed exactly as the agent would (the watch loop on a replay clock, five
  * simulated minutes per read, stories verified as they grow), then scores what it did
@@ -24,13 +25,13 @@ import { buildJourney } from "../engine/lineage/journey";
 import { calibration, confusion, median, rates, CALLS, type Scored } from "../engine/eval/detection";
 import { explain as explainStory } from "../engine/explain/templates";
 import { triage } from "../engine/triage/score";
-import { ingestItems } from "../engine/feed/ingest";
 import { FeedItem } from "../engine/feed/schema";
-import { features, JUDGE, mechanism, misleadingProbability, type JudgeWeights } from "../engine/judge/judge";
+import { features, mechanism, misleadingProbability, type JudgeWeights } from "../engine/judge/judge";
 import { WatchLoop } from "../engine/watch/loop";
 import { replaySource } from "../engine/watch/sources";
 import type { AnswerKey } from "../simulator/v2/generate";
-import { emptyEngine, isStory, nodeTools, officialsOf, ROOT, toolsFor, verifyNarrative } from "./lib/pipeline";
+import { emptyEngine, feedContext, feedSink, feedWeights, finalChecks, nodeTools, ROOT, toolsFor, FEED_WEIGHTS } from "./lib/pipeline";
+import type { VerificationResult as Checked } from "../engine/router/router";
 
 const args = process.argv.slice(2);
 const opt = (k: string) => {
@@ -42,7 +43,6 @@ const STEP = Number(opt("step") ?? 5) * 60_000;
 const MIN_STORY = Number(opt("min-story") ?? 3);
 const TOOLS = opt("tools") ?? "auto";
 const WEIGHTS = opt("weights") ?? "feed";
-const FEED_WEIGHTS = path.join(ROOT, "engine/judge/weights.feed.json");
 
 
 interface Check {
@@ -60,18 +60,21 @@ async function main() {
   if (!fs.existsSync(path.join(dir, "feed.jsonl")) || !fs.existsSync(keyPath)) throw new Error(`No ${feed} feed. Build it with: npx tsx scripts/build-feed.ts ${feed}`);
   const items = fs.readFileSync(path.join(dir, "feed.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => FeedItem.parse(JSON.parse(l)));
   const key: AnswerKey = JSON.parse(fs.readFileSync(keyPath, "utf8"));
-  const archive = fs.existsSync(path.join(dir, "archive.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "archive.json"), "utf8")) : [];
   const simStart = Date.parse(key.simStart);
   const t0 = Date.now();
 
   const tools = await nodeTools({ model: !args.includes("--no-model"), mediaBase: dir });
   const engine = emptyEngine();
-  const replayPath = path.join(ROOT, "public/data/replay", `${feed}.tools.json`);
+  // The tuning feed is never reported: everything it writes stays in data/.cache.
+  const PRIVATE = feed === "tuning";
+  const out = (dir: string, file: string) => (PRIVATE ? path.join(ROOT, "data/.cache/tuning", file) : path.join(ROOT, dir, file));
+  const replayPath = out("public/data/replay", `${feed}.tools.json`);
   const tl = await toolsFor(TOOLS, replayPath, dir);
   console.log(`${feed}: tools ${tl.mode}${tl.client ? ` (${tl.client.provider})` : ""}`);
-  const J: JudgeWeights = WEIGHTS === "feed" && fs.existsSync(FEED_WEIGHTS) ? JSON.parse(fs.readFileSync(FEED_WEIGHTS, "utf8")) : JUDGE;
+  const J: JudgeWeights = feedWeights(WEIGHTS === "feed" ? "feed" : "seed");
   console.log(`${feed}: judge ${J.version}`);
-  const ctx = { archive, factChecks: [], simStart, tools: tl.client, namespace: feed, embed: tools.embed, officials: officialsOf(engine), weights: J };
+  // The same context the watcher builds for any feed: this feed's own archive and fact desk, if it has them.
+  const ctx = feedContext(engine, { dir, simStart, tools: tl.client, namespace: feed, embed: tools.embed, weights: J });
   const truthOf = (postId: string) => key.items[postId]?.truth ?? "real";
   const rows: { story: string | null; nid: string; t: number; n: number; y: number; x: ReturnType<typeof features> }[] = [];
   const checks: Check[] = [];
@@ -81,8 +84,7 @@ async function main() {
   const notes = new Map<string, number>();
   let verifications = 0;
 
-  const check = async (nid: string, t: number) => {
-    const r = await verifyNarrative(engine, nid, ctx);
+  const check = (nid: string, t: number, r: Checked) => {
     verifications++;
     const v = r.verdict;
     const f = features(r.evidence);
@@ -103,13 +105,13 @@ async function main() {
 
   const loop = new WatchLoop(
     replaySource(feed, items, { start: simStart, stepMs: STEP, end: Date.parse(key.simEnd) }),
-    async (batch, now) => {
-      const res = await ingestItems(engine, batch, tools);
-      for (const r of res) for (const n of r.notes) notes.set(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>"), (notes.get(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>")) ?? 0) + 1);
-      const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
-      for (const nid of touched) if (isStory(engine, nid, MIN_STORY)) await check(nid, now);
-      return { screened: res.map((r) => r.post.id) };
-    },
+    feedSink(engine, tools, ctx, {
+      minStory: MIN_STORY,
+      onNotes: (r) => {
+        for (const n of r.notes) notes.set(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>"), (notes.get(n.replace(/ \S+\.(jpg|mp4|wav|png)/, " <file>")) ?? 0) + 1);
+      },
+      onCheck: check,
+    }),
     { maxPerRead: Number.MAX_SAFE_INTEGER },
   );
   for (;;) {
@@ -118,9 +120,8 @@ async function main() {
     if (r.done) break;
   }
   // One final check of every story as it stands, after the last merges.
-  const finalIds = [...engine.clusterer.narratives.keys()].filter((id) => isStory(engine, id, MIN_STORY));
   const endT = Date.parse(key.simEnd);
-  for (const nid of finalIds) await check(nid, endT);
+  const finalIds = await finalChecks(engine, ctx, MIN_STORY, endT, check);
   tools.flush();
   if (args.includes("--rows")) fs.writeFileSync(path.join(ROOT, "data/.cache", `judge-rows-${feed}.json`), JSON.stringify({ endT: Date.parse(key.simEnd), rows }));
   if (tl.recorder) {
@@ -136,7 +137,7 @@ async function main() {
   const originalsOf = new Map<string, Set<string>>();
   for (const nid of final.keys()) {
     const st = engine.clusterer.narratives.get(nid)!;
-    originalsOf.set(nid, originalPosts(evidenceOf.get(nid)!, buildJourney(engine.lineage(nid)!, st.members.map((m) => m.post))));
+    originalsOf.set(nid, originalPosts(evidenceOf.get(nid)!, buildJourney(engine.lineage(nid)!, st.members.map((m) => m.post)), new Set(st.members.filter((m) => m.post.media.length).map((m) => m.post.id))));
   }
   const scored: (Scored & { id: string })[] = items.map((it) => {
     const truth = key.items[it.id].truth;
@@ -147,9 +148,11 @@ async function main() {
     if ((c.call === "fake" || c.call === "misleading") && !carriesFlag(it, originalsOf.get(nid)!)) return { id: it.id, truth, predicted: "looks_real", p: null };
     return { id: it.id, truth, predicted: c.call, p: c.p };
   });
-  // ── --choose-band (validation only): the abstain band from this feed's own item scoring ──
+  // ── --choose-band (tuning feed only): the abstain band, chosen where no reported number can be fitted ──
+  // Of the thresholds that do equally well here, the most cautious: flag only as high, and call
+  // Looks real only as low, as still gives the best result. That is the widest band that costs nothing.
   if (args.includes("--choose-band")) {
-    if (feed !== "validation") throw new Error("The band is chosen on the validation feed only.");
+    if (feed !== "tuning") throw new Error("The band is chosen on the tuning feed only, whose results are never reported.");
     const finalF = new Map([...final.keys()].map((nid) => [nid, features(evidenceOf.get(nid)!)]));
     const callAt = (lo: number, hi: number) =>
       items.map((it) => {
@@ -176,22 +179,40 @@ async function main() {
         console.log(`hi ${h.toFixed(2)} recall ${((r.recall ?? 0) * 100).toFixed(1)}% false alarms ${((r.falseAlarmRate ?? 0) * 100).toFixed(1)}%`, Object.fromEntries(where));
       }
       // Ties go to the higher threshold: the same recall for less reliance on weak evidence.
-      if ((r.falseAlarmRate ?? 0) <= 0.05 && (r.recall ?? 0) >= bestRecall) {
+      if ((r.falseAlarmRate ?? 0) <= 0.05 && (r.recall ?? 0) >= bestRecall - 1e-9) {
         bestRecall = r.recall ?? 0;
         hi = h;
       }
     }
+    // Ties go to the lower threshold: as many real items cleared, with more evidence asked of each.
     let lo = 0.05;
+    let bestCleared = -1;
     for (const l of grid.filter((g) => g < hi)) {
       const xs = callAt(l, hi).filter((x) => x.predicted === "looks_real");
       const wrong = xs.filter((x) => x.truth !== "real").length;
-      if (!xs.length || wrong / xs.length <= 0.05) lo = l;
+      const cleared = xs.length - wrong;
+      if (args.includes("--verbose") && Math.round(l * 100) % 5 === 0) console.log(`lo ${l.toFixed(2)} looks real ${xs.length} items, ${xs.length ? ((wrong / xs.length) * 100).toFixed(1) : "0"}% of them fake or misleading`);
+      if ((!xs.length || wrong / xs.length <= 0.05) && cleared > bestCleared) {
+        bestCleared = cleared;
+        lo = l;
+      }
+    }
+    if (args.includes("--dry")) {
+      console.log(`(dry run) band would be [${lo}, ${hi}], item recall ${(bestRecall * 100).toFixed(1)}%`);
+      return;
     }
     const W = JSON.parse(fs.readFileSync(FEED_WEIGHTS, "utf8"));
+    const previous = W.abstainBand;
     W.abstainBand = [lo, hi];
-    W.bandChosenOn = { feed: "validation", rule: "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading", itemRecall: bestRecall };
+    W.bandChosenOn = {
+      feed: "tuning",
+      rule: "of the thresholds that do equally well on the tuning feed, the most cautious. Flag at or above hi: the highest hi with the best item recall while false alarms on real items stay at 5% or less. Looks real at or below lo: the lowest lo that clears the most real items while 5% or less of those called Looks real are fake or misleading.",
+      itemRecall: bestRecall,
+      realItemsCleared: bestCleared,
+      replaces: previous,
+    };
     fs.writeFileSync(FEED_WEIGHTS, JSON.stringify(W, null, 2) + "\n");
-    console.log(`band chosen on validation: Looks real at or below ${lo}, flagged at or above ${hi} (item recall ${(bestRecall * 100).toFixed(1)}% at 5% false alarms). Rerun the eval to score with it.`);
+    console.log(`band chosen on the tuning feed: Looks real at or below ${lo}, flagged at or above ${hi} (item recall ${(bestRecall * 100).toFixed(1)}% at 5% false alarms). Rerun the eval to score with it.`);
   }
 
   const by = <K extends string>(f: (s: (typeof scored)[number]) => K | null) => {
@@ -321,7 +342,7 @@ async function main() {
       notSpreading: st.members.filter((m) => !carriesFlag(m.post, originalsOf.get(nid)!)).map((m) => m.post.id),
     };
   });
-  const replayOut = path.join(ROOT, "public/data/replay", `${feed}.stories.json`);
+  const replayOut = out("public/data/replay", `${feed}.stories.json`);
   fs.mkdirSync(path.dirname(replayOut), { recursive: true });
   fs.writeFileSync(replayOut, JSON.stringify({ feed, judge: J.version, tools: tl.client?.provider ?? null, recordedAt: new Date().toISOString(), stories: replayStories }));
 
@@ -351,10 +372,10 @@ async function main() {
     detectorBench: bench,
     notChecked: Object.fromEntries([...notes].sort((a, b) => b[1] - a[1])),
   };
-  const jsonOut = path.join(ROOT, "public/data/eval", `${feed}.json`);
+  const jsonOut = out("public/data/eval", `${feed}.json`);
   fs.mkdirSync(path.dirname(jsonOut), { recursive: true });
   fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1) + "\n");
-  const mdOut = path.join(ROOT, "docs/eval", `${feed}.md`);
+  const mdOut = out("docs/eval", `${feed}.md`);
   fs.mkdirSync(path.dirname(mdOut), { recursive: true });
   fs.writeFileSync(mdOut, markdown(report));
   console.log(`Wrote ${path.relative(ROOT, jsonOut)} and ${path.relative(ROOT, mdOut)}`);

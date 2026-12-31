@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // The landing page (the Vault): all meaning lives in the HTML; the 3D scene only shows it.
 test.beforeEach(async ({ page }) => {
   // Nothing may come from another site: the scene, its fonts and three.js are all bundled.
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!localhost:\d)/, (route) => route.abort());
 });
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -25,7 +25,7 @@ test("landing: the scene runs with no outside requests and no errors, and an ans
   const outside: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("request", (r) => /^https?:\/\/(?!localhost:3200)/.test(r.url()) && outside.push(r.url()));
+  page.on("request", (r) => /^https?:\/\/(?!localhost:\d)/.test(r.url()) && outside.push(r.url()));
   await page.goto("/");
   await expect(page.locator("[data-ready] > .vault-stage")).toBeVisible();
   const block = page.locator('[data-s="12"]');

@@ -1,5 +1,5 @@
 /**
- * Reads the words in an uploaded image, in the browser (Tesseract, English and Hindi, files served by this
+ * Reads the words in an image, in the browser, on the page or in a worker (Tesseract, English and Hindi, files served by this
  * site: scripts/copy-ocr.mjs). The picture goes nowhere for this. It misreads small or stylised text, so the
  * words are always shown for the person to correct, and a failed read is reported, never passed off as "no words".
  */
@@ -17,16 +17,20 @@ export interface OcrReading {
 
 const WORD = 45;
 const TIMEOUT = 60_000;
-let starting: Promise<Worker> | null = null;
+/** One reader for uploads; a feed with many pictures uses a few side by side, one per lane. */
+const readers = new Map<number, Promise<Worker>>();
 
-function reader(): Promise<Worker> {
-  starting ??= (async () => {
+function reader(lane: number): Promise<Worker> {
+  const have = readers.get(lane);
+  if (have) return have;
+  const starting = (async () => {
     const { createWorker } = await import("tesseract.js");
-    const base = `${window.location.origin}/ocr`;
+    const base = `${globalThis.location.origin}/ocr`;
     // 1: the neural reader only, which is all the served files contain.
     return createWorker(["eng", "hin"], 1, { workerPath: `${base}/worker.min.js`, corePath: base, langPath: base, workerBlobURL: false, errorHandler: () => {} });
   })();
-  starting.catch(() => (starting = null));
+  readers.set(lane, starting);
+  starting.catch(() => readers.delete(lane));
   return starting;
 }
 
@@ -70,11 +74,11 @@ export function cleanWords(paragraphs: ReadLine[][]): { text: string; confidence
   return { text, confidence: kept.length ? kept.reduce((a, b) => a + b, 0) / kept.length : 0 };
 }
 
-export async function readWords(file: Blob): Promise<OcrReading> {
+export async function readWords(file: Blob, lane = 0): Promise<OcrReading> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const run = (async () => {
-      const [worker, picture] = await Promise.all([reader(), prepare(file)]);
+      const [worker, picture] = await Promise.all([reader(lane), prepare(file)]);
       const { data } = await worker.recognize(picture, {}, { text: false, blocks: true });
       const { text, confidence } = cleanWords((data.blocks ?? []).flatMap((b) => b.paragraphs.map((p) => p.lines)));
       // Two stray words on a photo (a shop sign) are not a message, but they are still shown.

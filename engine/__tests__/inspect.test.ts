@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readReport } from "../../lib/inspect/verdict";
+import { rateChecks, readAnswer } from "../../lib/server/matchClaims";
 import { wordingCues } from "../../lib/inspect/cues";
 import type { InspectReport } from "../../lib/inspect/client";
 import { cleanWords } from "../../lib/inspect/ocr";
@@ -146,5 +147,41 @@ describe("wording cues", () => {
   it("finds forward-to-all and urgency, and stays quiet on plain news", () => {
     expect(wordingCues("URGENT!! Forward this to everyone now")).toEqual(expect.arrayContaining(["Asks you to forward it to everyone", "Urgent, alarm wording", "Heavy punctuation"]));
     expect(wordingCues("The council said the road reopens on Monday, according to its website.")).toEqual([]);
+  });
+});
+
+describe("published fact-checks, matched to the claim", () => {
+  const fc = (claim: string, rating: string, url = claim) => ({ claim, claimant: null, claimDate: null, publisher: "Desk", site: null, url, title: null, rating, reviewDate: null, lang: "en" });
+  const verdicts = (r: { verdict: string | null }[]) => r.map((x) => x.verdict);
+  const chip = [fc("Microchips in jabs", "Misleading"), fc("Vaccine implants a chip", "False"), fc("Chip in vaccine", "Fake")];
+  it("does not let a check of a picture decide a claim that mentions no picture", () => {
+    const moon = [fc("Live image of the Moon's South Pole.", "Half true")];
+    expect(verdicts(rateChecks("Chandrayaan-3 landed near the south pole of the Moon in August 2023", moon, null))).toEqual([null]);
+    expect(verdicts(rateChecks("Live image of the Moon's south pole from Chandrayaan-3", moon, null))).toEqual(["misleading"]);
+  });
+  it("counts the rating most fact-checkers gave, whatever the wording or language", () => {
+    expect(verdicts(rateChecks("टीके में चिप है", chip, { checks: chip, denies: false, documented: false }))).toEqual(["false", "false", null]);
+  });
+  it("reads a post that denies the rumour as true, and holds back a rating against a well-documented event", () => {
+    expect(new Set(verdicts(rateChecks("There is no chip in the vaccine", chip, { checks: chip, denies: true, documented: false })))).toEqual(new Set(["true"]));
+    expect(new Set(verdicts(rateChecks("RBI withdrew the 2000 rupee note in 2023", chip, { checks: chip, denies: false, documented: true })))).toEqual(new Set([null]));
+  });
+  it("a fact-check that does not count leaves the report unproven", () => {
+    const factChecks = [{ claim: "X", publisher: "P", rating: "False", url: "u", verdict: null }];
+    expect(readReport(base({ text: { ...noWeb, factChecks, factCheckSearched: true } })).call).toBe("unverified");
+  });
+  it("reads the matcher's answer strictly", () => {
+    expect(readAnswer({ same: [0, 0, 7, "1"], denies: "yes", queries: ["chip vaccine", 3] }, 2)).toEqual({ same: [0], denies: false, documented: false, queries: ["chip vaccine"] });
+    expect(readAnswer({ verdict: "false" }, 2)).toBeNull();
+  });
+});
+
+describe("the second image detector", () => {
+  const image = (ai: number | null, own: number) => base({ image: { kind: "image", aiGenerated: ai === null ? off("no quota") : ok(ai), own: ok(own), deepfake: ok(0.1), generators: [], provider: "sightengine" } });
+  it("confirms Sightengine, but alone only asks for a person", () => {
+    expect(readReport(image(0.73, 0.99)).call).toBe("ai_generated");
+    expect(readReport(image(0.02, 0.99)).call).toBe("possibly_ai");
+    expect(readReport(image(null, 0.99)).call).toBe("possibly_ai");
+    expect(readReport(image(0.02, 0.1)).call).toBe("no_signs");
   });
 });

@@ -39,6 +39,8 @@ export interface ToolMeta {
 export interface ToolClient {
   /** A short name for the footer and the trace: "tool service", "replay of 2026-12-10". */
   readonly provider: string;
+  /** Set when the AI-image score comes from another detector than the tool service's probe: why it is shown and not counted. */
+  readonly aiNote?: string;
   nearDuplicate(q: { namespace: string; id: string; src: string }): Promise<NearDuplicateOut & ToolMeta>;
   aiImage(src: string): Promise<AiImageOut & ToolMeta>;
   ocr(src: string): Promise<OcrOut & ToolMeta>;
@@ -134,6 +136,7 @@ export function memoTools(inner: ToolClient): ToolClient {
   const id = (s: string) => s;
   return {
     provider: inner.provider,
+    aiNote: inner.aiNote,
     nearDuplicate: m("near_duplicate", (q: { namespace: string; id: string }) => `${q.namespace}|${q.id}`, inner.nearDuplicate),
     aiImage: m("ai_image", id, inner.aiImage),
     ocr: m("ocr", id, inner.ocr),

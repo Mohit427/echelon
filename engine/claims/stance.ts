@@ -19,7 +19,9 @@ export interface StanceReading {
 // Disputing cues. Word boundaries keep "fakely"-style accidents out; Hindi has no \b, so it is matched bare.
 const REFUTE_EN =
   /\b(fake(?: news)?|false|hoax|not true|untrue|rumou?rs?|debunked|fact[- ]?check(?:ed)?|misleading|baseless|no truth|(?:is|it's|its) a lie|do ?n[o']t believe|old (?:photo|picture|video|image|clip)|morphed|photoshopped|edited (?:photo|picture|image)|(?:clarif(?:y|ies|ied)|confirms?) (?:it is|it's|that it is) (?:safe|false|fake)|ignore (?:this|these|the) (?:message|forward|post))\b/i;
-const REFUTE_HI = /(फर्जी|फ़र्ज़ी|झूठ|अफवाह|अफ़वाह|गलत खबर|ग़लत खबर|भ्रामक|फेक)/;
+const REFUTE_HI = /(फर्जी|फ़र्ज़ी|झूठ|अफवाह|अफ़वाह|गलत खबर|ग़लत खबर|भ्रामक|फेक|निराधार|बेबुनियाद|असत्य)/;
+// The same words typed in Latin letters, as most phones do.
+const REFUTE_HINGLISH = /\b(jh?oot(?:h|hi|ha|i|a)?|jhut(?:h|hi|ha|i|a)|afwaa?h|farzi|galat (?:khabar|hai))\b/i;
 // "This is NOT fake", "no rumour, it's real": a denial of the dispute, which repeats the claim emphatically.
 const DENIED = /\b(?:not|no|isn'?t|is ?n[o']t|never)\s+(?:a\s+|an\s+)?(?:fake|false|hoax|rumou?r|lie|untrue)\b|\bnot (?:a )?फर्जी|(?:फर्जी|झूठ|अफवाह) नहीं/i;
 // Asking, not telling: an open question about the claim.
@@ -30,7 +32,7 @@ export function readStance(text: string): StanceReading {
   const t = text.trim();
   if (!t) return { stance: "repeats", cue: null };
   if (!DENIED.test(t)) {
-    const m = t.match(REFUTE_EN) ?? t.match(REFUTE_HI);
+    const m = t.match(REFUTE_EN) ?? t.match(REFUTE_HI) ?? t.match(REFUTE_HINGLISH);
     if (m) return { stance: "refutes", cue: m[0] };
   }
   const q = t.match(ASK);

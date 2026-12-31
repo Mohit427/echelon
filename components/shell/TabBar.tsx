@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const TABS = [
+  { href: "/feed", label: "Watch a feed" },
   { href: "/war-room", label: "Briefing" },
   { href: "/case", label: "Case File" },
   { href: "/attack", label: "Attack the city" },

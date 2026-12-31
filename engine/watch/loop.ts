@@ -58,6 +58,12 @@ export interface CoverageCounts {
   /** Items handed over twice by a source and ignored the second time. */
   duplicates: number;
   flags: Flag[];
+  /**
+   * Items set aside because the host failed on them again and again (GIVE_UP_AFTER times in a
+   * batch, then once more on their own): read and counted, never screened, kept here with the error
+   * so a person can look. Absent in states saved before the limit existed.
+   */
+  setAside?: { id: string; reason: string }[];
   /** Feed time the loop has read up to. */
   feedNow: number | null;
   ticks: number;
@@ -111,8 +117,15 @@ export interface TickResult {
   done: boolean;
 }
 
+/** A batch that fails this many times in a row is retried item by item, and items that still fail are set aside. */
+export const GIVE_UP_AFTER = 3;
+
 export class WatchLoop {
+  /** Failed attempts per item id, in this run. */
+  private failures = new Map<string, number>();
   private seen = new Set<string>();
+  /** Items handed to the sink and not yet done with: seen only once the sink returns. */
+  private pending = new Set<string>();
   private deep = new Set<string>();
   private cursor: string | null = null;
   private cov = emptyCoverage();
@@ -153,18 +166,43 @@ export class WatchLoop {
     const r = await this.source.read(this.cursor, this.opts.maxPerRead ?? 500);
     const fresh: FeedItem[] = [];
     for (const it of r.items) {
-      if (this.seen.has(it.id)) {
+      if (this.seen.has(it.id) || this.pending.has(it.id)) {
         this.cov.duplicates++;
         continue;
       }
-      this.seen.add(it.id);
+      this.pending.add(it.id);
       fresh.push(it);
     }
     const newest = fresh.reduce((m, it) => Math.max(m, Date.parse(it.t)), this.cov.feedNow ?? -Infinity);
     const feedNow = r.now ?? (Number.isFinite(newest) ? newest : Date.now());
     if (fresh.length) {
-      const out = await this.sink(fresh, feedNow);
-      this.cov.screened += out.screened.length;
+      let screened: string[];
+      try {
+        screened = (await this.sink(fresh, feedNow)).screened;
+      } catch (e) {
+        for (const it of fresh) this.failures.set(it.id, (this.failures.get(it.id) ?? 0) + 1);
+        if (Math.max(...fresh.map((it) => this.failures.get(it.id)!)) < GIVE_UP_AFTER) {
+          // Not seen, and the cursor stays put: the next read hands the same items over again.
+          for (const it of fresh) this.pending.delete(it.id);
+          throw e;
+        }
+        // The same batch keeps failing: hand the items over one at a time, so one bad item cannot
+        // stall the feed for ever. Those that fail alone too are set aside, read but not screened.
+        screened = [];
+        for (const it of fresh) {
+          try {
+            screened.push(...(await this.sink([it], feedNow)).screened);
+          } catch (err) {
+            (this.cov.setAside ??= []).push({ id: it.id, reason: err instanceof Error ? err.message : String(err) });
+          }
+          this.failures.delete(it.id);
+        }
+      }
+      for (const it of fresh) {
+        this.pending.delete(it.id);
+        this.seen.add(it.id);
+      }
+      this.cov.screened += screened.length;
       for (const it of fresh) {
         this.cov.seen++;
         this.cov.byPlatform[it.platform]++;
@@ -214,7 +252,7 @@ export class WatchLoop {
 
   /** The host says these items were in a story the agents verified. Counted once per item. */
   markDeepChecked(ids: string[]) {
-    const fresh = ids.filter((id) => this.seen.has(id) && !this.deep.has(id));
+    const fresh = ids.filter((id) => (this.seen.has(id) || this.pending.has(id)) && !this.deep.has(id));
     for (const id of fresh) this.deep.add(id);
     this.cov.deepChecked = this.deep.size;
   }
@@ -240,6 +278,8 @@ export interface CoverageSummary {
   /** Share of seen items that were in a story the agents verified. */
   deepShare: number;
   backlog: number;
+  /** Items set aside after failing again and again (see GIVE_UP_AFTER). */
+  setAside: number;
   flagged: number;
   /** Median minutes from a story's first post to its first flag, over flagged stories; null with none. */
   medianMinutesToFlag: number | null;
@@ -259,6 +299,7 @@ export function summarizeCoverage(c: CoverageCounts): CoverageSummary {
     screenedShare: c.seen ? c.screened / c.seen : 0,
     deepShare: c.seen ? c.deepChecked / c.seen : 0,
     backlog: c.backlog,
+    setAside: c.setAside?.length ?? 0,
     flagged: c.flags.length,
     medianMinutesToFlag: median,
     meanMinutesToFlag: mins.length ? mins.reduce((a, b) => a + b, 0) / mins.length : null,

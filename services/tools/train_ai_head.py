@@ -30,7 +30,7 @@ ROOT = HERE.parents[1]
 index = json.loads((ROOT / "data/.cache/genimage/index-400.json").read_text(encoding="utf-8"))
 # Images used in the feeds (and kept for heldout) never train the head.
 used = json.loads((HERE / "heads/feed_images.json").read_text(encoding="utf-8"))
-excluded = set(used["dev"] + used["validation"] + used["reservedForHeldout"])
+excluded = {i for v in used.values() if isinstance(v, list) for i in v}
 index = [it for i, it in enumerate(index) if i not in excluded]
 X, y, g = [], [], []
 for i, it in enumerate(index):

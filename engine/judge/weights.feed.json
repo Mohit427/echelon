@@ -1,7 +1,7 @@
 {
   "placeholder": false,
-  "version": "judge-feed-dev-2026-12-10",
-  "note": "Trained by scripts/train-judge-feed.ts on the dev feed; abstain band chosen on validation. The seed keeps engine/judge/weights.json.",
+  "version": "judge-feed-dev-2026-12-31",
+  "note": "Trained by scripts/train-judge-feed.ts on the dev feed; abstain band chosen on validation. The seed keeps engine/judge/weights.json. facts_changed and known_scam were added by hand on 2026-12-31, at the weight learned for an archive match; the learned weights are unchanged.",
   "trainedOn": {
     "feed": "dev",
     "checks": 268,
@@ -13,7 +13,9 @@
     "date_changed",
     "error_level",
     "ai_image",
-    "c2pa_ai"
+    "c2pa_ai",
+    "facts_changed",
+    "known_scam"
   ],
   "bias": 0.6304,
   "weights": {
@@ -30,19 +32,26 @@
     "new_accounts": 0,
     "contradiction_false": 0.652,
     "contradiction_true": -0.188,
-    "image_text_changed": 0.236
+    "image_text_changed": 0.236,
+    "facts_changed": 1.6,
+    "known_scam": 1.6
   },
   "abstainBand": [
-    0.66,
-    0.67
+    0.4,
+    0.76
   ],
   "mechanismFloor": 0.3,
   "rules": {
     "editVoidsReputation": true
   },
   "bandChosenOn": {
-    "feed": "validation",
-    "rule": "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading",
-    "itemRecall": 0.6310344827586207
+    "feed": "tuning",
+    "rule": "of the thresholds that do equally well on the tuning feed, the most cautious. Flag at or above hi: the highest hi with the best item recall while false alarms on real items stay at 5% or less. Looks real at or below lo: the lowest lo that clears the most real items while 5% or less of those called Looks real are fake or misleading.",
+    "itemRecall": 0.5918367346938775,
+    "realItemsCleared": 123,
+    "replaces": [
+      0.66,
+      0.67
+    ]
   }
 }

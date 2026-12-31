@@ -3,10 +3,10 @@
  * published fact-checks from Google Fact Check Tools, and wording cues found by rules.
  */
 import { z } from "zod";
-import { relevantChecks, ratingOf } from "@/engine/claims/live";
 import { Cache, json, rateLimit, sha256 } from "@/lib/server/guard";
 import { checkClaims, hasGemini } from "@/lib/server/gemini";
 import { hasFactCheck, searchFactChecks } from "@/lib/server/factcheck";
+import { rateChecks, sameClaim } from "@/lib/server/matchClaims";
 import { wordingCues } from "@/lib/inspect/cues";
 import type { TextInspection } from "@/lib/inspect/types";
 
@@ -27,13 +27,10 @@ export async function POST(req: Request) {
   const [grounded, published] = await Promise.all([
     hasGemini() ? checkClaims(text).catch((e: Error) => e) : Promise.resolve(null),
     // A search where every query failed found nothing out, which is not the same as finding no fact-check.
-    hasFactCheck() ? searchFactChecks(text).then((r) => (r.problems.length >= r.queries.length && !r.matches.length ? null : r)).catch(() => null) : Promise.resolve(null),
+    hasFactCheck() ? searchFactChecks(text).then((r) => (r.problems.length >= r.queries.length && !r.matches.length ? null : r)).then(async (r) => r && rateChecks(text, r.matches, await sameClaim(text, r.matches))).catch(() => null) : Promise.resolve(null),
   ]);
   const factChecks = published
-    ? relevantChecks({ text, embedding: null }, published.matches)
-        .filter((m) => ratingOf(m.rating) !== null)
-        .slice(0, 4)
-        .map((m) => ({ claim: m.claim, publisher: m.publisher, rating: m.rating, url: m.url }))
+    ? published.slice(0, 4).map((m) => ({ claim: m.claim, publisher: m.publisher, rating: m.rating, url: m.url, verdict: m.verdict }))
     : [];
   const ok = grounded && !(grounded instanceof Error);
   // The reason is for whoever runs the server, not for the person who pasted a message.

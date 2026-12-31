@@ -26,7 +26,7 @@ export function coordinationSignals(
   posts: EnginePost[],
   accounts: Map<string, Account>,
   simStart: number,
-): { signals: CoordinationSignal[]; suspects: string[] } {
+): { signals: CoordinationSignal[]; suspects: string[]; repeatGroup: number } {
   const orig = originals(posts);
   const sorted = posts.slice().sort((a, b) => a.t - b.t);
 
@@ -85,6 +85,11 @@ export function coordinationSignals(
       if (g.hasEdge(a.post.authorId, b.post.authorId)) g.updateEdgeAttribute(a.post.authorId, b.post.authorId, "weight", (w: number) => w + 1);
       else g.addEdge(a.post.authorId, b.post.authorId, { weight: 1 });
     }
+  // Accounts that posted the same words together at least twice: one shared moment is not a habit.
+  const repeaters = new Set<string>();
+  g.forEachEdge((_e, attr, a, b) => {
+    if ((attr.weight as number) >= 2) repeaters.add(a).add(b);
+  });
   const communityOf: Record<string, number> = g.order ? louvain(g, { getEdgeWeight: "weight", rng: seeded(7) }) : {};
   const groups = new Map<number, string[]>();
   for (const [acct, c] of Object.entries(communityOf)) groups.set(c, [...(groups.get(c) ?? []), acct]);
@@ -101,21 +106,24 @@ export function coordinationSignals(
   const coShare = authors.length ? inStrong.size / authors.length : 0;
 
   // Suspected coordinated accounts: in a co-posting group, or a young account inside a burst.
-  const suspects = new Set(inStrong);
+  // A feed that gave no times: the order is known, the timing is not, so nothing is read from it.
+  const untimed = sorted.some((p) => p.post.timeFromOrder);
+  const suspects = new Set(untimed ? [] : inStrong);
   for (const p of orig) {
     const a = accounts.get(p.post.authorId);
     const young = a && simStart - Date.parse(a.createdAt) < 90 * DAY;
     const inBurst = orig.some((q) => q !== p && q.post.authorId !== p.post.authorId && Math.abs(q.t - p.t) <= WINDOW);
-    if (young && inBurst) suspects.add(p.post.authorId);
+    if (young && inBurst && !untimed) suspects.add(p.post.authorId);
   }
 
   const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const NO_TIME = "not measured: the feed gave no times for some of these posts, only their order";
   const signals: CoordinationSignal[] = [
     {
       name: "burst_synchrony",
       label: "Synchronised bursts",
-      value: burst,
-      detail: `${pct(burst)} of original posts landed within 3 minutes of two or more other accounts`,
+      value: untimed ? null : burst,
+      detail: untimed ? NO_TIME : `${pct(burst)} of original posts landed within 3 minutes of two or more other accounts`,
     },
     {
       name: "account_age_cluster",
@@ -132,23 +140,23 @@ export function coordinationSignals(
     {
       name: "hop_speed",
       label: "Cross-app hop speed",
-      value: hop,
-      detail: firstOn.size > 1 ? `reached all ${firstOn.size} apps within ${Math.round(spanMin)} minutes` : "stayed on one app",
+      value: untimed ? null : hop,
+      detail: untimed ? NO_TIME : firstOn.size > 1 ? `reached all ${firstOn.size} apps within ${Math.round(spanMin)} minutes` : "stayed on one app",
     },
     {
       name: "posting_time_entropy",
       label: "Posting-time regularity",
-      value: regular,
-      detail: regular === null ? "too few posts or too short a span to measure" : `posting is ${pct(regular)} more concentrated in time than an even spread`,
+      value: untimed ? null : regular,
+      detail: untimed ? NO_TIME : regular === null ? "too few posts or too short a span to measure" : `posting is ${pct(regular)} more concentrated in time than an even spread`,
     },
     {
       name: "co_sharing_communities",
       label: "Co-sharing communities",
-      value: coShare,
-      detail: `${inStrong.size} of ${authors.length} accounts sit in ${strong.length === 1 ? "a group" : `${strong.length} groups`} that repeatedly post the same wording together`,
+      value: untimed ? null : coShare,
+      detail: untimed ? NO_TIME : `${inStrong.size} of ${authors.length} accounts sit in ${strong.length === 1 ? "a group" : `${strong.length} groups`} posting the same wording within minutes of each other`,
     },
   ];
-  return { signals, suspects: [...suspects] };
+  return { signals, suspects: [...suspects], repeatGroup: untimed ? 0 : repeaters.size };
 }
 
 /** Small deterministic RNG so community detection gives the same answer every run. */

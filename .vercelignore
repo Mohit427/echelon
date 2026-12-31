@@ -23,3 +23,5 @@ coverage
 *.pem
 *.pdf
 echelon-build-prompt-*.md
+# The bundled meaning model (scripts/bundle-model.ts): over GitHub's file limit; the live site downloads it.
+/public/models/

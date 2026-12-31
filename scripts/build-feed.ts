@@ -7,8 +7,9 @@
  *   data/feeds/<feed>/archive.json      the sandbox reverse-image archive (old photos with year and caption)
  *   simulator/answer-keys/<feed>.json   the answer key (read only by `npm run eval`)
  *
- * The three feeds never mix: dev is built and trained on, validation sets thresholds,
- * heldout is written by someone outside the build (see simulator/heldout/README.md).
+ * The feeds never mix: dev is built and trained on, tuning sets thresholds (the abstain band)
+ * and is never reported, validation is reported, and heldout is written by someone outside the
+ * build (see simulator/heldout/README.md).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +33,8 @@ const GEN = path.join(ROOT, "data/.cache/genimage");
 export const FEEDS: Record<string, { world: string; seed: number; simStart: string; generated: { index: number; generator: string; subject: string; subject_hi: string } }> = {
   dev: { world: "marrowick", seed: 101, simStart: "2026-12-14T00:30:00Z", generated: { index: 349, generator: "ADM", subject: "a spider the size of a dog", subject_hi: "कुत्ते जितनी बड़ी मकड़ी" } },
   validation: { world: "quillon", seed: 202, simStart: "2026-12-15T00:30:00Z", generated: { index: 371, generator: "VQDM", subject: "a giant wreck washed up overnight", subject_hi: "रात में किनारे आया विशाल मलबा" } },
+  // Thresholds only (the abstain band): its numbers are never reported.
+  tuning: { world: "orrindale", seed: 303, simStart: "2026-12-16T00:30:00Z", generated: { index: 357, generator: "SD15", subject: "a strange blue sea creature on the reef", subject_hi: "चट्टान पर मिला अजीब नीला समुद्री जीव" } },
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -1,6 +1,6 @@
 # Eval: validation feed (quillon)
 
-Generated 2026-12-11T02:10:04.088Z by `npm run eval -- --feed validation`. Do not edit by hand.
+Generated 2026-12-25T06:44:29.176Z by `npm run eval -- --feed validation`. Do not edit by hand.
 
 Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stories verified by the agents, 258 checks. Read 5 simulated minutes at a time.
 
@@ -8,25 +8,25 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All items | 717 | 290 | 95.3% | 63.1% | 2.1% | 17.9% |
+| All items | 717 | 290 | 94.8% | 56.6% | 2.1% | 21.2% |
 
 ### By media type
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | audio | 11 | 11 | 100.0% | 54.5% | n/a | 0.0% |
-| forward | 101 | 83 | 98.4% | 72.3% | 5.6% | 17.8% |
-| image | 82 | 67 | 100.0% | 55.2% | 0.0% | 36.6% |
-| text | 487 | 105 | 90.9% | 76.2% | 2.1% | 11.5% |
+| forward | 101 | 83 | 98.2% | 66.3% | 5.6% | 23.8% |
+| image | 82 | 67 | 100.0% | 38.8% | 0.0% | 51.2% |
+| text | 487 | 105 | 90.6% | 73.3% | 2.1% | 12.7% |
 | video | 36 | 24 | n/a | 0.0% | 0.0% | 66.7% |
 
 ### By platform
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| chirp | 338 | 113 | 96.2% | 67.3% | 1.3% | 16.9% |
+| chirp | 338 | 113 | 95.7% | 59.3% | 1.3% | 20.7% |
 | reel | 140 | 43 | 92.3% | 27.9% | 1.0% | 25.7% |
-| relay | 239 | 134 | 95.0% | 70.9% | 4.8% | 14.6% |
+| relay | 239 | 134 | 94.4% | 63.4% | 4.8% | 19.2% |
 
 ### Recall by kind of fake
 
@@ -37,7 +37,7 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 | coordinated_burst | 57 | 57 | 100.0% | 100.0% | n/a | 0.0% |
 | cropped_overlaid_photo | 26 | 26 | n/a | 0.0% | n/a | 96.2% |
 | date_edited_notice | 23 | 23 | 100.0% | 100.0% | n/a | 0.0% |
-| edited_screenshot | 22 | 22 | 100.0% | 86.4% | n/a | 0.0% |
+| edited_screenshot | 22 | 22 | n/a | 0.0% | n/a | 90.9% |
 | fabricated_official_notice | 27 | 27 | 100.0% | 96.3% | n/a | 0.0% |
 | face_swap_video | 14 | 14 | n/a | 0.0% | n/a | 100.0% |
 | fake_expert_quote | 19 | 19 | n/a | 0.0% | n/a | 68.4% |
@@ -58,35 +58,35 @@ Judge weights: judge-feed-dev-2026-12-10. 717 items, 19 planted stories, 22 stor
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| none | 682 | 255 | 94.7% | 63.5% | 2.1% | 16.9% |
-| recompress | 19 | 19 | 100.0% | 52.6% | n/a | 47.4% |
-| resize+recompress | 16 | 16 | 100.0% | 68.8% | n/a | 25.0% |
+| none | 682 | 255 | 94.2% | 57.6% | 2.1% | 19.6% |
+| recompress | 19 | 19 | 100.0% | 42.1% | n/a | 57.9% |
+| resize+recompress | 16 | 16 | 100.0% | 56.3% | n/a | 43.8% |
 
 ### Seen vs unseen templates and generators
 
 | Group | Items | Fake or misleading | Precision | Recall | False alarms on real | Abstained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | no story | 260 | 0 | n/a | n/a | 0.0% | 12.3% |
-| seen | 457 | 290 | 95.3% | 63.1% | 5.4% | 21.0% |
+| seen | 457 | 290 | 94.8% | 56.6% | 5.4% | 26.3% |
 
 ## Confusion (items)
 
 | True \ called | Fake | Misleading | Needs a human | Looks real | Not in a verified story |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Fake | 143 | 0 | 87 | 1 | 19 |
+| Fake | 124 | 0 | 107 | 0 | 19 |
 | Misleading | 0 | 40 | 0 | 0 | 0 |
-| Real | 9 | 0 | 41 | 127 | 250 |
+| Real | 9 | 0 | 45 | 123 | 250 |
 
 ## Calibration
 
-Expected calibration error over 421 items in verified stories: 9.5%.
+Expected calibration error over 426 items in verified stories: 8.9%.
 
 | Probability | Items | Mean predicted | Actually fake or misleading |
 | --- | ---: | ---: | ---: |
 | 0.0–0.2 | 101 | 18.9% | 0.0% |
 | 0.2–0.4 | 0 | n/a | n/a |
 | 0.4–0.6 | 0 | n/a | n/a |
-| 0.6–0.8 | 184 | 67.8% | 77.7% |
+| 0.6–0.8 | 189 | 67.7% | 76.2% |
 | 0.8–1.0 | 136 | 91.4% | 93.4% |
 
 ## Stories
@@ -98,7 +98,7 @@ Expected calibration error over 421 items in verified stories: 9.5%.
 | VAL-S03 | outrage-market-demolition | fake | Fake | coordinated_campaign | 0.933 | 100.0% | 2 | yes |
 | VAL-S04 | fake-expert-quote | fake | Needs a human | unverified | 0.653 | 71.4% |  |  |
 | VAL-S05 | fabricated-notice-schools | fake | Fake | false_claim | 0.766 | 96.8% | 80 | no |
-| VAL-S06 | edited-screenshot-power | fake | Fake | manipulated_media | 0.674 | 92.3% | 35 | yes |
+| VAL-S06 | edited-screenshot-power | fake | Needs a human | unverified | 0.674 | 92.3% |  |  |
 | VAL-S07 | old-photo-flood | misleading | Misleading | missing_context | 0.888 | 100.0% | 6 | yes |
 | VAL-S08 | crop-overlay-boats | fake | Needs a human | unverified | 0.653 | 92.6% |  |  |
 | VAL-S09 | date-edited-notice | misleading | Misleading | missing_context | 0.93 | 100.0% | 24 | yes |
@@ -113,11 +113,11 @@ Expected calibration error over 421 items in verified stories: 9.5%.
 | VAL-S18 | real-compressed-regatta | real | Looks real | likely_authentic | 0.198 | 100.0% |  |  |
 | VAL-S19 | real-new-accounts-tree | real | Looks real | likely_authentic | 0.184 | 86.7% |  |  |
 
-Stories overall: precision 100.0%, recall 61.5%, false alarms on real stories 0.0%.
+Stories overall: precision 100.0%, recall 53.8%, false alarms on real stories 0.0%.
 
 ## Proactivity
 
-8 of 13 fake or misleading stories flagged; 7 of 13 before anyone reported them. Median 15 minutes from first post to flag.
+7 of 13 fake or misleading stories flagged; 6 of 13 before anyone reported them. Median 6 minutes from first post to flag.
 
 ## Triage
 
@@ -134,8 +134,8 @@ Top 5 of the queue: 5 of 5 fake or misleading. Top 10: 10 of 10.
 | 7 | N-011 | Flagged | 0.288 | 34 | 91% likely misleading; public services, urgent wording. | fake or misleading |
 | 8 | N-031 | Flagged | 0.273 | 30 | 30 posts reaching about 70k followers; 77% likely misleading. | fake or misleading |
 | 9 | N-046 | Needs a human | 0.264 | 25 | about a disaster; 25 posts reaching about 18k followers. | fake or misleading |
-| 10 | N-028 | Flagged | 0.254 | 24 | 24 posts reaching about 109k followers; 67% likely misleading. | fake or misleading |
-| 11 | N-033 | Needs a human | 0.238 | 16 | about an election; 16 posts reaching about 6k followers. | fake or misleading |
+| 10 | N-033 | Needs a human | 0.238 | 16 | about an election; 16 posts reaching about 6k followers. | fake or misleading |
+| 11 | N-028 | Needs a human | 0.201 | 24 | 24 posts reaching about 109k followers; public services. | fake or misleading |
 | 12 | N-040 | Needs a human | 0.154 | 3 | public services; 3 posts reaching about 3k followers. | real |
 | 13 | N-044 | Needs a human | 0.137 | 4 | public services; the checks disagree. | real |
 | 14 | N-050 | Needs a human | 0.123 | 14 | 14 posts reaching about 9k followers; the checks disagree. | fake or misleading |

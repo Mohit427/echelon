@@ -49,6 +49,44 @@ export async function videoDuration(file: Blob): Promise<number> {
   }
 }
 
+/**
+ * One frame: the opening one, before any zoom or pan has moved the picture, or a second in when the opening is
+ * blank (a fade-in). Null when the browser cannot read the video.
+ */
+export async function keyframe(file: Blob): Promise<Blob | null> {
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const take = (async () => {
+      v.preload = "auto";
+      v.muted = true;
+      v.playsInline = true;
+      v.src = url;
+      await once(v, "loadeddata");
+      const scale = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(v.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(v.videoHeight * scale));
+      const g = canvas.getContext("2d", { willReadFrequently: true })!;
+      for (const at of [0.1, 1]) {
+        v.currentTime = Math.min(at, v.duration / 2);
+        await once(v, "seeked");
+        g.drawImage(v, 0, 0, canvas.width, canvas.height);
+        if (!blank(g.getImageData(0, 0, canvas.width, canvas.height).data)) break;
+      }
+      return new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+    })();
+    return await Promise.race([take, new Promise<null>((r) => (timer = setTimeout(() => r(null), 10_000)))]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    v.removeAttribute("src");
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function readVideo(file: Blob, onFrame?: (done: number, total: number) => void): Promise<VideoRead> {
   const url = URL.createObjectURL(file);
   try {
@@ -112,4 +150,15 @@ async function audioWav(file: Blob, duration: number): Promise<Blob | null> {
   out.setUint32(40, n * 2, true);
   for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, mono[i])) * 0x7fff, true);
   return new Blob([out.buffer], { type: "audio/wav" });
+}
+
+/** Nearly one brightness all over. */
+function blank(rgba: Uint8ClampedArray): boolean {
+  let lo = 255;
+  let hi = 0;
+  for (let i = 1; i < rgba.length; i += 4 * 97) {
+    lo = Math.min(lo, rgba[i]);
+    hi = Math.max(hi, rgba[i]);
+  }
+  return hi - lo < 24;
 }

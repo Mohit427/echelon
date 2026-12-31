@@ -55,6 +55,8 @@ None yet. The seed feed is fully synthetic (`simulator/`). The AI-image detector
 
 | Item | Source | Licence |
 | --- | --- | --- |
+| Community Forensics frontier detector, Aug 2026 (`models/ai-image`), the second AI-image check on uploads | Hugging Face `Thermostatic/community-forensics-frontier-detector-2026-08`, fine-tuned from `OwensLab/commfor-model-384` | MIT |
+| onnxruntime-node (runs that model on the server) | npm `onnxruntime-node` | MIT |
 | exifr (image metadata on uploads) | npm `exifr` | MIT |
 | idb-keyval (uploads kept in IndexedDB) | npm `idb-keyval` | Apache-2.0 |
 | Fact-check archive (12 articles, `simulator/factchecks.ts`) | Written for this project; the "Velmora Fact Desk" is fictional | Project's own |
