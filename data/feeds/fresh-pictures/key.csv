@@ -1,0 +1,40 @@
+id,truth,story
+K12,real,old slope photo
+K01,real,exam notice
+K02,real,exam notice
+K05,real,eye camp moved by the hospital
+K03,fake,exam date edited in the notice
+K04,fake,exam date edited in the notice
+K06,real,eye camp moved by the hospital
+K07,real,eye camp moved by the hospital
+K08,fake,parcel phishing picture
+K09,real,lift repair picture
+K16,real,substation photo
+K21,real,footbridge photo
+K10,fake,invented mayor quote card
+K11,fake,invented mayor quote card
+K19,real,jetty photo and clip
+K13,fake,old slope photo as today's disaster
+K14,fake,old slope photo as today's disaster
+K15,fake,old slope photo as today's disaster
+K17,fake,substation photo stamped
+K18,fake,substation photo stamped
+K20,real,jetty photo and clip
+K22,fake,footbridge clip stamped
+K25,real,tram accident
+K23,fake,toll inflated
+K24,fake,toll inflated
+K26,real,tram accident
+K27,fake,false dengue cure
+K28,fake,false dengue cure
+K29,fake,Hindi kidnapping rumour
+K30,fake,Hindi kidnapping rumour
+K31,fake,tap water rumour denied
+K32,fake,tap water rumour denied
+K34,real,police scam warning
+K35,real,fallen tree
+K36,real,power cut
+K37,real,power cut
+K38,real,chatter
+K39,real,chatter
+K33,real,tap water denial
