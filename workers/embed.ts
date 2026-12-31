@@ -1,7 +1,8 @@
 /**
  * The meaning model for uploads: the same multilingual-e5-small the seed feed was
  * embedded with, so an upload's vector lives in the same space as every story.
- * Loaded lazily, only when someone uploads text, and cached by the browser after.
+ * Loaded lazily, only when someone uploads text, and cached by the browser after: from the
+ * app's own copy when it has one (offline), otherwise from Hugging Face.
  */
 import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
@@ -18,10 +19,25 @@ export interface ModelProgress {
   totalMB: number;
 }
 
+/** Whether this server carries the model under /models/ (a laptop set up for offline use; not the live site). */
+async function bundled(): Promise<boolean> {
+  try {
+    const r = await fetch(`/models/${EMBED_MODEL}/config.json`, { method: "HEAD" });
+    return r.ok && !/text\/html/.test(r.headers.get("content-type") ?? "");
+  } catch {
+    return false;
+  }
+}
+
 function load(onProgress: (p: ModelProgress) => void) {
   loading ??= (async () => {
     const { pipeline, env } = await import("@huggingface/transformers");
-    env.allowLocalModels = false;
+    // A copy inside the app (scripts/bundle-model.ts) works with no internet; without one, Hugging Face serves it.
+    const local = await bundled();
+    env.allowLocalModels = local;
+    env.localModelPath = "/models/";
+    // The runtime's engine too, or it would be fetched from a CDN.
+    if (local && env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = "/models/ort/";
     const files = new Map<string, { loaded: number; total: number }>();
     const p = await pipeline("feature-extraction", EMBED_MODEL, {
       dtype: "q8",

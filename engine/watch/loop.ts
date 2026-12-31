@@ -113,6 +113,8 @@ export interface TickResult {
 
 export class WatchLoop {
   private seen = new Set<string>();
+  /** Items handed to the sink and not yet done with: seen only once the sink returns. */
+  private pending = new Set<string>();
   private deep = new Set<string>();
   private cursor: string | null = null;
   private cov = emptyCoverage();
@@ -153,17 +155,28 @@ export class WatchLoop {
     const r = await this.source.read(this.cursor, this.opts.maxPerRead ?? 500);
     const fresh: FeedItem[] = [];
     for (const it of r.items) {
-      if (this.seen.has(it.id)) {
+      if (this.seen.has(it.id) || this.pending.has(it.id)) {
         this.cov.duplicates++;
         continue;
       }
-      this.seen.add(it.id);
+      this.pending.add(it.id);
       fresh.push(it);
     }
     const newest = fresh.reduce((m, it) => Math.max(m, Date.parse(it.t)), this.cov.feedNow ?? -Infinity);
     const feedNow = r.now ?? (Number.isFinite(newest) ? newest : Date.now());
     if (fresh.length) {
-      const out = await this.sink(fresh, feedNow);
+      let out: SinkResult;
+      try {
+        out = await this.sink(fresh, feedNow);
+      } catch (e) {
+        // Not seen, and the cursor stays put: the next read hands the same items over again.
+        for (const it of fresh) this.pending.delete(it.id);
+        throw e;
+      }
+      for (const it of fresh) {
+        this.pending.delete(it.id);
+        this.seen.add(it.id);
+      }
       this.cov.screened += out.screened.length;
       for (const it of fresh) {
         this.cov.seen++;
@@ -214,7 +227,7 @@ export class WatchLoop {
 
   /** The host says these items were in a story the agents verified. Counted once per item. */
   markDeepChecked(ids: string[]) {
-    const fresh = ids.filter((id) => this.seen.has(id) && !this.deep.has(id));
+    const fresh = ids.filter((id) => (this.seen.has(id) || this.pending.has(id)) && !this.deep.has(id));
     for (const id of fresh) this.deep.add(id);
     this.cov.deepChecked = this.deep.size;
   }

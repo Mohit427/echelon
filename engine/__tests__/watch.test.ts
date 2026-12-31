@@ -105,6 +105,35 @@ describe("watch loop", () => {
     expect(loop.running).toBe(false);
   });
 
+  it("loses nothing when processing a batch fails: the same items come again on the next read", async () => {
+    const items = Array.from({ length: 4 }, (_, i) => item(i, i));
+    let fail = true;
+    const got: string[] = [];
+    const loop = new WatchLoop(listSource("list", items), (b) => {
+      if (fail) {
+        fail = false;
+        throw new Error("checker crashed");
+      }
+      got.push(...b.map((x) => x.id));
+      return { screened: b.map((x) => x.id) };
+    });
+    await expect(loop.tick()).rejects.toThrow("checker crashed");
+    expect(loop.coverage()).toMatchObject({ seen: 0, duplicates: 0 });
+    await loop.tick();
+    expect(got).toEqual(["I-0", "I-1", "I-2", "I-3"]);
+    expect(loop.coverage()).toMatchObject({ seen: 4, screened: 4, duplicates: 0 });
+  });
+
+  it("counts items the sink marks as deep-checked while it is still processing them", async () => {
+    let loop!: WatchLoop;
+    loop = new WatchLoop(listSource("list", [item(1, 0), item(2, 1)]), (b) => {
+      loop.markDeepChecked(b.map((x) => x.id));
+      return { screened: b.map((x) => x.id) };
+    });
+    await loop.tick();
+    expect(summarizeCoverage(loop.coverage()).deepShare).toBe(1);
+  });
+
   it("counts deep checks once per item and keeps the earliest flag per story", async () => {
     const loop = new WatchLoop(listSource("list", [item(1, 0), item(2, 10), item(3, 20)]), (b) => ({ screened: b.map((x) => x.id) }));
     await loop.tick();

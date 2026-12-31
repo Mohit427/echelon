@@ -1,7 +1,7 @@
 {
  "feed": "dev",
  "world": "marrowick",
- "generatedAt": "2026-12-11T02:09:43.552Z",
+ "generatedAt": "2026-12-25T06:44:08.204Z",
  "judgeWeights": "judge-feed-dev-2026-12-10",
  "setup": {
   "stepMinutes": 5,
@@ -21,14 +21,14 @@
    "items": 700,
    "positives": 282,
    "real": 418,
-   "flagged": 204,
-   "truePositives": 204,
+   "flagged": 193,
+   "truePositives": 193,
    "falsePositives": 0,
-   "abstained": 96,
+   "abstained": 116,
    "precision": 1,
-   "recall": 0.723404255319149,
+   "recall": 0.6843971631205674,
    "falseAlarmRate": 0,
-   "abstainRate": 0.13714285714285715
+   "abstainRate": 0.1657142857142857
   },
   "perMediaType": {
    "audio": {
@@ -74,27 +74,27 @@
     "items": 478,
     "positives": 112,
     "real": 366,
-    "flagged": 79,
-    "truePositives": 79,
+    "flagged": 78,
+    "truePositives": 78,
     "falsePositives": 0,
-    "abstained": 61,
+    "abstained": 67,
     "precision": 1,
-    "recall": 0.7053571428571429,
+    "recall": 0.6964285714285714,
     "falseAlarmRate": 0,
-    "abstainRate": 0.12761506276150628
+    "abstainRate": 0.1401673640167364
    },
    "video": {
     "items": 36,
     "positives": 26,
     "real": 10,
-    "flagged": 10,
-    "truePositives": 10,
+    "flagged": 0,
+    "truePositives": 0,
     "falsePositives": 0,
-    "abstained": 12,
-    "precision": 1,
-    "recall": 0.38461538461538464,
+    "abstained": 26,
+    "precision": null,
+    "recall": 0,
     "falseAlarmRate": 0,
-    "abstainRate": 0.3333333333333333
+    "abstainRate": 0.7222222222222222
    }
   },
   "perPlatform": {
@@ -102,27 +102,27 @@
     "items": 331,
     "positives": 108,
     "real": 223,
-    "flagged": 76,
-    "truePositives": 76,
+    "flagged": 73,
+    "truePositives": 73,
     "falsePositives": 0,
-    "abstained": 51,
+    "abstained": 59,
     "precision": 1,
-    "recall": 0.7037037037037037,
+    "recall": 0.6759259259259259,
     "falseAlarmRate": 0,
-    "abstainRate": 0.1540785498489426
+    "abstainRate": 0.1782477341389728
    },
    "reel": {
     "items": 120,
     "positives": 45,
     "real": 75,
-    "flagged": 30,
-    "truePositives": 30,
+    "flagged": 22,
+    "truePositives": 22,
     "falsePositives": 0,
-    "abstained": 18,
+    "abstained": 29,
     "precision": 1,
-    "recall": 0.6666666666666666,
+    "recall": 0.4888888888888889,
     "falseAlarmRate": 0,
-    "abstainRate": 0.15
+    "abstainRate": 0.24166666666666667
    },
    "relay": {
     "items": 249,
@@ -131,11 +131,11 @@
     "flagged": 98,
     "truePositives": 98,
     "falsePositives": 0,
-    "abstained": 27,
+    "abstained": 28,
     "precision": 1,
     "recall": 0.7596899224806202,
     "falseAlarmRate": 0,
-    "abstainRate": 0.10843373493975904
+    "abstainRate": 0.11244979919678715
    }
   },
   "recallPerFakeType": {
@@ -260,14 +260,14 @@
     "items": 16,
     "positives": 16,
     "real": 0,
-    "flagged": 11,
-    "truePositives": 11,
+    "flagged": 0,
+    "truePositives": 0,
     "falsePositives": 0,
-    "abstained": 0,
-    "precision": 1,
-    "recall": 0.6875,
+    "abstained": 15,
+    "precision": null,
+    "recall": 0,
     "falseAlarmRate": null,
-    "abstainRate": 0
+    "abstainRate": 0.9375
    },
    "manufactured_outrage": {
     "items": 27,
@@ -355,14 +355,14 @@
     "items": 664,
     "positives": 246,
     "real": 418,
-    "flagged": 175,
-    "truePositives": 175,
+    "flagged": 164,
+    "truePositives": 164,
     "falsePositives": 0,
-    "abstained": 89,
+    "abstained": 109,
     "precision": 1,
-    "recall": 0.7113821138211383,
+    "recall": 0.6666666666666666,
     "falseAlarmRate": 0,
-    "abstainRate": 0.13403614457831325
+    "abstainRate": 0.16415662650602408
    },
    "recompress": {
     "items": 14,
@@ -409,36 +409,36 @@
     "items": 440,
     "positives": 282,
     "real": 158,
-    "flagged": 204,
-    "truePositives": 204,
+    "flagged": 193,
+    "truePositives": 193,
     "falsePositives": 0,
-    "abstained": 60,
+    "abstained": 80,
     "precision": 1,
-    "recall": 0.723404255319149,
+    "recall": 0.6843971631205674,
     "falseAlarmRate": 0,
-    "abstainRate": 0.13636363636363635
+    "abstainRate": 0.18181818181818182
    }
   },
   "placeholders": {
    "items": 43,
    "positives": 43,
    "real": 0,
-   "flagged": 23,
-   "truePositives": 23,
+   "flagged": 13,
+   "truePositives": 13,
    "falsePositives": 0,
-   "abstained": 16,
+   "abstained": 30,
    "precision": 1,
-   "recall": 0.5348837209302325,
+   "recall": 0.3023255813953488,
    "falseAlarmRate": null,
-   "abstainRate": 0.37209302325581395
+   "abstainRate": 0.6976744186046512
   }
  },
  "confusion": {
   "fake": {
-   "fake": 184,
+   "fake": 173,
    "misleading": 0,
-   "needs_human": 53,
-   "looks_real": 4,
+   "needs_human": 68,
+   "looks_real": 0,
    "unchecked": 1
   },
   "misleading": {
@@ -451,14 +451,14 @@
   "looks_real": {
    "fake": 0,
    "misleading": 0,
-   "needs_human": 43,
-   "looks_real": 132,
+   "needs_human": 48,
+   "looks_real": 127,
    "unchecked": 243
   }
  },
  "calibration": {
-  "ece": 0.0641478448414054,
-  "n": 423,
+  "ece": 0.05719025781968656,
+  "n": 432,
   "table": [
    {
     "from": 0,
@@ -484,9 +484,9 @@
    {
     "from": 0.6,
     "to": 0.8,
-    "n": 147,
-    "meanP": 0.690102268379874,
-    "observed": 0.7074829931972789
+    "n": 156,
+    "meanP": 0.6931193561432605,
+    "observed": 0.6923076923076923
    },
    {
     "from": 0.8,
@@ -502,20 +502,20 @@
    "items": 19,
    "positives": 13,
    "real": 6,
-   "flagged": 9,
-   "truePositives": 9,
+   "flagged": 8,
+   "truePositives": 8,
    "falsePositives": 0,
-   "abstained": 3,
+   "abstained": 4,
    "precision": 1,
-   "recall": 0.6923076923076923,
+   "recall": 0.6153846153846154,
    "falseAlarmRate": 0,
-   "abstainRate": 0.15789473684210525
+   "abstainRate": 0.21052631578947367
   },
   "confusion": {
    "fake": {
-    "fake": 8,
+    "fake": 7,
     "misleading": 0,
-    "needs_human": 3,
+    "needs_human": 4,
     "looks_real": 0,
     "unchecked": 0
    },
@@ -712,8 +712,8 @@
     "call": "fake",
     "kind": "manipulated_media",
     "p": 0.867,
-    "flaggedAt": "2026-12-14T04:45:00.000Z",
-    "minutesToFlag": 22,
+    "flaggedAt": "2026-12-14T04:50:00.000Z",
+    "minutesToFlag": 27,
     "reportedAt": "2026-12-14T05:17:00.000Z",
     "flaggedBeforeReport": true,
     "signals": [
@@ -975,13 +975,13 @@
     "items": 16,
     "engineStory": "N-035",
     "gathered": 0.9375,
-    "call": "fake",
-    "kind": "false_claim",
+    "call": "needs_human",
+    "kind": "unverified",
     "p": 0.742,
-    "flaggedAt": "2026-12-14T04:40:00.000Z",
-    "minutesToFlag": 93,
+    "flaggedAt": null,
+    "minutesToFlag": null,
     "reportedAt": "2026-12-14T03:35:00.000Z",
-    "flaggedBeforeReport": false,
+    "flaggedBeforeReport": null,
     "signals": [
      "claim_check/contradiction → false 0.66"
     ],
@@ -1203,10 +1203,10 @@
  },
  "proactivity": {
   "fakeStories": 13,
-  "flagged": 9,
+  "flagged": 8,
   "flaggedBeforeReport": 7,
   "withReportTime": 13,
-  "medianMinutesToFlag": 26
+  "medianMinutesToFlag": 26.5
  },
  "triage": {
   "queue": [
@@ -1270,22 +1270,6 @@
      "reach": 0.7532652928851012,
      "growth": 0,
      "confidence": 0.8086094594024013,
-     "newStory": true
-    },
-    "truth": "fake or misleading"
-   },
-   {
-    "storyId": "N-035",
-    "lane": "flagged",
-    "priority": 0.354,
-    "harm": "elections",
-    "posts": 20,
-    "why": "about an election; 74% likely misleading.",
-    "factors": {
-     "harm": 1,
-     "reach": 0.6828299157611307,
-     "growth": 0,
-     "confidence": 0.7423984562785724,
      "newStory": true
     },
     "truth": "fake or misleading"
@@ -1366,6 +1350,22 @@
      "reach": 0.7837341141356843,
      "growth": 0,
      "confidence": 0.76577388775096,
+     "newStory": true
+    },
+    "truth": "fake or misleading"
+   },
+   {
+    "storyId": "N-035",
+    "lane": "needs_human",
+    "priority": 0.255,
+    "harm": "elections",
+    "posts": 20,
+    "why": "about an election; 20 posts reaching about 12k followers.",
+    "factors": {
+     "harm": 1,
+     "reach": 0.6828299157611307,
+     "growth": 0,
+     "confidence": 0.5,
      "newStory": true
     },
     "truth": "fake or misleading"

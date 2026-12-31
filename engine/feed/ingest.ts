@@ -34,6 +34,9 @@ export interface Ingested {
 const accountId = (item: FeedItem) => `acct:${item.platform}:${item.author.handle.toLowerCase()}`;
 
 /** The engine's view of a feed item. Media without readable bytes is listed but has no fingerprint. */
+/** Set in an item's extra by the adapter when the feed gave it no time. */
+export const TIME_FROM = "_timeFrom";
+
 export function toPost(item: FeedItem, images: ImageFeature[], knownIds: (id: string) => boolean): Post {
   const parent = item.replyTo && knownIds(item.replyTo) ? item.replyTo : null;
   return {
@@ -57,6 +60,7 @@ export function toPost(item: FeedItem, images: ImageFeature[], knownIds: (id: st
     parentId: parent,
     relation: item.type === "forward" ? "forward" : parent ? "reply" : "none",
     forwardCount: item.forwardCount ?? 0,
+    ...(item.extra[TIME_FROM] === "arrival order" ? { timeFromOrder: true } : {}),
   };
 }
 

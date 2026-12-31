@@ -44,6 +44,8 @@ export const Post = z.object({
   forwardCount: z.number().int().nonnegative(),
   /** True for items a judge uploaded in their own browser. */
   fromJudge: z.boolean().optional(),
+  /** True when the feed gave no time for it and createdAt only keeps the order it arrived in. */
+  timeFromOrder: z.boolean().optional(),
 });
 export type Post = z.infer<typeof Post>;
 

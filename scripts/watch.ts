@@ -15,18 +15,24 @@
  *   --fresh                ignore any saved cursor
  *   --min-story <n>        posts a cluster needs before the agents verify it (default 3)
  *   --no-model             skip the meaning model (fingerprints and names only)
+ *   --archive <file>       the feed's photo archive (default: archive.json in the feed's folder, else none)
+ *   --factchecks <file>    the feed's fact desk (default: factchecks.json in the feed's folder, else none)
+ *   --tools auto|live|none the tool service: auto uses it when it answers (default auto)
+ *   --weights feed|seed    the judge (default feed: weights trained on the dev feed)
+ *
+ * Stories are checked exactly as scripts/eval.ts checks them (scripts/lib/pipeline.ts), so a new feed
+ * gets the same agents, judge and context the published numbers come from.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { adaptFeed, readMediaFolder, guessMapping } from "../engine/feed/adapter";
 import type { FeedMapping } from "../engine/feed/schema";
 import { ingestItems } from "../engine/feed/ingest";
-import { buildJourney } from "../engine/lineage/journey";
-import { verifyStory } from "../engine/router/router";
+import type { VerificationResult } from "../engine/router/router";
 import { WatchLoop, summarizeCoverage, type WatchSource } from "../engine/watch/loop";
 import { fileStateStore, fileTailSource, folderSource } from "../engine/watch/node";
 import { httpSource } from "../engine/watch/sources";
-import { emptyEngine, nodeTools, ROOT } from "./lib/pipeline";
+import { emptyEngine, feedContext, feedSink, feedWeights, finalChecks, nodeTools, ROOT, toolsFor } from "./lib/pipeline";
 
 const args = process.argv.slice(2);
 const opt = (k: string) => {
@@ -69,8 +75,11 @@ async function main() {
   // ── Tools and an engine with no seed: the same pipeline the eval harness scores ──
   const tools = await nodeTools({ model: !flag("no-model"), mediaBase: isDir ? feed : isUrl ? ROOT : path.dirname(path.resolve(feed)) });
   const engine = emptyEngine();
-  const archive = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/hash-index.json"), "utf8"));
-  const factChecks = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/factchecks.json"), "utf8")).records;
+  const dir = isUrl ? null : isDir ? feed : path.dirname(path.resolve(feed));
+  const tl = await toolsFor(opt("tools") ?? "auto", "", dir ?? ROOT);
+  // Account ages are measured from the feed's first item, set when the first batch arrives.
+  const ctx = feedContext(engine, { dir, archive: opt("archive"), factChecks: opt("factchecks"), simStart: NaN, tools: tl.client, namespace: path.basename(feed), embed: tools.embed, weights: feedWeights(opt("weights") === "seed" ? "seed" : "feed") });
+  console.log(`Judge ${ctx.weights!.version} · tools ${tl.mode} · archive ${ctx.sources.archive ? path.relative(ROOT, ctx.sources.archive) : "none"} · fact desk ${ctx.sources.factChecks ? path.relative(ROOT, ctx.sources.factChecks) : "none"}`);
 
   // Items read so far, one per line, so a restart rebuilds the engine's memory before it resumes the cursor.
   const statePath = opt("state") ?? path.join(ROOT, "data/.cache/watch-state.json");
@@ -80,32 +89,28 @@ async function main() {
   const source: WatchSource = isUrl ? httpSource("http", feed, { mapping }) : isDir ? folderSource(feed, { mapping }) : fileTailSource(feed, { mapping });
   const store = fileStateStore(statePath);
   const verdictOf = new Map<string, string>();
-  let firstT = Infinity;
+
+  // What the watcher does with each story check: say when its call changes, count it, record its first flag.
+  const onCheck = (id: string, feedNow: number, r: VerificationResult) => {
+    const st = engine.clusterer.narratives.get(id)!;
+    const s = engine.summary(st);
+    loop.markDeepChecked(st.members.map((m) => m.post.id));
+    const v = r.verdict;
+    const line = `${v.abstained ? "Needs a human" : v.label} (${Math.round(v.probability * 100)}%)`;
+    if (verdictOf.get(id) !== line) console.log(`  ▸ ${id} · ${s.size} posts · ${line} · “${s.claim.slice(0, 70)}”`);
+    verdictOf.set(id, line);
+    if (!v.abstained && v.label !== "likely_authentic") loop.recordFlag({ storyId: id, firstPostT: s.firstSeen, flaggedT: feedNow, reportedT: null, label: v.label });
+  };
+  const sink = feedSink(engine, tools, ctx, { minStory, onNotes: (r) => r.notes.forEach((n) => console.log(`  · ${r.item.id}: ${n}`)), onCheck });
 
   const loop = new WatchLoop(
     source,
     async (items, feedNow) => {
-      const res = await ingestItems(engine, items, tools);
+      if (Number.isNaN(ctx.simStart)) ctx.simStart = Math.min(...items.map((i) => Date.parse(i.t)));
+      const out = await sink(items, feedNow);
+      // Logged only once placed, so a restart never restores an item that was not.
       fs.appendFileSync(logPath, items.map((i) => JSON.stringify(i)).join("\n") + "\n");
-      for (const r of res) for (const n of r.notes) console.log(`  · ${r.item.id}: ${n}`);
-      // Every story these items touched is verified again, as a whole.
-      const touched = new Set(res.map((r) => engine.clusterer.resolve(r.assignment.narrativeId)));
-      for (const id of touched) {
-        const st = engine.clusterer.narratives.get(id)!;
-        const s = engine.summary(st);
-        if (s.size < minStory || s.entities.length === 0) continue;
-        const lineage = engine.lineage(id)!;
-        const journey = buildJourney(lineage, st.members.map((m) => m.post));
-        firstT = Math.min(firstT, s.firstSeen);
-        const r = await verifyStory({ storyId: id, posts: st.members, journey, accounts: engine.accounts, simStart: firstT, archive, factChecks });
-        loop.markDeepChecked(st.members.map((m) => m.post.id));
-        const v = r.verdict;
-        const line = `${v.abstained ? "Needs a human" : v.label} (${Math.round(v.probability * 100)}%)`;
-        if (verdictOf.get(id) !== line) console.log(`  ▸ ${id} · ${s.size} posts · ${line} · “${s.claim.slice(0, 70)}”`);
-        verdictOf.set(id, line);
-        if (!v.abstained && v.label !== "likely_authentic") loop.recordFlag({ storyId: id, firstPostT: s.firstSeen, flaggedT: feedNow, reportedT: null, label: v.label });
-      }
-      return { screened: res.map((r) => r.post.id) };
+      return out;
     },
     {
       store,
@@ -120,6 +125,7 @@ async function main() {
   if (!flag("fresh") && (await loop.restore())) {
     // Rebuild memory from the items already read: placed into stories again, not checked again.
     const old = fs.existsSync(logPath) ? fs.readFileSync(logPath, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+    if (old.length) ctx.simStart = Math.min(...old.map((i: { t: string }) => Date.parse(i.t)));
     await ingestItems(engine, old, tools);
     console.log(`Resuming ${source.name} from its saved cursor (${loop.coverage().seen} items already read, ${old.length} restored into memory).`);
   }
@@ -137,6 +143,9 @@ async function main() {
       const r = await loop.tick();
       if (r.done || (r.fresh === 0 && r.backlog === 0)) break;
     }
+    // One last check of every story as it stands, as the eval does, so both report the same calls.
+    await finalChecks(engine, ctx, minStory, loop.coverage().feedNow ?? Date.now(), onCheck);
+    tools.flush();
     const c = summarizeCoverage(loop.coverage());
     console.log(`\nDone: ${c.seen} items, ${Math.round(c.screenedShare * 100)}% screened, ${Math.round(c.deepShare * 100)}% in verified stories, ${c.flagged} stories flagged.`);
   }

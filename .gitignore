@@ -70,3 +70,5 @@ heldout.tgz
 /services/tools/.venv/
 /services/tools/.models/
 /services/tools/__pycache__/
+# The bundled meaning model (scripts/bundle-model.ts): over GitHub's file limit; the live site downloads it.
+/public/models/

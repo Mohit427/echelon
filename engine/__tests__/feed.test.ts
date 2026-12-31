@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { adaptFeed, applyMapping, flatten, guessMapping, readMediaFolder, readRecords } from "../feed/adapter";
+import { adaptFeed, applyMapping, flatten, guessMapping, parseTime, readMediaFolder, readRecords } from "../feed/adapter";
+import { toPost } from "../feed/ingest";
 import { FeedItem } from "../feed/schema";
 import { parseCsv } from "../feed/csv";
 import { ROOT } from "../../scripts/lib/load";
@@ -64,10 +65,12 @@ describe("feed adapter: three feeds in different shapes", () => {
     expect(records).toHaveLength(sidecarRows + 1); // one image is not in the sidecar
     const guess = guessMapping(records, "reel-folder");
     expect(guess.mapping.fields).toMatchObject({ media: "filename", author: "uploader", t: "uploaded", text: "caption", authorCreated: "channel_created" });
-    // The unlisted file has no time of its own; the person maps or skips it, and it is reported, not lost.
+    // The unlisted file has no time of its own: it is kept, in the order it arrived, and says so.
     const { items, skipped } = applyMapping(records, guess.mapping, { mediaBase: "fixtures/feeds/reel-folder" });
-    expect(items.length + skipped.length).toBe(mediaFiles);
-    expect(skipped).toEqual([{ index: sidecarRows, reason: `"" is not a time` }]);
+    expect(items).toHaveLength(mediaFiles);
+    expect(skipped).toEqual([]);
+    expect(items[sidecarRows]).toMatchObject({ extra: { _timeFrom: "arrival order" } });
+    expect(Date.parse(items[sidecarRows].t)).toBe(Date.parse(items[sidecarRows - 1].t) + 60_000);
     expect(items.filter((i) => i.type === "video")).toHaveLength(3);
     expect(items.every((i) => i.platform === "reel")).toBe(true);
     expect(items[0].media[0].src).toBe("fixtures/feeds/reel-folder/jetty-walkthrough.mp4");
@@ -92,12 +95,63 @@ describe("feed adapter details", () => {
   it("flattens lists of objects into lists", () => {
     expect(flatten({ a: { b: [{ u: "x.jpg" }, { u: "y.jpg" }] } })).toEqual({ "a.b[].u": ["x.jpg", "y.jpg"] });
   });
-  it("skips items with no time, or no words and no media, and says why", () => {
+  it("keeps an item whose time it cannot read, in the order it arrived, and skips one with no words and no media", () => {
     const { items, skipped } = adaptFeed("time,text,user\n2026-12-11T08:00:00Z,hello there Velmora,a\nsoon,hi there friends,b\n2026-12-11T08:01:00Z,,c\n", "x.csv");
-    expect(items).toHaveLength(1);
-    expect(skipped).toEqual([
-      { index: 1, reason: '"soon" is not a time' },
-      { index: 2, reason: "no words and no media" },
-    ]);
+    expect(items).toHaveLength(2);
+    expect(items[1]).toMatchObject({ t: "2026-12-11T08:01:00.000Z", extra: { _timeFrom: "arrival order", "time (unreadable)": "soon" } });
+    expect(skipped).toEqual([{ index: 2, reason: "no words and no media" }]);
+  });
+});
+
+describe("feed adapter: the time and list shapes real exports use", () => {
+  const BASE = "2026-12-25T00:00:00.000Z";
+  const withBase = (src: string, name: string) => {
+    const { guess } = adaptFeed(src, name);
+    return { guess, ...applyMapping(readRecords(src, name).records, { ...guess.mapping, time: { kind: "absolute", ...guess.mapping.time, base: BASE } }) };
+  };
+
+  it("reads day-first dates like 25/12/2026 14:30, and month-first ones when the feed shows it", () => {
+    const dmy = adaptFeed("date,message,sender\n25/12/2026 14:30,Velmora bridge closed say police,a\n03/01/2027 9:05 pm,Velmora bridge open again,b\n", "g.csv");
+    expect(dmy.items.map((i) => i.t)).toEqual(["2026-12-25T14:30:00.000Z", "2027-01-03T21:05:00.000Z"]);
+    expect(dmy.guess.mapping.time).toEqual({ kind: "absolute", dateOrder: "dmy" });
+    const mdy = adaptFeed("date,message,sender\n12/25/2026 14:30,Velmora bridge closed say police,a\n01/03/2027 09:05,Velmora bridge open again,b\n", "g.csv");
+    expect(mdy.items.map((i) => i.t)).toEqual(["2026-12-25T14:30:00.000Z", "2027-01-03T09:05:00.000Z"]);
+    expect(parseTime("31/02/2026 10:00")).toBeNull();
+    expect(parseTime("25/12/2026 14:30 +05:30")).toBe(Date.parse("2026-12-25T09:00:00Z"));
+  });
+
+  it("reads clock-only times on the feed's day, running on past midnight", () => {
+    const r = withBase("time,text,user\n23:58,Velmora market fire rumour spreads,a\n11:59 PM,Velmora market fire is old news,b\n00:03,Velmora market fire denied,c\n", "c.csv");
+    expect(r.guess.mapping.time).toEqual({ kind: "clock" });
+    expect(r.items.map((i) => i.t)).toEqual(["2026-12-25T23:58:00.000Z", "2026-12-25T23:59:00.000Z", "2026-12-26T00:03:00.000Z"]);
+  });
+
+  it("reads offsets in seconds from the feed's start", () => {
+    const r = withBase(JSON.stringify([{ offset: 0, text: "Velmora flood photo shared widely" }, { offset: 90, text: "Velmora flood photo is from 2019" }, { offset: 3600, text: "Velmora flood photo debunked" }]), "o.json");
+    expect(r.guess.mapping.fields.t).toBe("offset");
+    expect(r.guess.mapping.time).toEqual({ kind: "offset", unit: "s" });
+    expect(r.items.map((i) => i.t)).toEqual(["2026-12-25T00:00:00.000Z", "2026-12-25T00:01:30.000Z", "2026-12-25T01:00:00.000Z"]);
+  });
+
+  it("reads every list when the feed keeps one list per app, and takes the app from the list's name", () => {
+    const doc = {
+      exported: "2026-12-25",
+      chirp: [{ id: "c1", text: "Velmora Metro stopped near Lantern Market", time: "2026-12-25T08:00:00Z", user: "a" }],
+      relay: [
+        { id: "r1", text: "Forwarded: Velmora Metro stopped, stay home", time: "2026-12-25T08:02:00Z", user: "b" },
+        { id: "r2", text: "Forwarded again: Velmora Metro stopped", time: "2026-12-25T08:03:00Z", user: "c" },
+      ],
+      reel: [{ id: "v1", text: "Video of the Velmora Metro platform", time: "2026-12-25T08:05:00Z", user: "d" }],
+    };
+    const r = adaptFeed(JSON.stringify(doc), "apps.json");
+    expect(r.items.map((i) => [i.id, i.platform])).toEqual([["c1", "chirp"], ["r1", "relay"], ["r2", "relay"], ["v1", "reel"]]);
+  });
+
+  it("keeps every item of a feed with no times at all, in arrival order, and marks them so timing is not read", () => {
+    const r = withBase(JSON.stringify([{ text: "Velmora water supply poisoned, do not drink" }, { text: "Velmora water supply is safe say officials" }, { text: "Velmora water rumour again" }]), "n.json");
+    expect(r.items).toHaveLength(3);
+    expect(r.items.map((i) => i.t)).toEqual(["2026-12-25T00:00:00.000Z", "2026-12-25T00:01:00.000Z", "2026-12-25T00:02:00.000Z"]);
+    expect(r.items.every((i) => i.extra._timeFrom === "arrival order")).toBe(true);
+    expect(toPost(r.items[0], [], () => false).timeFromOrder).toBe(true);
   });
 });

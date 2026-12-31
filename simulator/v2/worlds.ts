@@ -106,4 +106,41 @@ export const WORLDS: Record<string, WorldSpec> = {
     ],
     elsewhere: ["Westmarch, 500 km away", "the Brenning valley, 300 km away", "Calder Point, 700 km away"],
   },
+  // The tuning feed's city: used only to choose thresholds (the abstain band), never reported.
+  orrindale: {
+    id: "orrindale",
+    city: { en: "Orrindale", hi: "ओरिनडेल" },
+    places: [
+      { en: "Tansy Quay", hi: "टैन्ज़ी क्वे" },
+      { en: "Corvid Row", hi: "कॉर्विड रो" },
+      { en: "Bellhollow", hi: "बेलहॉलो" },
+      { en: "Mossgate Flats", hi: "मॉसगेट फ्लैट्स" },
+      { en: "Cinder Hill", hi: "सिंडर हिल" },
+      { en: "Ferrous Lane", hi: "फेरस लेन" },
+      { en: "Wickstone Ghat", hi: "विकस्टोन घाट" },
+    ],
+    org: {
+      water: { en: "Orrindale Water Board", hi: "ओरिनडेल जल बोर्ड", handle: "OrrindaleWater" },
+      power: { en: "Northgale Power", hi: "नॉर्थगेल पावर", handle: "NorthgalePower" },
+      council: { en: "Orrindale Municipal Council", hi: "ओरिनडेल नगर निगम", handle: "OrrindaleCouncil" },
+      hospital: { en: "St Avenel Hospital", hi: "सेंट एवेनल अस्पताल", handle: "StAvenelHospital" },
+      transit: { en: "Orrindale Metro", hi: "ओरिनडेल मेट्रो", handle: "OrrindaleMetro" },
+      port: { en: "Orrindale Port Office", hi: "ओरिनडेल पोर्ट ऑफिस", handle: "OrrindalePort" },
+      pharma: { en: "Fernwick Pharma", hi: "फर्नविक फार्मा" },
+      schools: { en: "Orrindale School Board", hi: "ओरिनडेल स्कूल बोर्ड", handle: "OrrindaleSchools" },
+    },
+    events: [
+      { en: "Orrindale Boat Festival", hi: "ओरिनडेल नौका उत्सव" },
+      { en: "Cinder Hill Book Fair", hi: "सिंडर हिल पुस्तक मेला" },
+    ],
+    outlets: [
+      { name: "Orrindale Herald", handle: "OrrindaleHerald" },
+      { name: "Tansy Quay Times", handle: "TansyQuayTimes" },
+    ],
+    experts: [
+      { en: "Dr Halvard Pryce", hi: "डॉ. हालवर्ड प्राइस" },
+      { en: "Prof. Ysolde Marr", hi: "प्रो. इसोल्ड मार" },
+    ],
+    elsewhere: ["Kestrel Ford, 450 km away", "the Varn hills, 320 km away", "Port Edrin, 650 km away"],
+  },
 };

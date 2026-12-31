@@ -57,6 +57,29 @@ function findList(j: unknown): { list: unknown[]; path: string } | null {
   return best;
 }
 
+/**
+ * Sibling lists of items with the same shape, e.g. one list per app ({"chirp": [...], "relay": [...]}).
+ * Returned only when there are two or more; each record then carries the list's name in `_list`,
+ * which the guess reads as the platform when the names are app names.
+ */
+function siblingLists(j: unknown): { key: string; list: Record<string, unknown>[] }[] | null {
+  if (!isPlainObject(j)) return null;
+  const candidates = (o: Record<string, unknown>) =>
+    Object.entries(o)
+      .filter(([, v]) => Array.isArray(v) && v.length > 0 && v.every(isPlainObject))
+      .map(([key, v]) => ({ key, list: v as Record<string, unknown>[] }));
+  const keysOf = (l: Record<string, unknown>[]) => new Set(l.slice(0, 20).flatMap((o) => Object.keys(o)));
+  const sameShape = (ls: { list: Record<string, unknown>[] }[]) => {
+    const sets = ls.map((l) => keysOf(l.list));
+    return sets.every((a) => sets.every((b) => [...a].filter((k) => b.has(k)).length / Math.max(1, new Set([...a, ...b]).size) >= 0.5));
+  };
+  for (const o of [j, ...Object.values(j).filter(isPlainObject)]) {
+    const ls = candidates(o);
+    if (ls.length >= 2 && sameShape(ls)) return ls;
+  }
+  return null;
+}
+
 export function readRecords(src: string, name = ""): ReadResult {
   const text = src.replace(/^﻿/, "");
   const trimmed = text.trimStart();
@@ -74,7 +97,10 @@ export function readRecords(src: string, name = ""): ReadResult {
     return { format: "jsonl", records };
   }
   if (/\.json$/i.test(name) || /^[[{]/.test(trimmed)) {
-    const found = findList(JSON.parse(text) as unknown);
+    const doc = JSON.parse(text) as unknown;
+    const lists = siblingLists(doc);
+    if (lists) return { format: "json", listPath: lists.map((l) => l.key).join(" + "), records: lists.flatMap((l) => l.list.map((o) => ({ ...flatten(o), _list: l.key }))) };
+    const found = findList(doc);
     if (!found) throw new Error("the JSON has no list of items");
     return { format: "json", listPath: found.path, records: found.list.filter(isPlainObject).map((o) => flatten(o)) };
   }
@@ -156,16 +182,74 @@ const AUTHOR_CONTEXT = /(^|\.|\[\]\.)(author|user|sender|account|uploader|channe
 const norm = (s: string) => s.toLowerCase().replace(/[\s-]+/g, "_");
 const lastPart = (path: string) => norm(path.split(/\.|\[\]\./).pop()!);
 
-export function parseTime(v: unknown): number | null {
+const NUMERIC_DATE = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})(?:[ ,T]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([ap]\.?m\.?)?)?\s*(z|utc|gmt|ist|[+-]\d{2}:?\d{2})?$/i;
+const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*([ap]\.?m\.?)?$/i;
+
+/** Hours from a 12-hour clock with am/pm, or a 24-hour clock without. */
+const hour24 = (h: number, ampm: string | undefined) => (ampm ? (h % 12) + (/^p/i.test(ampm) ? 12 : 0) : h);
+const zoneMs = (z: string | undefined) => {
+  if (!z || /^(z|utc|gmt)$/i.test(z)) return 0;
+  if (/^ist$/i.test(z)) return 330 * 60_000;
+  const m = /^([+-])(\d{2}):?(\d{2})$/.exec(z)!;
+  return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60_000;
+};
+
+/** Which way a numeric date is written: day first if any first part is over 12, month first if any second part is. Day first otherwise. */
+export function dateOrderOf(values: unknown[]): "dmy" | "mdy" {
+  let dmy = 0;
+  let mdy = 0;
+  for (const v of values) {
+    const m = typeof v === "string" ? NUMERIC_DATE.exec(v.trim()) : null;
+    if (!m) continue;
+    if (Number(m[1]) > 12) dmy++;
+    if (Number(m[2]) > 12) mdy++;
+  }
+  return mdy > dmy ? "mdy" : "dmy";
+}
+
+/**
+ * A full date and time as epoch ms, or null. Reads ISO and the forms Date.parse knows, epoch
+ * seconds and milliseconds, and numeric dates such as "25/12/2026 14:30" or "12-25-26 2:30 pm"
+ * (`order` says which comes first when both parts are 12 or under; no zone means UTC).
+ */
+export function parseTime(v: unknown, order: "dmy" | "mdy" = "dmy"): number | null {
   if (typeof v === "number" && Number.isFinite(v)) return v > 1e12 ? v : v > 1e9 ? v * 1000 : null;
   if (typeof v !== "string" || !v.trim()) return null;
   const s = v.trim();
   if (/^\d{10}(\.\d+)?$/.test(s)) return Number(s) * 1000;
   if (/^\d{13}$/.test(s)) return Number(s);
-  if (!/\d{4}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s)) return null;
+  const n = NUMERIC_DATE.exec(s);
+  if (n) {
+    let [a, b] = [Number(n[1]), Number(n[2])];
+    if (a > 12 && b <= 12) order = "dmy";
+    else if (b > 12 && a <= 12) order = "mdy";
+    const [day, month] = order === "dmy" ? [a, b] : [b, a];
+    const year = n[3].length === 2 ? 2000 + Number(n[3]) : Number(n[3]);
+    const h = hour24(Number(n[4] ?? 0), n[7]);
+    if (month < 1 || month > 12 || day < 1 || day > 31 || h > 23 || Number(n[5] ?? 0) > 59) return null;
+    // 31/02 is not a date.
+    if (new Date(Date.UTC(year, month - 1, day)).getUTCMonth() !== month - 1) return null;
+    return Date.UTC(year, month - 1, day, h, Number(n[5] ?? 0), Number(n[6] ?? 0)) - zoneMs(n[8]);
+  }
+  if (!/\d{4}/.test(s)) return null;
   const t = Date.parse(s);
   return Number.isFinite(t) ? t : null;
 }
+
+/** A time of day with no date ("14:30", "2:30 pm", "09:05:12") as ms since midnight, or null. */
+export function parseClock(v: unknown): number | null {
+  const m = typeof v === "string" ? CLOCK.exec(v.trim()) : null;
+  if (!m) return null;
+  const h = hour24(Number(m[1]), m[4]);
+  const min = Number(m[2]);
+  const sec = Number(m[3] ?? 0);
+  if (h > 23 || min > 59 || sec > 59 || (m[4] && Number(m[1]) > 12)) return null;
+  return ((h * 60 + min) * 60 + sec) * 1000;
+}
+
+const isOffset = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e9) || (typeof v === "string" && /^\+?\d+(\.\d+)?$/.test(v.trim()) && Number(v) < 1e9);
+/** Names an offset from the feed's start goes by. */
+const OFFSET_NAME = /^(t|ts|time|offset|t_offset|time_offset|offset_s|offset_sec|offset_seconds|elapsed|elapsed_s|seconds|secs?|sec_offset|t_plus|minute|minutes|mins?|offset_min|offset_minutes|elapsed_min)$/;
 const isInt = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0) || (typeof v === "string" && /^\d[\d,_]*$/.test(v.trim()));
 const isBool = (v: unknown) => typeof v === "boolean" || (typeof v === "string" && /^(true|false|yes|no|y|n|0|1)$/i.test(v.trim()));
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap(strings) : v == null || v === "" ? [] : [String(v)]);
@@ -183,7 +267,7 @@ const VALUE_TESTS: Record<FeedField, (v: unknown) => boolean> = {
   verified: isBool,
   text: isWords,
   media: isMediaRef,
-  t: (v) => parseTime(v) !== null,
+  t: (v) => parseTime(v) !== null || parseClock(v) !== null,
   forwardCount: isInt,
   replyTo: (v) => typeof v === "string" || typeof v === "number",
   lang: (v) => typeof v === "string" && /^([a-z]{2,3}([-_][a-z]{2})?|english|hindi)$/i.test(v.trim()),
@@ -248,10 +332,25 @@ export function guessMapping(records: FlatRecord[], name: string): MappingGuess 
     fields[pr.field] = { path: pr.path, by: pr.by, samples: samplesOf(pr.path) };
     taken.add(pr.path);
   }
+  // No time field by name or value: an offset from the feed's start, if a field is named like one and holds numbers.
+  if (!fields.t.path) {
+    const p = paths.find((x) => !taken.has(x) && !AUTHOR_CONTEXT.test(x) && OFFSET_NAME.test(lastPart(x)) && valuesOf(x).length > 0 && valuesOf(x).every(isOffset));
+    if (p) {
+      fields.t = { path: p, by: "name+values", samples: samplesOf(p) };
+      taken.add(p);
+    }
+  }
   const mapping: FeedMapping = {
     name,
     fields: Object.fromEntries(FEED_FIELDS.filter((f) => fields[f].path).map((f) => [f, fields[f].path!])),
   };
+  if (fields.t.path) {
+    const vals = valuesOf(fields.t.path);
+    const clocks = vals.filter((v) => parseClock(v) !== null && parseTime(v) === null).length;
+    if (vals.every(isOffset) && !vals.some((v) => parseTime(v) !== null)) mapping.time = { kind: "offset", unit: /min/.test(lastPart(fields.t.path)) ? "min" : "s" };
+    else if (clocks / vals.length >= 0.5) mapping.time = { kind: "clock" };
+    else if (vals.some((v) => typeof v === "string" && NUMERIC_DATE.test(v.trim()))) mapping.time = { kind: "absolute", dateOrder: dateOrderOf(vals) };
+  }
   // A feed with no platform field is one app's export: decide which, once, for the whole feed.
   if (!mapping.fields.platform) mapping.defaults = { platform: feedPlatform(sample, mapping, paths) };
   return { mapping, fields, paths: paths.map((p) => ({ path: p, samples: samplesOf(p) })) };
@@ -297,8 +396,32 @@ function normLang(v: string): string {
   return s.split(/[-_]/)[0];
 }
 
+/** The start of today, UTC: the default date for clock times, offsets and arrival order. */
+const startOfToday = () => {
+  const d = new Date();
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+};
+
 export function applyMapping(records: FlatRecord[], mapping: FeedMapping, opts: { mediaBase?: string } = {}): AdaptResult {
   const items: FeedItem[] = [];
+  const tm = mapping.time;
+  const base = tm?.base && Number.isFinite(Date.parse(tm.base)) ? Date.parse(tm.base) : startOfToday();
+  const baseDay = base - (((base % 86_400_000) + 86_400_000) % 86_400_000);
+  // Clock times run on from one day to the next: a time far earlier than the last one starts a new day.
+  let day = 0;
+  let lastClock: number | null = null;
+  let lastT: number | null = null;
+  const timeOf = (v: unknown): number | null => {
+    if (!mapping.fields.t || v === undefined || v === null || v === "") return null;
+    if (tm?.kind === "offset") return isOffset(v) ? base + Number(v) * (tm.unit === "min" ? 60_000 : 1000) : null;
+    const abs = parseTime(v, tm?.dateOrder);
+    if (abs !== null) return abs;
+    const c = parseClock(v);
+    if (c === null) return null;
+    if (lastClock !== null && c < lastClock - 12 * 3_600_000) day++;
+    lastClock = c;
+    return baseDay + day * 86_400_000 + c;
+  };
   const skipped: AdaptResult["skipped"] = [];
   const used = new Set(Object.values(mapping.fields));
   const ids = new Set<string>();
@@ -313,9 +436,6 @@ export function applyMapping(records: FlatRecord[], mapping: FeedMapping, opts: 
       return v == null ? "" : String(v).trim();
     };
 
-    const t = parseTime(one("t"));
-    if (t === null) return skipped.push({ index, reason: mapping.fields.t ? `"${str("t")}" is not a time` : "no time field is mapped" });
-
     const text = str("text");
     const media = strings(get("media"))
       .flatMap((s) => s.split(/[;|]/))
@@ -323,6 +443,12 @@ export function applyMapping(records: FlatRecord[], mapping: FeedMapping, opts: 
       .filter(Boolean)
       .map((s) => ({ src: opts.mediaBase && !/^[a-z]+:|^\//i.test(s) ? `${opts.mediaBase.replace(/\/$/, "")}/${s}` : s, type: mediaTypeOf(s) ?? "image" }));
     if (!text && !media.length) return skipped.push({ index, reason: "no words and no media" });
+
+    // An item with no time keeps its place: it arrived just after the item before it (one minute later), and says so.
+    const read = timeOf(one("t"));
+    const t = read ?? (lastT !== null ? lastT + 60_000 : base);
+    if (read === null) lastT = t;
+    else lastT = Math.max(lastT ?? -Infinity, read);
 
     let id = str("id") || `${mapping.name}-${index + 1}`;
     if (ids.has(id)) id = `${id}#${index + 1}`;
@@ -342,6 +468,8 @@ export function applyMapping(records: FlatRecord[], mapping: FeedMapping, opts: 
     const verifiedRaw = str("verified");
     const extra: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(r)) if (!used.has(k)) extra[k] = v;
+    if (read === null) extra._timeFrom = "arrival order";
+    if (read === null && mapping.fields.t && str("t")) extra["time (unreadable)"] = str("t");
     if (platformRaw && !PLATFORMS[platformRaw]) extra["platform (unrecognised)"] = str("platform");
 
     items.push({

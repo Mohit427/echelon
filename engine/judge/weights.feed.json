@@ -33,16 +33,21 @@
     "image_text_changed": 0.236
   },
   "abstainBand": [
-    0.66,
-    0.67
+    0.4,
+    0.76
   ],
   "mechanismFloor": 0.3,
   "rules": {
     "editVoidsReputation": true
   },
   "bandChosenOn": {
-    "feed": "validation",
-    "rule": "flag at or above hi: the lowest hi keeping false alarms on real items at 5% or less; Looks real at or below lo: the highest lo where 5% or less of those items are fake or misleading",
-    "itemRecall": 0.6310344827586207
+    "feed": "tuning",
+    "rule": "of the thresholds that do equally well on the tuning feed, the most cautious. Flag at or above hi: the highest hi with the best item recall while false alarms on real items stay at 5% or less. Looks real at or below lo: the lowest lo that clears the most real items while 5% or less of those called Looks real are fake or misleading.",
+    "itemRecall": 0.5918367346938775,
+    "realItemsCleared": 123,
+    "replaces": [
+      0.66,
+      0.67
+    ]
   }
 }
