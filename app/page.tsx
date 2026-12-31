@@ -220,9 +220,8 @@ export default function Home() {
               <nav aria-label="The tabs">
                 <Link href="/war-room">Briefing</Link>
                 <Link href="/case">Case File</Link>
-                <Link href="/mutate">Try to fool it</Link>
-                <Link href="/city">Live city</Link>
                 <Link href="/attack">Attack the city</Link>
+                <Link href="/city">Live city</Link>
               </nav>
               <p>Echelon · Shaastra 2027 × CyberPeace Foundation hackathon prototype</p>
               <p>Every app, place, person and post in the demo is fictional.</p>

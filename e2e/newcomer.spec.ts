@@ -44,7 +44,7 @@ test("the landing page's background stays on the landing page, both ways", async
   await expect(page.locator(".vault")).toBeVisible();
   await page.locator(".vault header").getByRole("link", { name: "Start watching" }).click();
   await ready(page);
-  for (const tab of ["Case File", "Try to fool it", "Briefing"]) {
+  for (const tab of ["Case File", "Live city", "Briefing"]) {
     await page.getByRole("navigation", { name: "Echelon" }).getByRole("link", { name: tab }).click();
     await expect(page.locator(".vault")).toBeHidden();
     const p = await paint(page);

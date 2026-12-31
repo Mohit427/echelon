@@ -19,12 +19,14 @@ export interface PhoneProps {
   /** How far that round has got. */
   beat: number;
   active: boolean;
+  /** What this app will show when its turn comes. */
+  upNext?: string;
   accounts: Map<string, Account>;
   placeholderSrcs: Set<string>;
   onOpen(): void;
 }
 
-export function Phone({ platform, round, result, beat, active, accounts, placeholderSrcs, onOpen }: PhoneProps) {
+export function Phone({ platform, round, result, beat, active, upNext, accounts, placeholderSrcs, onOpen }: PhoneProps) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const bottom = () => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
@@ -44,20 +46,33 @@ export function Phone({ platform, round, result, beat, active, accounts, placeho
   return (
     <section
       aria-label={`${PLATFORM_NAME[platform]} on a phone`}
-      className={cn("flex min-h-0 w-full max-w-[340px] flex-col rounded-[28px] border bg-ink-900 p-2 transition-opacity duration-500", active ? "border-acid/60" : "border-line opacity-35")}
+      data-app={platform}
+      data-active={active || undefined}
+      className="city-phone"
     >
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-        <PlatformMark platform={platform} size={16} className={PLATFORM_TEXT[platform]} />
-        <span className="text-[14px] font-semibold text-text">{PLATFORM_NAME[platform]}</span>
-        <span className="ml-auto font-mono text-[10px] text-faint">{active ? "live" : round ? "done" : "waiting"}</span>
+      <div className="city-bar">
+        <PlatformMark platform={platform} size={20} />
+        <span className="text-[17px] font-semibold">{PLATFORM_NAME[platform]}</span>
+        <span className="ml-auto text-[13px] opacity-80">{active ? "Live" : round ? "Done" : "Waiting"}</span>
       </div>
-      <div ref={list} className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-b-[20px] bg-void px-3 py-3">
+      {!round && (
+        <div className="city-idle">
+          <PlatformMark platform={platform} size={72} />
+          {upNext && (
+            <p>
+              Up next
+              <strong>{upNext}</strong>
+            </p>
+          )}
+        </div>
+      )}
+      <div ref={list} className={cn("relative min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3", !round && "hidden")}>
         {round && (
           <>
-            <p className="text-center font-mono text-[10px] uppercase tracking-[0.1em] text-faint">{round.topic}</p>
+            <p className="text-center text-[12px] text-faint">{round.topic}</p>
             {round.chats.slice(0, beat + 1).map((c) => (
-              <div key={c.text} className="w-[88%] rounded-[4px_14px_14px_14px] bg-ink-800 px-3 py-2">
-                <p className={cn("text-[11px] font-medium", PLATFORM_TEXT[platform])}>{c.name}</p>
+              <div key={c.text} className="city-chat w-[88%] rounded-[5px_17px_17px_17px] bg-ink-800 px-3 py-2">
+                <p className={cn("text-[12px] font-semibold", PLATFORM_TEXT[platform])}>{c.name}</p>
                 <p className="mt-0.5 text-[14px] leading-snug text-text">{c.text}</p>
               </div>
             ))}
@@ -65,6 +80,7 @@ export function Phone({ platform, round, result, beat, active, accounts, placeho
         )}
         {post && (
           <div
+            data-post
             role="button"
             tabIndex={0}
             aria-label="Open post"
@@ -75,7 +91,7 @@ export function Phone({ platform, round, result, beat, active, accounts, placeho
                 onOpen();
               }
             }}
-            className="cursor-pointer rounded-lg border border-line p-2 hover:border-acid focus-visible:border-acid"
+            className="city-post cursor-pointer p-2.5"
           >
             {platform === "reel" && media?.type === "video" ? (
               <>
@@ -91,22 +107,22 @@ export function Phone({ platform, round, result, beat, active, accounts, placeho
           </div>
         )}
         {result && beat >= BEAT.shares && result.shares.length > 0 && (
-          <p className="text-center text-[11px] text-amber">
+          <p className="text-center text-[12px] text-amber">
             Also shared by {sharers.map((h) => `@${h}`).join(", ")}
             {result.shares.length > sharers.length ? ` and ${result.shares.length - sharers.length} more` : ""}
           </p>
         )}
-        {result && beat >= BEAT.checks && !decided && <p className="text-center font-mono text-[11px] text-acid motion-safe:animate-pulse">Echelon is checking this post…</p>}
+        {result && beat >= BEAT.checks && !decided && <p className="text-center text-[13px] font-medium text-acid motion-safe:animate-pulse">Echelon is checking this post…</p>}
       </div>
       {/* The call sits below the scrolling chat, so it can never be left off screen. */}
       {decided && (
-        <button type="button" onClick={onOpen} className="mt-2 block w-full shrink-0 rounded-[18px] border-2 bg-ink-900 p-3 text-left" style={{ borderColor: CALL_COLOR[result.check.call] }}>
-          <p className="font-display text-[22px] font-semibold uppercase leading-none" style={{ color: CALL_COLOR[result.check.call] }}>
+        <button type="button" onClick={onOpen} className="city-call" style={{ "--call": CALL_COLOR[result.check.call] } as React.CSSProperties}>
+          <p className="font-display text-[26px] font-semibold leading-none" style={{ color: CALL_COLOR[result.check.call] }}>
             {CALL_EN[result.check.call]}
           </p>
-          <p className="mt-1 text-[12px] text-text">{VERDICT[result.check.result.verdict.label].en}</p>
-          {why && <p className="mt-1.5 line-clamp-4 text-[12px] leading-snug text-dim">{why}</p>}
-          <p className="mt-2 font-mono text-[10px] text-faint">Tap to see the evidence</p>
+          <p className="mt-1.5 text-[14px] text-text">{VERDICT[result.check.result.verdict.label].en}</p>
+          {why && <p className="mt-1.5 line-clamp-4 text-[13px] leading-snug text-dim">{why}</p>}
+          <p className="mt-2 text-[12px] text-faint">Tap to see the evidence</p>
         </button>
       )}
     </section>

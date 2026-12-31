@@ -29,7 +29,7 @@ export function AgentPanel() {
     .filter(([i]) => i < round);
 
   return (
-    <aside aria-label="Agent" aria-live="polite" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-line p-4 xl:border-l">
+    <aside aria-label="Agent" aria-live="polite" className="city-side flex min-h-0 flex-col gap-3 overflow-y-auto border-line p-4 xl:border-l">
       <div>
         <h2 className="font-display text-[16px] font-semibold text-text">Agent</h2>
         <p className="mt-0.5 text-[13px] text-dim">{beat < BEAT.checks ? "Watching. Nothing to judge until a post starts going round." : `Checking: ${ROUNDS[round].topic}`}</p>

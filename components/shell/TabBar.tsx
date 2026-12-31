@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 export const TABS = [
   { href: "/war-room", label: "Briefing" },
   { href: "/case", label: "Case File" },
-  { href: "/mutate", label: "Try to fool it" },
-  { href: "/city", label: "Live city" },
   { href: "/attack", label: "Attack the city" },
-  // Play the Forwarder (/forwarder) is parked: the page still works, it is just not in the tabs.
+  { href: "/city", label: "Live city" },
+  // Parked, so not in the tabs, but still working: Play the Forwarder (/forwarder), and Try to fool it (/mutate),
+  // which each story's case file opens.
 ] as const;
 
 /** The feature tabs. The active mark slides between tabs as one element. */

@@ -9,7 +9,9 @@ import { CityFile } from "./CityFile";
 import { Phone } from "./Phone";
 import { BEATS, ROUNDS } from "./script";
 import { useCity } from "./useCity";
+import { useSet } from "./useSet";
 import { Viewer } from "./Viewer";
+import "./city.css";
 
 const PLATFORMS: Platform[] = ["chirp", "relay", "reel"];
 
@@ -20,6 +22,15 @@ export function City() {
   const placeholderSrcs = useWarRoom((s) => s.placeholderSrcs);
   const [open, setOpen] = useState<number | null>(null);
   const resume = useRef(false);
+  const set = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const active = PLATFORMS.indexOf(ROUNDS[round].platform);
+  const live = useSet(set, row, { round, beat, active, playing, call: results[round]?.check.call }, !!feed);
+  // Without the 3D set the phones stand in a row, which a narrow screen scrolls: bring the one in use into view.
+  useEffect(() => {
+    const el = row.current?.children[active] as HTMLElement | undefined;
+    if (!live && el) row.current!.scrollTo({ left: el.offsetLeft - (row.current!.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [active, live, feed]);
   useEffect(() => {
     void start();
   }, [start]);
@@ -60,27 +71,27 @@ export function City() {
           {finished ? "Done" : `${round + 1} of ${ROUNDS.length} · ${PLATFORM_NAME[ROUNDS[round].platform]}`}
         </span>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto xl:grid-cols-[230px_1fr_330px] xl:overflow-hidden">
+      <div ref={set} data-live={live || undefined} className="city-set grid min-h-0 flex-1 grid-cols-1 overflow-y-auto xl:grid-cols-[230px_1fr_330px] xl:overflow-hidden">
         <CityFile sources={feed.sources} />
-        <div className="flex h-[75dvh] min-h-0 gap-3 overflow-x-auto p-3 xl:h-auto xl:justify-center">
+        <div ref={row} className="city-row">
           {PLATFORMS.map((p) => {
             // The last round that has run on this app stays on its screen.
             let i = round;
             while (i >= 0 && ROUNDS[i].platform !== p) i--;
             const active = i === round;
             return (
-              <div key={p} className="flex min-h-0 w-[300px] shrink-0 justify-center xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink">
-                <Phone
-                  platform={p}
-                  round={ROUNDS[i]}
-                  result={results[i]}
-                  beat={active ? beat : BEATS.length - 1}
-                  active={active}
-                  accounts={accounts}
-                  placeholderSrcs={placeholderSrcs}
-                  onOpen={() => openRound(i)}
-                />
-              </div>
+              <Phone
+                key={p}
+                platform={p}
+                round={ROUNDS[i]}
+                upNext={ROUNDS.find((r, k) => k > round && r.platform === p)?.topic}
+                result={results[i]}
+                beat={active ? beat : BEATS.length - 1}
+                active={active}
+                accounts={accounts}
+                placeholderSrcs={placeholderSrcs}
+                onOpen={() => openRound(i)}
+              />
             );
           })}
         </div>

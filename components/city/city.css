@@ -1,0 +1,237 @@
+/* The Live city: three phones at dusk. With data-live the 3D set (scene.js) places them; without it they stand in a row. */
+.city-set {
+  position: relative;
+  background: linear-gradient(#1c1530, #4a2a48 52%, #b5604a 78%, #2a1420 79%);
+}
+.city-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.city-set[data-live] > .city-canvas {
+  opacity: 1;
+}
+.city-side {
+  position: relative;
+  z-index: 10;
+  background: rgba(10, 5, 9, 0.86);
+}
+
+.city-row {
+  display: flex;
+  gap: 18px;
+  height: 78dvh;
+  min-height: 0;
+  padding: 22px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.city-phone {
+  /* A light chat app inside a dark page: the shared post card reads these. */
+  --text: #2a1730;
+  --text-dim: #674a62;
+  --text-faint: #75566f;
+  --void: #f4e6e6;
+  --ink-900: #fff;
+  --ink-800: #fff;
+  --ink-700: #f0d9d6;
+  --line: rgba(67, 34, 76, 0.16);
+  --acid: #b3261e;
+  --signal-amber: #9a3f14;
+  --p-chirp: #7a3370;
+  --p-relay: #a32a45;
+  --p-reel: #a8421f;
+  --bar: #4a2454;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 290px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 34px;
+  color: var(--text);
+  background: #f4e6e6;
+  box-shadow:
+    0 0 0 5px #b8968f,
+    0 24px 44px rgba(12, 4, 14, 0.5);
+  transform: scale(0.95);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.city-phone[data-active] {
+  transform: none;
+}
+.city-phone[data-app="relay"] {
+  --bar: #7a2338;
+}
+.city-phone[data-app="reel"] {
+  --bar: #2f2140;
+}
+.city-phone ::-webkit-scrollbar {
+  width: 0;
+}
+.city-phone * {
+  scrollbar-width: none;
+}
+.city-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px 12px;
+  color: #fff4ee;
+  background: var(--bar);
+}
+.city-idle {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  padding: 0 34px 60px;
+  color: #ffd9c2;
+  background: linear-gradient(var(--bar), #1a0f20 88%);
+  text-align: center;
+}
+.city-idle p {
+  color: #e0c3cd;
+  font-size: 14px;
+}
+.city-idle strong {
+  display: block;
+  margin-top: 2px;
+  color: #fff4ee;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.city-chat {
+  box-shadow: 0 1px 2px rgba(67, 34, 76, 0.13);
+}
+.city-post,
+.city-fly {
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px #d4502f,
+    0 10px 24px rgba(67, 34, 76, 0.24);
+}
+.city-post:hover {
+  box-shadow:
+    0 0 0 3px #d4502f,
+    0 14px 30px rgba(67, 34, 76, 0.32);
+}
+.city-call {
+  /* Back to the dark page's colours. */
+  --text: #fbf3ee;
+  --text-dim: #e6d3dc;
+  --text-faint: #cdb0c4;
+  --signal-amber: #ffab94;
+  display: block;
+  flex: none;
+  padding: 18px 20px 20px;
+  border-radius: 24px 24px 0 0;
+  border-top: 3px solid var(--call);
+  background: #2b1833;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .city-phone[data-active] .city-chat,
+  .city-phone[data-active] .city-post {
+    animation: city-land 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .city-call {
+    animation: city-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes city-land {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+}
+@keyframes city-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* One column: the phones first, then the agent, then the city file, each at its full height. */
+@media (max-width: 1279px) {
+  .city-row {
+    order: -2;
+  }
+  .city-side {
+    min-height: auto;
+    overflow: visible;
+  }
+  .city-side[aria-label="Agent"] {
+    order: -1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .city-row {
+    justify-content: center;
+    height: auto;
+  }
+  .city-phone {
+    flex: 0 1 320px;
+  }
+}
+
+/* The 3D set is running: it draws the metal and moves each phone, from the set's top left corner. */
+.city-set[data-live] .city-row {
+  overflow: visible;
+}
+.city-set[data-live] .city-phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 708px;
+  border-radius: 43px;
+  box-shadow: none;
+  transform-origin: 0 0;
+  transition: none;
+}
+.city-set[data-live] .city-bar {
+  padding: 42px 22px 14px;
+}
+.city-set[data-live] .city-phone::before {
+  content: "";
+  position: absolute;
+  z-index: 8;
+  top: 11px;
+  left: 50%;
+  width: 88px;
+  height: 24px;
+  margin-left: -44px;
+  border-radius: 12px;
+  background: #0b070e;
+}
+.city-fly {
+  /* The post, out of its phone: same colours as inside it. */
+  --text: #2a1730;
+  --text-dim: #674a62;
+  --text-faint: #75566f;
+  --ink-900: #fff;
+  --ink-800: #fff;
+  --ink-700: #f0d9d6;
+  --line: rgba(67, 34, 76, 0.16);
+  --signal-amber: #9a3f14;
+  --p-chirp: #7a3370;
+  --p-relay: #a32a45;
+  --p-reel: #a8421f;
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 10px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+}

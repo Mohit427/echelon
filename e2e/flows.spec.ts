@@ -15,7 +15,7 @@ async function ready(page: Page) {
 test("landing shows the tabs and reaches each in one click", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByLabel("The tabs");
-  for (const name of ["Briefing", "Case File", "Try to fool it"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+  for (const name of ["Briefing", "Case File", "Attack the city"]) await expect(nav.getByRole("link", { name })).toBeVisible();
   // Play the Forwarder is parked: out of the tabs, still reachable by its address (tested below).
   await expect(nav.getByRole("link", { name: "Play the Forwarder" })).toHaveCount(0);
   await nav.getByRole("link", { name: "Case File" }).click();

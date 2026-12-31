@@ -6,7 +6,7 @@ import { nf } from "@/lib/format";
 /** Who the agents may lean on, stated before the feed runs. */
 export function CityFile({ sources }: { sources: CitySources }) {
   return (
-    <aside aria-label="City file" className="min-h-0 space-y-4 overflow-y-auto border-line p-3 xl:border-r">
+    <aside aria-label="City file" className="city-side min-h-0 space-y-4 overflow-y-auto border-line p-3 xl:border-r">
       <div>
         <h2 className="font-display text-[15px] font-semibold text-text">Velmora</h2>
         <p className="mt-0.5 text-[12px] text-dim">A made-up city on three made-up apps. Nothing here is real or scraped.</p>
