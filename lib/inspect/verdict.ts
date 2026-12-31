@@ -51,7 +51,7 @@ function claimFindings(t: TextInspection | undefined, prefix: string, label: str
   if (!t || t.status !== "ok") return [];
   const sev: Record<ClaimVerdict, Severity> = { false: "fake", misleading: "suspect", true: "clean", unverified: "unknown" };
   const say: Record<ClaimVerdict, string> = { false: "Sources say this is false", misleading: "True in part, but misleading", true: "Sources confirm it", unverified: "No reliable reporting either way" };
-  return t.claims.map((c, i) => ({ id: `${prefix}${i}`, check: `${label}: “${c.claim}”`, reading: `${say[c.verdict]}. ${c.why}`.trim(), severity: sev[c.verdict], score: null, threshold: null, by: "Gemini with Google Search" }));
+  return t.claims.map((c, i) => ({ id: `${prefix}${i}`, check: `${label}: “${c.claim}”`, reading: `${say[c.verdict]}. ${c.why}`.trim(), severity: sev[c.verdict], score: null, threshold: null, by: t.provider === "trusted" ? "Wikipedia, read by two language models that must quote it" : "Gemini with Google Search" }));
 }
 
 export function readReport(r: InspectReport): ReportCall {
@@ -99,7 +99,7 @@ export function readReport(r: InspectReport): ReportCall {
   f.push(...claimFindings(r.text, "c", "Claim"), ...claimFindings(r.spoken, "s", "Said in the video"), ...claimFindings(r.written, "w", "Written in the image"));
   const rated = { false: "fake", misleading: "suspect", true: "clean" } as const;
   for (const [from, t] of [r.text, r.spoken, r.written].entries()) {
-    if (t && t.status === "not_checked" && !notChecked.some((n) => n.check === "Claims against news sources")) notChecked.push({ check: "Claims against news sources", why: t.note ?? "It could not run." });
+    if (t && t.status === "not_checked" && !notChecked.some((n) => n.check === "Claims against Wikipedia")) notChecked.push({ check: "Claims against Wikipedia", why: t.note ?? "It could not run." });
     for (const [i, fc] of (t?.factChecks ?? []).entries()) {
       const rating = fc.verdict === undefined ? ratingOf(fc.rating) : fc.verdict;
       f.push({ id: `fc${from}-${i}`, check: `Published fact-check by ${fc.publisher}`, reading: `Rated “${fc.rating}”: ${fc.claim}`, severity: rating ? rated[rating] : "unknown", score: null, threshold: null, by: "Google Fact Check Tools" });
@@ -114,6 +114,7 @@ export function readReport(r: InspectReport): ReportCall {
   const compared = Math.max(0, ...Object.values(r.watched ?? {}).map((a) => a?.compared ?? 0));
   const factChecked = texts.some((t) => t.factCheckSearched);
   const hasWords = r.ocr?.status === "ok" || (!!r.input.text && r.input.fileType !== null);
+  const caution = texts.find((t) => t.caution)?.caution ?? null;
   let call: Call;
   // A watched story's own verdict comes first when the words repeat it: it rests on far more than this one upload.
   if (story?.reading.carries === "fake" || story?.reading.carries === "misleading") call = "known_story";
@@ -124,9 +125,9 @@ export function readReport(r: InspectReport): ReportCall {
   else if (has("c", "suspect") || has("s", "suspect") || has("w", "suspect") || has("fc", "suspect")) call = "misleading";
   else if (story) call = "known_story";
   else if (has("ai", "suspect") || has("own", "suspect") || has("vai", "suspect")) call = "possibly_ai";
-  // An unproven claim is not cleared just because the picture around it looks untouched.
-  else if (f.some((x) => /^[csw]\d/.test(x.id) && x.severity === "unknown")) call = "unverified";
-  else if (f.some((x) => CLAIM.test(x.id)) && f.filter((x) => CLAIM.test(x.id)).every((x) => x.severity === "clean")) call = "claims_hold";
+  // An unproven claim is not cleared just because the picture around it looks untouched, nor a message that uses a true fact as bait.
+  else if (caution || f.some((x) => /^[csw]\d/.test(x.id) && x.severity === "unknown")) call = "unverified";
+  else if (f.some((x) => CLAIM.test(x.id)) && f.filter((x) => CLAIM.test(x.id) && !(x.id.startsWith("fc") && x.severity === "unknown")).every((x) => x.severity === "clean") && f.some((x) => CLAIM.test(x.id) && x.severity === "clean")) call = "claims_hold";
   // Words nobody could read, and words nothing was found about, are never answered with what the picture looks like.
   else if (r.ocr?.status === "failed" && !r.input.text) call = "words_unread";
   else if (hasWords) call = "unverified";
@@ -135,11 +136,13 @@ export function readReport(r: InspectReport): ReportCall {
   else call = "not_checked";
 
   const picture = f.some((x) => /^v?(ai|df)$/.test(x.id) && x.severity === "clean") && !has("own", "suspect") ? " The picture itself shows no sign of AI or a face swap, but that says nothing about whether its message is true." : "";
-  const searched = [compared ? `the ${compared} stories it is watching` : null, factChecked ? "published fact-checks" : null, texts.some((t) => t.status === "ok") ? "the web" : null].filter(Boolean);
+  const searched = [compared ? `the ${compared} stories it is watching` : null, factChecked ? "published fact-checks" : null, texts.some((t) => t.status === "ok") ? (texts.some((t) => t.provider === "trusted") ? "Wikipedia" : "the web") : null].filter(Boolean);
   const list = searched.length > 1 ? `${searched.slice(0, -1).join(", ")} and ${searched[searched.length - 1]}` : searched[0];
   const webDown = texts.some((t) => t.status === "not_checked");
-  const unproven = list
-    ? `Echelon looked in ${list} and found nothing that settles it.${webDown ? " The wider web search was not available just now." : ""} That does not make it true or false: treat it as unproven, and don't forward it until a source you trust confirms it.${picture}`
+  const unproven = caution
+    ? caution
+    : list
+    ? `Echelon looked in ${list} and found nothing that settles it.${webDown ? " The comparison with Wikipedia could not finish just now; try again in a minute." : ""} That does not make it true or false: treat it as unproven, and don't forward it until a source you trust confirms it.${picture}`
     : `No reliable source confirms or denies it yet. Treat it as unproven and don't forward it until it is.${picture}`;
 
   const TEXT: Record<Call, { h: string; sev: Severity }> = {
@@ -167,6 +170,8 @@ export function readReport(r: InspectReport): ReportCall {
             ? `Echelon could not read them, so nothing is known about what they say. Type or paste the message below to check it.${picture}`
             : call === "no_signs"
               ? `The checks that ran found nothing wrong. That is not proof it is genuine: a skilled fake can pass them.${r.ocr?.status === "empty" ? " No words were found in the image; if it has a message, type it below to check it." : ""}`
-              : (top?.reading ?? "");
+              : call === "claims_hold" && r.input.fileType
+                ? `${top?.reading ?? ""} This is about the words only: it does not show that the ${r.input.fileType} is from that event.`
+                : (top?.reading ?? "");
   return { call, severity: TEXT[call].sev, headline: TEXT[call].h, line, findings: f, notChecked, story: story && { from: story.from, match: story.match, line: story.reading.line } };
 }

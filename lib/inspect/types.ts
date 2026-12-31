@@ -82,7 +82,9 @@ export interface TextInspection {
   sources: { title: string; url: string }[];
   /** Published fact-checks found by Google Fact Check Tools; verdict: what each says about this text, null when it should not count. */
   factChecks: { claim: string; publisher: string; rating: string; url: string; verdict?: "true" | "false" | "misleading" | null }[];
-  provider: "gemini" | null;
+  provider: "gemini" | "trusted" | null;
+  /** Why the text is not called true although the facts in it were found, such as a link beside a true fact. */
+  caution?: string | null;
   /** True when published fact-checks were searched and answered. */
   factCheckSearched?: boolean;
   /** The outside services this text was sent to. */

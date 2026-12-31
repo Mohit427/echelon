@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readReport } from "../../lib/inspect/verdict";
 import { rateChecks, readAnswer } from "../../lib/server/matchClaims";
+import { baitIn, bestPassages, checkedReadings, missingNumbers, pairs, readArticle, tooNewToRefute } from "../../lib/server/trusted";
 import { wordingCues } from "../../lib/inspect/cues";
 import type { InspectReport } from "../../lib/inspect/client";
 import { cleanWords } from "../../lib/inspect/ocr";
@@ -88,7 +89,7 @@ describe("pasted text against the watched stories", () => {
     const r = readReport(base({ text: noWeb, watched: { text: answer(null) } }));
     expect(r.call).toBe("unverified");
     expect(r.line).toMatch(/17 stories it is watching and published fact-checks/);
-    expect(r.line).toMatch(/web search was not available/);
+    expect(r.line).toMatch(/could not finish just now/);
     expect(r.line).toMatch(/unproven/);
     expect(JSON.stringify(r)).not.toMatch(/gemini|quota|api key/i);
   });
@@ -171,7 +172,7 @@ describe("published fact-checks, matched to the claim", () => {
     expect(readReport(base({ text: { ...noWeb, factChecks, factCheckSearched: true } })).call).toBe("unverified");
   });
   it("reads the matcher's answer strictly", () => {
-    expect(readAnswer({ same: [0, 0, 7, "1"], denies: "yes", queries: ["chip vaccine", 3] }, 2)).toEqual({ same: [0], denies: false, documented: false, queries: ["chip vaccine"] });
+    expect(readAnswer({ same: [0, 0, 7, "1"], denies: "yes" }, 2)).toEqual({ same: [0, 1], denies: false, documented: false });
     expect(readAnswer({ verdict: "false" }, 2)).toBeNull();
   });
 });
@@ -183,5 +184,62 @@ describe("the second image detector", () => {
     expect(readReport(image(0.02, 0.99)).call).toBe("possibly_ai");
     expect(readReport(image(null, 0.99)).call).toBe("possibly_ai");
     expect(readReport(image(0.02, 0.1)).call).toBe("no_signs");
+  });
+});
+
+describe("claims compared with trusted sources", () => {
+  const WIKI = `{{Infobox officeholder
+| name = Droupadi Murmu
+| office = President of India
+}}
+'''Asha Rao''' (born 1958) is the [[President of India|president]] of [[Velmora]].<ref name="a">{{cite news|url=https://pib.gov.in/x|title=T}}</ref> She took office on 25 July 2022.<ref name="a" /> The note {{INR|2,000}} was withdrawn.
+== References ==
+nothing here to read at all`;
+  const passages = readArticle(WIKI).map((p) => ({ page: "Asha Rao", url: "u", ...p }));
+  const reading = (text: string, claim: string, verdict = "confirmed", p: unknown = 0) => checkedReadings({ claims: [{ i: 0, verdict, quotes: [{ p, text }], why: "w" }] }, [claim], passages)!;
+  it("reads an article into plain paragraphs, with the pages it cites and no reference list", () => {
+    const main = passages.find((p) => p.text.startsWith("Asha Rao"))!;
+    expect(main.text).toBe("Asha Rao (born 1958) is the president of Velmora. She took office on 25 July 2022. The note ₹2,000 was withdrawn.");
+    expect(main.cites.map((c) => c.url)).toEqual(["https://pib.gov.in/x", "https://pib.gov.in/x"]);
+    expect(passages.map((p) => p.text).join()).not.toMatch(/nothing here/);
+    expect(passages.map((p) => p.text)).toContain("office : President of India".replace(" :", ":"));
+  });
+  it("drops a quote the article does not contain, whatever the model says", () => {
+    expect(reading("Asha Rao is the prime minister of Velmora", "Asha Rao is the prime minister")).toEqual([]);
+    expect(reading("She took office on 25 July 2022", "Asha Rao took office in July 2022", "confirmed", 9)).toHaveLength(1);
+  });
+  it("does not confirm a claim whose year or amount is not beside the quote", () => {
+    expect(reading("She took office on 25 July 2022", "Asha Rao took office in July 2021")).toEqual([]);
+    expect(missingNumbers("The 2000 rupee note", [{ page: "x", text: "the ₹2,000 note" }])).toEqual([]);
+  });
+  it("finds the passages with the claim's telling words first", () => {
+    expect(bestPassages(["Asha Rao took office in 2022"], passages, 1)[0].text).toMatch(/took office/);
+  });
+  it("searches fact-checks by every two and three of the telling words", () => {
+    expect(pairs(["chip", "note", "GPS"])).toEqual(["chip note", "chip note GPS", "chip GPS", "note GPS"]);
+  });
+  it("does not call breaking news false because an article has not heard of it", () => {
+    expect(tooNewToRefute("BREAKING: the bridge has fallen", ["The bridge opened in 2019"])).toBe(true);
+    expect(tooNewToRefute("5G spreads the virus, says a doctor today", ["This is a hoax"])).toBe(false);
+    expect(tooNewToRefute("The bridge opened in 2018", ["The bridge opened in 2019"])).toBe(false);
+  });
+  it("sees the hook beside a true fact, and none in plain news", () => {
+    for (const t of ["RBI withdrew the note. Exchange at rbi-exchange.co.in", "GST began in 2017, call 98765 43210", "It is true. Forward this to all your groups", "Update your KYC today"]) expect(baitIn(t)).not.toBeNull();
+    for (const t of ["The Reserve Bank of India withdrew the 2000 rupee note from circulation in 2023.", "A 7.8 magnitude earthquake hit Turkey and Syria in February 2023", "India won the final by 7 runs. South Africa lost."]) expect(baitIn(t)).toBeNull();
+  });
+  const claim = (verdict: "true" | "false" | "unverified") => ({ claim: "X", verdict, confidence: 0.9, why: "Said so.", sourceIds: [] });
+  const text = (p: object) => ({ kind: "text" as const, status: "ok" as const, note: null, lang: null, claims: [claim("true")], summary: null, cues: [], sources: [], factChecks: [], provider: "trusted" as const, factCheckSearched: true, ...p });
+  it("says the claims check out only when every one is confirmed and nothing is off", () => {
+    expect(readReport(base({ text: text({}) })).call).toBe("claims_hold");
+    expect(readReport(base({ text: text({ claims: [claim("true"), claim("unverified")] }) })).call).toBe("unverified");
+    expect(readReport(base({ text: text({ claims: [claim("true"), claim("false")] }) })).call).toBe("false_claim");
+    const bait = readReport(base({ text: text({ caution: "It carries a link." }) }));
+    expect(bait).toMatchObject({ call: "unverified", line: "It carries a link." });
+  });
+  it("is not held back by a fact-check about something else, and does not vouch for a picture", () => {
+    const factChecks = [{ claim: "Y", publisher: "P", rating: "False", url: "u", verdict: null }];
+    expect(readReport(base({ text: text({ factChecks }) })).call).toBe("claims_hold");
+    expect(readReport(base({ text: text({ claims: [], factChecks }) })).call).not.toBe("claims_hold");
+    expect(readReport(base({ input: picture, image: cleanImage, written: text({}) })).line).toMatch(/does not show that the image is from that event/);
   });
 });

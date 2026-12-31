@@ -70,3 +70,4 @@ heldout.tgz
 /services/tools/.venv/
 /services/tools/.models/
 /services/tools/__pycache__/
+/.cache/
