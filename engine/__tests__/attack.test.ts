@@ -82,12 +82,13 @@ describe("attack the city", () => {
     expect(r.findings[3].kind).toBe("trusted");
   });
 
-  it("never lets a hacked official account's stamped photo pass: a person decides, or helpers posting it at once give it away", async () => {
+  it("never lets a hacked official account's stamped photo pass: a person decides, also when a few ordinary people post it at once", async () => {
     const picture = pictureAt("/media/seed/flood-crop-overlay.jpg");
     for (const lie of [NEW_LIE, LIES[0].text])
       for (const more of [{}, { pushes: 3, urgent: true }]) {
         const r = await runAttack(plan(lie, "official", more), { ...base, picture });
-        expect(r.call).toBe("pushes" in more ? "fake" : "needs_human");
+        // Ordinary accounts posting in step are not proof of a campaign (a crowd does the same), so they settle nothing.
+        expect(r.call).toBe("needs_human");
         expect(r.findings[0].kind).toBe("proof");
         expect(r.findings[3].kind).not.toBe("trusted");
       }
@@ -118,6 +119,14 @@ describe("attack the city", () => {
         if (kind === "edited later" || kind === "stamped itself") expect(edit).toBe(0.85);
       }
     if (process.env.GENUINE_TABLE) fs.writeFileSync(process.env.GENUINE_TABLE, table.join("\n"));
+  });
+
+  it("does not call a few ordinary people posting together a campaign, and does not say they look independent", async () => {
+    const r = await runAttack(plan(NEW_LIE, "one", { pushes: 3, urgent: true }), { ...base, picture: null });
+    expect(r.call).toBe("needs_human");
+    expect(r.findings[4]).toMatchObject({ kind: "clear", answer: expect.stringMatching(/^Not clear/) });
+    const swarm = await runAttack(plan(NEW_LIE, "swarm"), { ...base, picture: null });
+    expect(swarm.findings[4].answer).toMatch(/accounts created together.*[^…]$/);
   });
 
   it("gives the same answer to the same attack", async () => {

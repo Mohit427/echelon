@@ -274,7 +274,9 @@ export function findings(all: Evidence[], ctx: { base: AttackBase; accounts: Map
   const together = (): AttackFinding => {
     const s = ok("coordination_score");
     if (!s) return { agent: "coordination", kind: "none", answer: "This could not be measured." };
-    if (against(s)) return { agent: "coordination", kind: "proof", answer: `No. ${clip(s.reason.replace(/^Spread looks coordinated \((\d+%)\): /, "Coordination scores $1: "), 150)}` };
+    if (against(s)) return { agent: "coordination", kind: "proof", answer: `No. ${clip(s.reason.replace(/ A second sign agrees: .*$/, "").replace(/^Spread looks coordinated \((\d+%)\): /, "Coordination scores $1: "), 150)}` };
+    // Posted in step, but nothing else ties the accounts together: a crowd looks the same, so it is not proof.
+    if (s.direction === "supports_false") return { agent: "coordination", kind: "clear", answer: `Not clear. They posted almost together (${pct(Number(s.value))}), but a real crowd does that too.` };
     return { agent: "coordination", kind: "clear", answer: `Yes, as far as it can tell. Coordination scores ${pct(Number(s.value))}.` };
   };
   return [media(), archive(), claim(), source(), together()];

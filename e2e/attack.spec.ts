@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** Attack the city runs the real engine offline: nothing it needs is on another server. */
 test.beforeEach(async ({ page }) => {
-  await page.route(/^https?:\/\/(?!localhost:3200)/, (route) => route.abort());
+  await page.route(/^https?:\/\/(?!localhost:\d)/, (route) => route.abort());
   await page.goto("/attack");
   await page.locator("[data-ready]").waitFor({ state: "attached" });
 });
