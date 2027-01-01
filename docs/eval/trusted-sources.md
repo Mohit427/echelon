@@ -28,9 +28,30 @@ These claims were seen while building, so read this table as optimistic.
 
 Before this change none of the 37 true claims was confirmed and 16 of the 25 fakes were caught. Three changes came after
 this run: the fact-check matcher tries again when its quota is short, breaking news is no longer called false (the one
-in the last row was), and one scam phrase was narrowed. The full table has not been run again since.
+in the last row was), and one scam phrase was narrowed.
 
-`data/claims-eval/fresh.json` holds 45 claims written before any result was seen and not used for any fix.
+On 1 Jan 2027, with those changes, 11 of these claims were run again: the misses and the claims the changes touch, not
+the full table. Fakes: 3 of 6 caught (the blackout, the note with a GPS chip, the sharks). The Hindi version of the GPS
+chip claim, caught on 31 Dec, was unproven this time, so a result can change between runs. True: 1 of 3 confirmed (UPI).
+Both bait posts were unproven. Nothing was called true that should not be.
+
+## Scored once on claims not seen before, 1 Jan 2027 (`data/claims-eval/fresh.json`)
+
+Written before any result was seen, and used for no fix before this run. This is the table to quote.
+
+| Claims | Number | Called true | Called false or misleading | Unproven |
+| --- | ---: | ---: | ---: | ---: |
+| True | 17 | 15 | 1 | 1 |
+| Fake | 15 | 0 | 14 | 1 |
+| A true event with one detail changed | 10 | 0 | 9 | 1 |
+| A true fact used in a scam, or told as new | 3 | 0 | 1 | 2 |
+
+- None of the 28 claims that are not plainly true was called true. With a set this small that does not show it can never happen.
+- The mistake: "Manmohan Singh died in December 2024" was called misleading, because a fact-check of an old hospital
+  photo of him matched. After this run a "misleading" rating on a claim that mentions a picture stopped counting
+  for a post that mentions none. The table above is from before that fix, and the set is no longer unseen for it.
+- Unproven: the Wayanad landslides (true), papaya leaf juice for dengue (fake), Atal Setu placed in Kolkata (altered).
+- These are famous events and hoaxes. A local rumour or a new hoax will more often come back unproven.
 
 ## Limits
 
