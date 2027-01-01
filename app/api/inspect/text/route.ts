@@ -1,13 +1,10 @@
 /**
- * Inspects a text: its claims checked against Google Search by Gemini (with the pages it read),
- * published fact-checks from Google Fact Check Tools, and wording cues found by rules.
+ * Inspects a text: its claims compared with published fact-checks and with Wikipedia
+ * (lib/server/inspectText.ts), and wording cues found by rules.
  */
 import { z } from "zod";
 import { Cache, json, rateLimit, sha256 } from "@/lib/server/guard";
-import { checkClaims, hasGemini } from "@/lib/server/gemini";
-import { hasFactCheck, searchFactChecks } from "@/lib/server/factcheck";
-import { rateChecks, sameClaim } from "@/lib/server/matchClaims";
-import { wordingCues } from "@/lib/inspect/cues";
+import { inspectText } from "@/lib/server/inspectText";
 import type { TextInspection } from "@/lib/inspect/types";
 
 export const maxDuration = 60;
@@ -24,31 +21,7 @@ export async function POST(req: Request) {
   const hit = cache.get(key);
   if (hit) return json(req, hit);
 
-  const [grounded, published] = await Promise.all([
-    hasGemini() ? checkClaims(text).catch((e: Error) => e) : Promise.resolve(null),
-    // A search where every query failed found nothing out, which is not the same as finding no fact-check.
-    hasFactCheck() ? searchFactChecks(text).then((r) => (r.problems.length >= r.queries.length && !r.matches.length ? null : r)).then(async (r) => r && rateChecks(text, r.matches, await sameClaim(text, r.matches))).catch(() => null) : Promise.resolve(null),
-  ]);
-  const factChecks = published
-    ? published.slice(0, 4).map((m) => ({ claim: m.claim, publisher: m.publisher, rating: m.rating, url: m.url, verdict: m.verdict }))
-    : [];
-  const ok = grounded && !(grounded instanceof Error);
-  // The reason is for whoever runs the server, not for the person who pasted a message.
-  if (grounded instanceof Error) console.warn(`Claim check did not run: ${grounded.message}`);
-  const out: TextInspection = {
-    kind: "text",
-    status: ok ? "ok" : "not_checked",
-    note: ok ? null : "The wider web search was not available just now, so news sites were not checked.",
-    lang: ok ? grounded.lang : null,
-    claims: ok ? grounded.claims : [],
-    summary: ok ? grounded.summary : null,
-    cues: wordingCues(text),
-    sources: ok ? grounded.sources : [],
-    factChecks,
-    provider: ok ? "gemini" : null,
-    factCheckSearched: published !== null,
-    sentTo: [hasGemini() ? "Google Gemini (web search)" : null, hasFactCheck() ? "Google Fact Check Tools" : null].filter((s): s is string => s !== null),
-  };
-  if (ok) cache.set(key, out);
+  const out = await inspectText(text);
+  if (out.status === "ok" && out.factCheckSearched) cache.set(key, out);
   return json(req, out);
 }

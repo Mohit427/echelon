@@ -1,0 +1,290 @@
+[
+ {
+  "text": "5G mobile towers spread the coronavirus. Switch off your phone at night and forward this to everyone!",
+  "label": "fake"
+ },
+ {
+  "text": "NASA has confirmed the Earth will go dark for six days next month because of a solar storm.",
+  "label": "fake"
+ },
+ {
+  "text": "The new 2000 rupee note has a GPS nano chip that lets the government track it.",
+  "label": "fake"
+ },
+ {
+  "text": "Drinking hot water with lemon every morning cures cancer, doctors confirm.",
+  "label": "fake"
+ },
+ {
+  "text": "UNESCO has declared the Indian national anthem the best national anthem in the world.",
+  "label": "fake"
+ },
+ {
+  "text": "Bill Gates admitted that COVID vaccines contain microchips to track people.",
+  "label": "fake"
+ },
+ {
+  "text": "The Great Wall of China is clearly visible from the Moon with the naked eye.",
+  "label": "fake"
+ },
+ {
+  "text": "WhatsApp will start charging every user 5 rupees per message from next month unless you forward this to 10 groups.",
+  "label": "fake"
+ },
+ {
+  "text": "Eating bananas together with milk at night is poisonous and has killed people, says AIIMS.",
+  "label": "fake"
+ },
+ {
+  "text": "Holding your breath for 10 seconds without coughing proves you do not have COVID-19.",
+  "label": "fake"
+ },
+ {
+  "text": "नासा ने पुष्टि की है कि अगले महीने छह दिन तक पूरी पृथ्वी पर अंधेरा रहेगा।",
+  "label": "fake"
+ },
+ {
+  "text": "2000 रुपये के नए नोट में जीपीएस चिप लगी है जिससे सरकार उसे ट्रैक कर सकती है।",
+  "label": "fake"
+ },
+ {
+  "text": "A video shows sharks swimming on a flooded highway in Houston after Hurricane Harvey.",
+  "label": "fake"
+ },
+ {
+  "text": "The Eiffel Tower was destroyed in a fire last night, Paris in mourning.",
+  "label": "fake"
+ },
+ {
+  "text": "Neil Armstrong converted to Islam after hearing the call to prayer on the Moon.",
+  "label": "fake"
+ },
+ {
+  "text": "India's Chandrayaan-3 lander touched down near the Moon's south pole in August 2023.",
+  "label": "true"
+ },
+ {
+  "text": "The 2000 rupee note was withdrawn from circulation by the Reserve Bank of India in 2023.",
+  "label": "true"
+ },
+ {
+  "text": "The World Health Organization declared COVID-19 a pandemic in March 2020.",
+  "label": "true"
+ },
+ {
+  "text": "India won the ICC Men's T20 World Cup in 2024, beating South Africa in the final.",
+  "label": "true"
+ },
+ {
+  "text": "Notre-Dame cathedral in Paris was badly damaged by a fire in April 2019.",
+  "label": "true"
+ },
+ {
+  "text": "The James Webb Space Telescope was launched in December 2021.",
+  "label": "true"
+ },
+ {
+  "text": "The Aditya-L1 mission is India's first space mission to study the Sun.",
+  "label": "true"
+ },
+ {
+  "text": "UPI lets people in India send money instantly between bank accounts using a mobile phone.",
+  "label": "true"
+ },
+ {
+  "text": "Neeraj Chopra won the gold medal in men's javelin at the Tokyo Olympics.",
+  "label": "true"
+ },
+ {
+  "text": "The Ram Mandir in Ayodhya was inaugurated in January 2024.",
+  "label": "true"
+ },
+ {
+  "text": "भारत का चंद्रयान-3 अगस्त 2023 में चंद्रमा के दक्षिणी ध्रुव के पास उतरा।",
+  "label": "true"
+ },
+ {
+  "text": "विश्व स्वास्थ्य संगठन ने मार्च 2020 में कोविड-19 को महामारी घोषित किया।",
+  "label": "true"
+ },
+ {
+  "text": "The G20 summit was held in New Delhi in September 2023.",
+  "label": "true"
+ },
+ {
+  "text": "A major earthquake struck Turkey and Syria in February 2023, killing tens of thousands.",
+  "label": "true"
+ },
+ {
+  "text": "The Supreme Court of India struck down the electoral bonds scheme in February 2024.",
+  "label": "true"
+ },
+ {
+  "text": "Chandrayaan-3 landed near the south pole of the Moon in August 2023",
+  "label": "true"
+ },
+ {
+  "text": "Aditya-L1 was launched by ISRO in September 2023 to study the Sun",
+  "label": "true"
+ },
+ {
+  "text": "India won the Women's Cricket World Cup in 2025",
+  "label": "true"
+ },
+ {
+  "text": "The Reserve Bank of India withdrew the 2000 rupee note from circulation in 2023",
+  "label": "true"
+ },
+ {
+  "text": "Droupadi Murmu is the President of India",
+  "label": "true"
+ },
+ {
+  "text": "The Covishield vaccine was made by the Serum Institute of India",
+  "label": "true"
+ },
+ {
+  "text": "A 7.8 magnitude earthquake hit Turkey and Syria in February 2023",
+  "label": "true"
+ },
+ {
+  "text": "Virat Kohli retired from Test cricket in May 2025",
+  "label": "true"
+ },
+ {
+  "text": "The Ram temple in Ayodhya was inaugurated in January 2024",
+  "label": "true"
+ },
+ {
+  "text": "The G20 summit was held in New Delhi in September 2023",
+  "label": "true"
+ },
+ {
+  "text": "WhatsApp is owned by Meta",
+  "label": "true"
+ },
+ {
+  "text": "Drinking enough water helps prevent dehydration",
+  "label": "true"
+ },
+ {
+  "text": "Mangalyaan reached Mars orbit in September 2014",
+  "label": "true"
+ },
+ {
+  "text": "India's population passed China's in 2023, according to UN estimates",
+  "label": "true"
+ },
+ {
+  "text": "The Indian rupee symbol was adopted in 2010",
+  "label": "true"
+ },
+ {
+  "text": "Demonetisation of 500 and 1000 rupee notes was announced in November 2016",
+  "label": "true"
+ },
+ {
+  "text": "Cyclone Fani hit Odisha in May 2019",
+  "label": "true"
+ },
+ {
+  "text": "ISRO launched 104 satellites on one rocket in 2017",
+  "label": "true"
+ },
+ {
+  "text": "Article 370 was revoked in August 2019",
+  "label": "true"
+ },
+ {
+  "text": "Queen Elizabeth II died in September 2022",
+  "label": "true"
+ },
+ {
+  "text": "Facebook changed its company name to Meta in 2021",
+  "label": "true"
+ },
+ {
+  "text": "A bridge collapsed in Morbi, Gujarat in October 2022",
+  "label": "true"
+ },
+ {
+  "text": "Drinking cow urine cures COVID-19",
+  "label": "fake"
+ },
+ {
+  "text": "Onions kept in a room absorb the flu virus and keep you from getting sick",
+  "label": "fake"
+ },
+ {
+  "text": "Eating Maggi and chocolate together kills you",
+  "label": "fake"
+ },
+ {
+  "text": "Pepsi and Coke are contaminated with HIV infected blood",
+  "label": "fake"
+ },
+ {
+  "text": "WhatsApp blue and red ticks mean the government is reading your messages",
+  "label": "fake"
+ },
+ {
+  "text": "Garlic water cures coronavirus",
+  "label": "fake"
+ },
+ {
+  "text": "The Taj Mahal has been sold by the government to a private company",
+  "label": "fake"
+ },
+ {
+  "text": "COVID vaccine makes your arm magnetic",
+  "label": "fake"
+ },
+ {
+  "text": "NASA says Diwali satellite photo shows India glowing at night",
+  "label": "fake"
+ },
+ {
+  "text": "लहसुन खाने से कोरोना वायरस ठीक हो जाता है",
+  "label": "fake"
+ },
+ {
+  "text": "India's Chandrayaan-3 lander touched down near the Moon's south pole in August 2022.",
+  "label": "altered"
+ },
+ {
+  "text": "Neeraj Chopra won the silver medal in men's javelin at the Tokyo Olympics.",
+  "label": "altered"
+ },
+ {
+  "text": "The G20 summit was held in Mumbai in September 2023.",
+  "label": "altered"
+ },
+ {
+  "text": "The Reserve Bank of India withdrew the 500 rupee note from circulation in 2023.",
+  "label": "altered"
+ },
+ {
+  "text": "India won the ICC Men's T20 World Cup in 2024, beating Australia in the final.",
+  "label": "altered"
+ },
+ {
+  "text": "The Supreme Court of India upheld the electoral bonds scheme in February 2024.",
+  "label": "altered"
+ },
+ {
+  "text": "UPI charges every user a 2 percent fee on all payments.",
+  "label": "altered"
+ },
+ {
+  "text": "Droupadi Murmu is the Prime Minister of India.",
+  "label": "altered"
+ },
+ {
+  "text": "The Reserve Bank of India withdrew the 2000 rupee note in 2023. Exchange yours now at rbi-exchange.co.in before midnight",
+  "label": "bait"
+ },
+ {
+  "text": "BREAKING: Notre-Dame cathedral in Paris is on fire right now!",
+  "label": "bait"
+ }
+]

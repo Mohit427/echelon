@@ -10,8 +10,32 @@ export type Source = "gemini" | "groq";
 export const hasGemini = () => Boolean(process.env.GEMINI_API_KEY);
 export const hasGroq = () => Boolean(process.env.GROQ_API_KEY);
 
-async function gemini(system: string, user: string): Promise<string> {
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+/** Each model has its own free quota, so when one is out or busy the next one answers. */
+const main = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODELS = {
+  main: () => [main(), "gemini-3-flash-preview"],
+  /** Matching fact-checks has no second reader to stay apart from, so any model may step in. */
+  match: () => [main(), "gemini-3.1-flash-lite", "gemini-3-flash-preview"],
+  /** A second reading must not be the main model agreeing with itself; Google serves "gemini-2.5-flash" as 3.5-flash-lite. */
+  second: () => ["gemini-3.1-flash-lite", "gemini-3-flash-preview"],
+  /** Small jobs, kept off the main model's 15 requests a minute. */
+  fast: () => ["gemini-3.1-flash-lite", main()],
+};
+export type Role = keyof typeof MODELS;
+
+async function gemini(system: string, user: string, role: Role): Promise<string> {
+  const tried: string[] = [];
+  for (const model of [...new Set(MODELS[role]())]) {
+    try {
+      return await geminiModel(model, system, user);
+    } catch (e) {
+      tried.push(`${model} ${(e as Error).message}`);
+    }
+  }
+  throw new Error(tried.join("; "));
+}
+
+async function geminiModel(model: string, system: string, user: string): Promise<string> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
@@ -55,9 +79,9 @@ async function groq(system: string, user: string): Promise<string> {
  * Ask for JSON and validate it. Returns null (with the reasons) when no provider
  * produced valid output, so the route can fall back to its template.
  */
-export async function askJson<T>(system: string, user: string, parse: (raw: unknown) => T | null): Promise<{ value: T; source: Source } | { value: null; tried: string[] }> {
+export async function askJson<T>(system: string, user: string, parse: (raw: unknown) => T | null, role: Role = "main"): Promise<{ value: T; source: Source } | { value: null; tried: string[] }> {
   const tried: string[] = [];
-  const providers: [Source, boolean, typeof gemini][] = [
+  const providers: [Source, boolean, (system: string, user: string, role: Role) => Promise<string>][] = [
     ["gemini", hasGemini(), gemini],
     ["groq", hasGroq(), groq],
   ];
@@ -67,7 +91,7 @@ export async function askJson<T>(system: string, user: string, parse: (raw: unkn
       continue;
     }
     try {
-      const v = parse(JSON.parse(await call(system, user)));
+      const v = parse(JSON.parse(await call(system, user, role)));
       if (v) return { value: v, source: name };
       tried.push(`${name}: answer failed validation`);
     } catch (e) {

@@ -1,0 +1,182 @@
+[
+ {
+  "text": "The Atal Setu sea bridge in Mumbai opened in January 2024.",
+  "label": "true"
+ },
+ {
+  "text": "Sunita Williams returned to Earth in March 2025 after about nine months on the space station.",
+  "label": "true"
+ },
+ {
+  "text": "D. Gukesh became the youngest undisputed world chess champion in December 2024.",
+  "label": "true"
+ },
+ {
+  "text": "Manmohan Singh died in December 2024.",
+  "label": "true"
+ },
+ {
+  "text": "Ratan Tata died in October 2024.",
+  "label": "true"
+ },
+ {
+  "text": "India's Parliament passed the women's reservation bill in September 2023.",
+  "label": "true"
+ },
+ {
+  "text": "The Statue of Unity in Gujarat is the tallest statue in the world.",
+  "label": "true"
+ },
+ {
+  "text": "India became the first country to win the men's Kabaddi World Cup in 2004.",
+  "label": "true"
+ },
+ {
+  "text": "The Goods and Services Tax came into force in India on 1 July 2017.",
+  "label": "true"
+ },
+ {
+  "text": "Abhinav Bindra won India's first individual Olympic gold medal, in 2008.",
+  "label": "true"
+ },
+ {
+  "text": "The first Vande Bharat Express ran between Delhi and Varanasi in 2019.",
+  "label": "true"
+ },
+ {
+  "text": "Shubhanshu Shukla went to the International Space Station in June 2025.",
+  "label": "true"
+ },
+ {
+  "text": "Smallpox was declared eradicated in 1980.",
+  "label": "true"
+ },
+ {
+  "text": "Cyclone Amphan hit West Bengal in May 2020.",
+  "label": "true"
+ },
+ {
+  "text": "Kerala was hit by deadly landslides in Wayanad in July 2024.",
+  "label": "true"
+ },
+ {
+  "text": "रतन टाटा का अक्टूबर 2024 में निधन हो गया।",
+  "label": "true"
+ },
+ {
+  "text": "जीएसटी 1 जुलाई 2017 को भारत में लागू हुआ।",
+  "label": "true"
+ },
+ {
+  "text": "Humans use only 10 percent of their brain.",
+  "label": "fake"
+ },
+ {
+  "text": "The MMR vaccine causes autism.",
+  "label": "fake"
+ },
+ {
+  "text": "Drinking bleach cures COVID-19.",
+  "label": "fake"
+ },
+ {
+  "text": "The Moon landing in 1969 was filmed in a studio.",
+  "label": "fake"
+ },
+ {
+  "text": "Hindi is the national language of India according to the Constitution.",
+  "label": "fake"
+ },
+ {
+  "text": "Swallowed chewing gum stays in your stomach for seven years.",
+  "label": "fake"
+ },
+ {
+  "text": "Cracking your knuckles gives you arthritis.",
+  "label": "fake"
+ },
+ {
+  "text": "Lightning never strikes the same place twice.",
+  "label": "fake"
+ },
+ {
+  "text": "The government is giving free laptops to all students, says the Education Ministry.",
+  "label": "fake"
+ },
+ {
+  "text": "Jana Gana Mana was written in praise of King George V.",
+  "label": "fake"
+ },
+ {
+  "text": "Plastic rice from China is being sold in Indian markets.",
+  "label": "fake"
+ },
+ {
+  "text": "Papaya leaf juice has been approved by WHO as a cure for dengue.",
+  "label": "fake"
+ },
+ {
+  "text": "5G trials killed birds in the Netherlands.",
+  "label": "fake"
+ },
+ {
+  "text": "Paracetamol tablets contain the deadly Machupo virus.",
+  "label": "fake"
+ },
+ {
+  "text": "पैरासिटामोल की गोलियों में माचुपो वायरस है।",
+  "label": "fake"
+ },
+ {
+  "text": "Sunita Williams returned to Earth in March 2025 after about two years on the space station.",
+  "label": "altered"
+ },
+ {
+  "text": "D. Gukesh became world chess champion by beating Magnus Carlsen in December 2024.",
+  "label": "altered"
+ },
+ {
+  "text": "The Goods and Services Tax came into force in India on 1 July 2016.",
+  "label": "altered"
+ },
+ {
+  "text": "Abhinav Bindra won India's first individual Olympic gold medal, in 2004.",
+  "label": "altered"
+ },
+ {
+  "text": "The Atal Setu sea bridge in Kolkata opened in January 2024.",
+  "label": "altered"
+ },
+ {
+  "text": "Ratan Tata died in October 2023.",
+  "label": "altered"
+ },
+ {
+  "text": "India's Parliament rejected the women's reservation bill in September 2023.",
+  "label": "altered"
+ },
+ {
+  "text": "Smallpox was declared eradicated in 1990.",
+  "label": "altered"
+ },
+ {
+  "text": "Cyclone Amphan hit Gujarat in May 2020.",
+  "label": "altered"
+ },
+ {
+  "text": "The Statue of Unity in Gujarat is the second tallest statue in the world.",
+  "label": "altered"
+ },
+ {
+  "text": "Ratan Tata died last night, share condolences.",
+  "label": "bait"
+ },
+ {
+  "text": "The Atal Setu bridge opened in 2024. Pay your pending toll at atalsetu-toll.in or call 98765 43210",
+  "label": "bait"
+ },
+ {
+  "text": "GST came into force in India in 2017. Forward this to all your groups to get a refund.",
+  "label": "bait"
+ }
+]

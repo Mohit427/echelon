@@ -8,14 +8,15 @@ type Raw = { claims?: { text?: string; claimant?: string; claimDate?: string; cl
 
 export const hasFactCheck = () => Boolean(process.env.GOOGLE_FACTCHECK_KEY);
 
-export async function searchFactChecks(text: string): Promise<{ matches: LiveFactCheck[]; queries: string[]; problems: string[] }> {
+/** Searches the post's own words, and any extra short queries, best results of each query first. */
+export async function searchFactChecks(text: string, extra: string[] = []): Promise<{ matches: LiveFactCheck[]; queries: string[]; problems: string[] }> {
   const key = process.env.GOOGLE_FACTCHECK_KEY!;
-  const queries = queriesFor(text);
+  const queries = [...new Set([...queriesFor(text), ...extra])];
   const seen = new Set<string>();
-  const matches: LiveFactCheck[] = [];
+  const found: LiveFactCheck[][] = queries.map(() => []);
   const problems: string[] = [];
   await Promise.all(
-    queries.map(async (q) => {
+    queries.map(async (q, n) => {
       try {
         const res = await fetch(`${ENDPOINT}?${new URLSearchParams({ query: q, pageSize: "8" })}`, { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(6000) });
         if (!res.ok) return problems.push(`search answered ${res.status}`);
@@ -24,7 +25,7 @@ export async function searchFactChecks(text: string): Promise<{ matches: LiveFac
           for (const r of c.claimReview ?? []) {
             if (!r.url || !r.textualRating || !c.text || seen.has(r.url)) continue;
             seen.add(r.url);
-            matches.push({
+            found[n].push({
               claim: c.text.slice(0, 500),
               claimant: c.claimant ?? null,
               claimDate: c.claimDate ?? null,
@@ -42,5 +43,6 @@ export async function searchFactChecks(text: string): Promise<{ matches: LiveFac
       }
     }),
   );
-  return { matches: matches.slice(0, 20), queries, problems };
+  const matches = Array.from({ length: Math.max(0, ...found.map((f) => f.length)) }, (_, i) => found.flatMap((f) => f[i] ?? [])).flat();
+  return { matches: matches.slice(0, extra.length ? 60 : 20), queries, problems };
 }
