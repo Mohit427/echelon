@@ -51,7 +51,7 @@ function claimFindings(t: TextInspection | undefined, prefix: string, label: str
   if (!t || t.status !== "ok") return [];
   const sev: Record<ClaimVerdict, Severity> = { false: "fake", misleading: "suspect", true: "clean", unverified: "unknown" };
   const say: Record<ClaimVerdict, string> = { false: "Sources say this is false", misleading: "True in part, but misleading", true: "Sources confirm it", unverified: "No reliable reporting either way" };
-  return t.claims.map((c, i) => ({ id: `${prefix}${i}`, check: `${label}: “${c.claim}”`, reading: `${say[c.verdict]}. ${c.why}`.trim(), severity: sev[c.verdict], score: null, threshold: null, by: t.provider === "trusted" ? "Wikipedia, read by two language models that must quote it" : "Gemini with Google Search" }));
+  return t.claims.map((c, i) => ({ id: `${prefix}${i}`, check: `${label}: “${c.claim}”`, reading: t.provider === "trusted" && c.why ? c.why : `${say[c.verdict]}. ${c.why}`.trim(), severity: sev[c.verdict], score: null, threshold: null, by: t.provider === "trusted" ? "Wikipedia, read by two language models that must quote it" : "Gemini with Google Search" }));
 }
 
 export function readReport(r: InspectReport): ReportCall {
