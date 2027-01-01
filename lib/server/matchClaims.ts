@@ -34,7 +34,9 @@ export function rateChecks(text: string, found: LiveFactCheck[], same: SameClaim
   const denies = same ? same.denies : readStance(text).stance === "refutes";
   const rated = checks.map((c): RatedCheck => {
     const r = ratingOf(c.rating);
-    if (r === null || (ABOUT_MEDIA.test(c.claim) && !MEDIA_WORDS.test(text))) return { ...c, verdict: null };
+    // "Misleading" on a claim that brings in a picture is nearly always about the picture, wherever it is named.
+    const media = ABOUT_MEDIA.test(c.claim) || (r === "misleading" && MEDIA_WORDS.test(c.claim));
+    if (r === null || (media && !MEDIA_WORDS.test(text))) return { ...c, verdict: null };
     if (denies) return { ...c, verdict: r === "true" ? "false" : "true" };
     return { ...c, verdict: same?.documented && r !== "true" ? null : r };
   });

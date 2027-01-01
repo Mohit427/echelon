@@ -159,6 +159,10 @@ describe("published fact-checks, matched to the claim", () => {
     const moon = [fc("Live image of the Moon's South Pole.", "Half true")];
     expect(verdicts(rateChecks("Chandrayaan-3 landed near the south pole of the Moon in August 2023", moon, null))).toEqual([null]);
     expect(verdicts(rateChecks("Live image of the Moon's south pole from Chandrayaan-3", moon, null))).toEqual(["misleading"]);
+    const last = [fc("Former PM dies at 92. The last picture of him from the hospital.", "Misleading")];
+    const same = { checks: last, denies: false, documented: false };
+    expect(verdicts(rateChecks("The former PM died in December 2024.", last, same))).toEqual([null]);
+    expect(verdicts(rateChecks("Last photo of the former PM in hospital", last, same))).toEqual(["misleading"]);
   });
   it("counts the rating most fact-checkers gave, whatever the wording or language", () => {
     expect(verdicts(rateChecks("टीके में चिप है", chip, { checks: chip, denies: false, documented: false }))).toEqual(["false", "false", null]);
