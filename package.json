@@ -8,6 +8,7 @@
     "prebuild": "node scripts/copy-ocr.mjs",
     "build": "next build",
     "start": "next start",
+    "demo": "node scripts/demo.mjs",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

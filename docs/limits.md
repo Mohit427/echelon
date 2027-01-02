@@ -31,5 +31,5 @@ the steps the agent took (agent trace), what it could not check, and what would 
   measure fakes of a kind the builders saw. `docs/eval/robustness.md` retrains the judge without each kind and scores
   that kind blind; the hand-written rules (denial wording, question cues, tool thresholds) are not tested by that.
 - The heldout feed, written by someone outside the build, is the only test of the whole system on unseen fakes.
-  This version has not been scored on it. An earlier version was, once, on 27 Dec 2026 (branch `main`, `docs/eval/heldout.md`):
+  This version has not been scored on it. An earlier version was, once, on 27 Dec 2026:
   49% of fake posts caught and 28% of real posts wrongly flagged, mostly real pictures that had been blurred or recompressed.
