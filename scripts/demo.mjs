@@ -19,8 +19,9 @@ const PORT = process.env.PORT ?? "3230";
 const URL_ = `http://localhost:${PORT}`;
 const NEXT = path.join(ROOT, "node_modules/next/dist/bin/next");
 const WARM = [
-  "The new 2000 rupee note has a GPS chip inside it.",
+  "The Great Wall of China is clearly visible from the Moon with the naked eye.",
   "Manmohan Singh died in December 2024.",
+  "Manmohan Singh died in December 2023.",
 ];
 
 const say = (s) => console.log(`  ${s}`);
