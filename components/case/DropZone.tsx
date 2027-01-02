@@ -25,7 +25,7 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
   big?: boolean;
   onResult: (r: UploadResult) => void;
   onBatch?: (b: BatchOutcome) => void;
-  /** When given, a single item is inspected (AI image, deepfake, voice clone, claims) instead of only placed in a story. */
+  /** When given, a single item is inspected (AI image, face swap, claims) instead of only placed in a story. */
   onInspect?: (input: { text: string; file: File | null; platform: Platform }) => void;
   className?: string;
 }) {
@@ -109,7 +109,7 @@ export function DropZone({ big, onResult, onBatch, onInspect, className }: {
       {big && (
         <>
           <p className="font-display text-[clamp(1.3rem,2vw,1.7rem)] font-semibold text-text">Drop a forward, image or video.</p>
-          <p className="mt-1 text-[15px] text-dim">{onInspect ? "Echelon checks it for AI generation, face swaps, cloned voices and false claims, and shows you the evidence." : "Echelon will find its story."}</p>
+          <p className="mt-1 text-[15px] text-dim">{onInspect ? "Echelon checks it for AI generation, face swaps and false claims, and shows you the evidence." : "Echelon will find its story."}</p>
         </>
       )}
       <div className={cn("flex gap-2", big ? "mt-5 flex-col" : "flex-col md:flex-row md:items-center")}>

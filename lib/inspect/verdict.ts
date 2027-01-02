@@ -69,7 +69,7 @@ export function readReport(r: InspectReport): ReportCall {
     const a = scoreFinding("ai", "AI-generated image", img.aiGenerated, THRESHOLDS.aiLikely, "Sightengine", { hi: `Likely made by an AI image model${gen}`, mid: "Possibly AI-made: some signs, not conclusive", lo: "No sign of AI generation" }, THRESHOLDS.aiPossible);
     const d = scoreFinding("df", "Face swap (deepfake)", img.deepfake, THRESHOLDS.deepfake, "Sightengine", { hi: "A face looks swapped or synthesised", lo: "No face swap found (or no clear face)" });
     if (a) f.push(a);
-    // Two detectors that agree make the call; ours alone only asks for a person (it flags some real photos).
+    // Two detectors that agree make the call; the second alone only asks for a person (it flags some real photos).
     const own = img.own?.status === "ok" ? img.own.score : null;
     if (own !== null && own !== undefined) {
       const agree = own >= THRESHOLDS.ownAiSure && (img.aiGenerated.score ?? 0) >= THRESHOLDS.aiPossible;
@@ -138,11 +138,12 @@ export function readReport(r: InspectReport): ReportCall {
   const picture = f.some((x) => /^v?(ai|df)$/.test(x.id) && x.severity === "clean") && !has("own", "suspect") ? " The picture itself shows no sign of AI or a face swap, but that says nothing about whether its message is true." : "";
   const searched = [compared ? `the ${compared} stories it is watching` : null, factChecked ? "published fact-checks" : null, texts.some((t) => t.status === "ok") ? (texts.some((t) => t.provider === "trusted") ? "Wikipedia" : "the web") : null].filter(Boolean);
   const list = searched.length > 1 ? `${searched.slice(0, -1).join(", ")} and ${searched[searched.length - 1]}` : searched[0];
-  const webDown = texts.some((t) => t.status === "not_checked");
+  const webDown = texts.find((t) => t.status === "not_checked");
+  const limited = /free limit/.test(webDown?.note ?? "");
   const unproven = caution
     ? caution
     : list
-    ? `Echelon looked in ${list} and found nothing that settles it.${webDown ? " The comparison with Wikipedia could not finish just now; try again in a minute." : ""} That does not make it true or false: treat it as unproven, and don't forward it until a source you trust confirms it.${picture}`
+    ? `Echelon looked in ${list} and found nothing that settles it.${limited ? " The comparison with Wikipedia did not run, because a free limit is reached for now." : webDown ? " The comparison with Wikipedia could not finish just now; try again in a minute." : ""} That does not make it true or false: treat it as unproven, and don't forward it until a source you trust confirms it.${picture}`
     : `No reliable source confirms or denies it yet. Treat it as unproven and don't forward it until it is.${picture}`;
 
   const TEXT: Record<Call, { h: string; sev: Severity }> = {

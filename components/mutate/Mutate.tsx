@@ -247,7 +247,7 @@ export function Mutate() {
             <div className="relative mt-4 h-3 rounded-full bg-ink-800" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(m.total * 100)} aria-label="Match">
               <div className="h-full rounded-full transition-[width,background-color] duration-300 ease-out" style={{ width: `${Math.max(2, m.total * 100)}%`, background: band.color, boxShadow: `0 0 14px ${band.color}` }} />
               <span className="absolute -top-1.5 h-6 w-0.5 bg-text" style={{ left: `${m.joinThreshold * 100}%` }} aria-hidden />
-              <span className="absolute top-5 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-dim" style={{ left: `${m.joinThreshold * 100}%` }}>
+              <span className="absolute top-5 -translate-x-1/2 whitespace-nowrap font-mono text-[12px] text-dim" style={{ left: `${m.joinThreshold * 100}%` }}>
                 links at {Math.round(m.joinThreshold * 100)}%
               </span>
             </div>

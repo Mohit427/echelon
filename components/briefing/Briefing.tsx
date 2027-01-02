@@ -169,7 +169,7 @@ export function Briefing() {
               </p>
             )}
           </div>
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-faint tabular" aria-hidden>
+          <div className="mt-1 flex justify-between font-mono text-[12px] text-faint tabular" aria-hidden>
             {[0, 1, 2, 3, 4, 5, 6].map((h) => (
               <span key={h}>{clockIST(simStart + h * 3_600_000)}</span>
             ))}

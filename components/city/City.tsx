@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
+import { Loader2, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import type { Platform } from "@/engine/contracts";
 import { PLATFORM_NAME } from "@/lib/format";
 import { useWarRoom } from "@/lib/warRoom";
@@ -35,8 +35,8 @@ export function City() {
     void start();
   }, [start]);
 
-  if (error) return <p className="p-6 text-[13px] text-blood-text">The city could not run: {error}</p>;
-  if (!feed) return <p className="p-6 text-[13px] text-dim">Opening the city…</p>;
+  if (error) return <p role="alert" className="m-auto max-w-[46ch] p-6 text-center text-[15px] text-text">The city could not start. Reload the page to try again. <span className="text-dim">({error})</span></p>;
+  if (!feed) return <p role="status" className="m-auto flex items-center gap-3 p-6 text-[16px] text-text"><Loader2 className="size-5 animate-spin text-acid motion-reduce:animate-none" aria-hidden /> Setting up the city and its phones…</p>;
 
   // Reading a post holds the show, so nothing moves on behind you.
   const openRound = (i: number) => {
@@ -55,15 +55,15 @@ export function City() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-4 border-b border-line px-4 py-2">
-        <button type="button" onClick={toggle} className="flex items-center gap-1.5 text-[13px] text-text hover:text-acid">
+        <button type="button" onClick={toggle} className="flex min-h-8 items-center gap-1.5 text-[13px] text-text hover:text-acid">
           {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
           {playing ? "Pause" : "Play"}
         </button>
-        <button type="button" onClick={next} className="flex items-center gap-1.5 text-[13px] text-dim hover:text-text">
+        <button type="button" onClick={next} className="flex min-h-8 items-center gap-1.5 text-[13px] text-dim hover:text-text">
           <SkipForward className="size-3.5" aria-hidden />
           Next
         </button>
-        <button type="button" onClick={restart} className="flex items-center gap-1.5 text-[13px] text-dim hover:text-text">
+        <button type="button" onClick={restart} className="flex min-h-8 items-center gap-1.5 text-[13px] text-dim hover:text-text">
           <RotateCcw className="size-3.5" aria-hidden />
           Restart
         </button>

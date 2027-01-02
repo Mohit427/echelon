@@ -54,7 +54,7 @@ function FindingRow({ f, sources }: { f: Finding; sources?: { title: string; url
           ))}
         </ul>
       )}
-      <p className="mt-1.5 font-mono text-[11px] text-faint">{f.by}</p>
+      <p className="mt-1.5 font-mono text-[12px] text-faint">{f.by}</p>
     </li>
   );
 }
@@ -86,12 +86,12 @@ function FrameStrip({ report }: { report: Report }) {
                   );
                 })}
               </div>
-              <p className="mt-0.5 font-mono text-[10px] text-faint tabular">{k.t}s</p>
+              <p className="mt-0.5 font-mono text-[12px] text-faint tabular">{k.t}s</p>
             </div>
           );
         })}
       </div>
-      <figcaption className="mt-1 flex gap-4 text-[11px] text-faint">
+      <figcaption className="mt-1 flex gap-4 text-[12px] text-faint">
         <span>Top bar: face swap</span>
         <span>Bottom bar: AI-made</span>
         <span>Faded: not scored</span>
@@ -163,7 +163,7 @@ export function InspectReport({
                 </li>
               ))}
             </ul>
-            <p className="mt-1.5 text-[11px] text-faint">Found by rules. Real alerts can use these too; they are not counted as proof.</p>
+            <p className="mt-1.5 text-[12px] text-faint">Found by rules. Real alerts can use these too; they are not counted as proof.</p>
           </div>
         )}
       </div>
@@ -215,9 +215,9 @@ export function InspectReport({
           </>
         )}
         {report.errors.length > 0 && (
-          <ul className="mt-4 space-y-1 text-[13px] text-blood-text">
+          <ul className="mt-4 space-y-1 text-[13px] text-amber">
             {report.errors.map((e) => (
-              <li key={e}>Could not finish {e}</li>
+              <li key={e}>{e}</li>
             ))}
           </ul>
         )}
@@ -231,12 +231,12 @@ export function InspectReport({
 
         {!running && (
           <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-            <button type="button" onClick={onReset} className="inline-flex h-10 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void hover:brightness-110">
+            <button type="button" onClick={onReset} className="inline-flex h-11 items-center gap-2 rounded-xl bg-acid px-4 text-[14px] font-semibold text-void hover:brightness-110">
               <RotateCcw className="size-4" aria-hidden />
               Check something else
             </button>
             {onTrace && (
-              <button type="button" onClick={onTrace} disabled={tracing} className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[14px] text-text ring-1 ring-line-strong hover:ring-acid/60 disabled:opacity-50">
+              <button type="button" onClick={onTrace} disabled={tracing} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[14px] text-text ring-1 ring-line-strong hover:ring-acid/60 disabled:opacity-50">
                 {tracing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Route className="size-4" aria-hidden />}
                 Trace it in the watched feed
               </button>

@@ -1,5 +1,5 @@
 /**
- * Our second AI-image detector: Community Forensics (Aug 2026 fine-tune, MIT, 44 MB ONNX), run on this
+ * The second AI-image detector: Community Forensics (Aug 2026 fine-tune, MIT, 44 MB ONNX), run on this
  * server's own CPU, so it needs no key and no quota. The model is in models/ai-image; scores: docs/eval/ai-image-second-detector.md.
  * Without the model file it is left out of the report.
  */
@@ -45,6 +45,6 @@ export async function localAiImage(image: Blob): Promise<Score | undefined> {
     const z = Number((out[s.outputNames[0]].data as Float32Array)[0]);
     return { status: "ok", score: 1 / (1 + Math.exp(-(z + INTERCEPT))), note: null };
   } catch (e) {
-    return { status: "not_checked", score: null, note: `Our own image detector did not run: ${(e as Error).message}.` };
+    return { status: "not_checked", score: null, note: "The second image detector (Community Forensics) did not run this time." };
   }
 }

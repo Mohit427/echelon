@@ -48,9 +48,11 @@ async function post<T>(url: string, body: FormData | object): Promise<T> {
     method: "POST",
     ...(body instanceof FormData ? { body } : { body: JSON.stringify(body), headers: { "content-type": "application/json" } }),
     signal: AbortSignal.timeout(65_000),
+  }).catch((e: Error) => {
+    throw new Error(e.name === "TimeoutError" ? "It took too long. Try again." : "Echelon's server could not be reached. Check the connection and try again.");
   });
   const j = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw new Error(j.error ?? `the check answered ${res.status}`);
+  if (!res.ok) throw new Error(j.error ?? "The check is not answering just now. Try again in a minute.");
   return j;
 }
 
@@ -67,7 +69,7 @@ function runner(start: InspectReport, update: (r: InspectReport) => void) {
     try {
       await run();
     } catch (e) {
-      set({ errors: [...r.errors, `${name}: ${(e as Error).message}`] });
+      set({ errors: [...r.errors, `${name} did not finish. ${(e as Error).message}`] });
     } finally {
       set({ pending: r.pending.filter((p) => p !== name) });
     }
@@ -139,7 +141,7 @@ export async function inspect(input: { text: string; file: File | null }, update
       step("Reading the video", async () => {
         const { readVideo, videoDuration, VIDEO_LIMITS } = await import("@/lib/forensics/video");
         const seconds = await videoDuration(file);
-        if (seconds > VIDEO_LIMITS.seconds) throw new Error(`the video is ${Math.round(seconds)} seconds long; the limit is 60`);
+        if (seconds > VIDEO_LIMITS.seconds) throw new Error(`The video is ${Math.round(seconds)} seconds long; the limit is 60.`);
         const v = await readVideo(file);
         set({ input: { ...now().input, duration: v.duration }, keyframes: v.frames.map((f, i) => ({ t: i, src: URL.createObjectURL(f) })) });
         await step("Scoring frames for deepfakes and AI generation, and the voice", async () => {

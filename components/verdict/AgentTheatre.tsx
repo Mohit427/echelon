@@ -4,6 +4,7 @@ import { Check, CircleDashed, Loader, RotateCcw, SkipForward } from "lucide-reac
 import type { AgentName, Verdict } from "@/engine/contracts";
 import { JUDGE } from "@/engine/judge/judge";
 import type { AgentStatus, RouterEvent } from "@/engine/router/router";
+import type { VerificationRecord } from "@/workers/protocol";
 import { useWarRoom } from "@/lib/warRoom";
 import { AGENT, VERDICT } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
@@ -47,10 +48,11 @@ function StatusIcon({ s }: { s: AgentStatus }) {
   return <CircleDashed className="size-3.5 text-pending" aria-hidden />;
 }
 
-const CAUSE: Record<string, string> = {
+const CAUSE: Record<VerificationRecord["cause"], string> = {
   boot: "when Echelon opened",
   upload_branch: "on your version alone, because it changes the story",
   upload_new: "on your upload",
+  upload_batch: "on the posts in your file",
 };
 
 /** `embedded`: the parent does the scrolling. A scroller with nothing to scroll would swallow the wheel. */

@@ -109,8 +109,8 @@ export function LiveFeed() {
     watch({ kind: "file", name: f.name, text: await f.text(), pictures });
   };
   const sample = async (path: string) => {
-    const r = await fetch(path);
-    if (!r.ok) return setSt({ ...EMPTY, error: "The sample feed could not be loaded." });
+    const r = await fetch(path).catch(() => null);
+    if (!r?.ok) return setSt({ ...EMPTY, error: "The sample feed could not be loaded. Check the connection and try again." });
     watch({ kind: "file", name: path.replace("/samples/", ""), text: await r.text(), base: new URL(path, window.location.origin).href });
   };
   const address = () => {
@@ -150,23 +150,23 @@ export function LiveFeed() {
         onDragOver={(e) => (e.preventDefault(), setOver(true))}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => (e.preventDefault(), setOver(false), void files(e.dataTransfer.files))}
-        className={cn("mt-6 rounded-2xl bg-ink-900 p-6 ring-1 transition-colors", over ? "ring-acid/60" : "ring-line")}
+        className={cn("mt-6 rounded-2xl bg-ink-900 p-4 ring-1 transition-colors sm:p-6", over ? "ring-acid/60" : "ring-line")}
       >
         <p className="text-[18px] text-text">Point Echelon at a feed it has never seen.</p>
         <p className="mt-1 max-w-[68ch] text-[14px] leading-relaxed text-dim">
           Drop a CSV, JSON or JSON Lines file, or give an address that returns one. Column names can be anything: Echelon works out which is which. If its pictures are separate files, pick them together with it or choose the folder.
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-5 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
           <input ref={input} type="file" multiple accept=".csv,.json,.jsonl,.ndjson,text/csv,application/json,image/*,video/*" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void files(e.target.files).then(() => input.current && (input.current.value = ""))} />
           <input ref={folder} type="file" multiple {...{ webkitdirectory: "" }} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void files(e.target.files).then(() => folder.current && (folder.current.value = ""))} />
-          <button type="button" onClick={() => input.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-lg bg-acid px-4 text-[14px] font-semibold text-void hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid">
+          <button type="button" onClick={() => input.current?.click()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-acid px-2 sm:px-4 text-[14px] font-semibold text-void hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid">
             <FileUp className="size-4" aria-hidden /> Choose a file
           </button>
-          <button type="button" onClick={() => folder.current?.click()} className="inline-flex h-11 items-center gap-2 rounded-lg px-4 text-[14px] text-text ring-1 ring-line hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-acid">
+          <button type="button" onClick={() => folder.current?.click()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl px-2 text-[14px] text-text ring-1 ring-line hover:ring-line-strong sm:px-4 focus-visible:outline-2 focus-visible:outline-acid">
             <FolderOpen className="size-4" aria-hidden /> Choose a folder
           </button>
           {SAMPLES.map((x) => (
-            <button key={x.file} type="button" onClick={() => void sample(x.file)} className="h-11 rounded-lg px-4 text-[14px] text-dim ring-1 ring-line hover:text-text hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-acid">
+            <button key={x.file} type="button" onClick={() => void sample(x.file)} className="h-11 rounded-xl px-2 text-[14px] text-dim sm:px-4 ring-1 ring-line hover:text-text hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-acid">
               {x.label}
             </button>
           ))}
@@ -175,8 +175,8 @@ export function LiveFeed() {
           <label htmlFor="feed-url" className="sr-only">
             Web address of a feed
           </label>
-          <input id="feed-url" type="text" inputMode="url" autoComplete="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://address-of-a-feed" className="h-11 min-w-0 flex-1 rounded-lg bg-ink-800 px-3 text-[14px] text-text ring-1 ring-line placeholder:text-faint focus-visible:outline-2 focus-visible:outline-acid" />
-          <button type="submit" disabled={!url.trim()} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-[14px] text-text ring-1 ring-line hover:ring-line-strong disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-acid">
+          <input id="feed-url" type="text" inputMode="url" autoComplete="off" spellCheck={false} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/feed.csv" className="h-11 min-w-0 flex-1 rounded-xl bg-ink-800 px-3 text-[14px] text-text ring-1 ring-line placeholder:text-faint focus-visible:outline-2 focus-visible:outline-acid" />
+          <button type="submit" disabled={!url.trim()} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-[14px] text-text ring-1 ring-line hover:ring-line-strong disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-acid">
             <Link2 className="size-4" aria-hidden /> Watch it
           </button>
         </form>
@@ -200,21 +200,21 @@ export function LiveFeed() {
           <Count n={human.length} label="need a human" color={CALL_COLOR.needs_human} />
           <div className="ml-auto flex items-center gap-2">
             {!st.done && (
-              <button type="button" onClick={() => (setPaused(!paused), void watcher().pause(!paused))} aria-label={paused ? "Go on" : "Pause"} className="grid size-11 place-items-center rounded-lg text-text ring-1 ring-line hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-acid">
+              <button type="button" onClick={() => (setPaused(!paused), void watcher().pause(!paused))} aria-label={paused ? "Go on" : "Pause"} className="grid size-11 place-items-center rounded-xl text-text ring-1 ring-line hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-acid">
                 {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
               </button>
             )}
             {isFile && !st.done && (
-              <button type="button" onClick={() => (setPaused(false), void watcher().hurry())} aria-label="Read the rest at once" className="grid size-11 place-items-center rounded-lg text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
+              <button type="button" onClick={() => (setPaused(false), void watcher().hurry())} aria-label="Read the rest at once" className="grid size-11 place-items-center rounded-xl text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
                 <SkipForward className="size-4" aria-hidden />
               </button>
             )}
             {live.length > 0 && (
-              <button type="button" onClick={save} aria-label="Save results" title="Save results" className="grid size-11 place-items-center rounded-lg text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
+              <button type="button" onClick={save} aria-label="Save results" title="Save results" className="grid size-11 place-items-center rounded-xl text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
                 <Download className="size-4" aria-hidden />
               </button>
             )}
-            <button type="button" onClick={stop} className="inline-flex h-11 items-center gap-2 rounded-lg px-3 text-[14px] text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
+            <button type="button" onClick={stop} className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-[14px] text-dim ring-1 ring-line hover:text-text focus-visible:outline-2 focus-visible:outline-acid">
               <X className="size-4" aria-hidden /> Another feed
             </button>
           </div>

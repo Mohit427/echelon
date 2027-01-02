@@ -56,5 +56,6 @@ export async function checkSpeech(file: Blob, name: string) {
 /** Plain words for a failure, for the report's "not checked" line. */
 export function whyNot(e: unknown): string {
   const m = (e as Error).name === "TimeoutError" ? "the detection service timed out" : (e as Error).message;
+  if (/usage|quota|limit/i.test(m)) return "out of its free checks for now";
   return /plan|upgrade|not (?:available|allowed|enabled)|permission/i.test(m) ? `not included in this Sightengine plan (${m})` : m;
 }

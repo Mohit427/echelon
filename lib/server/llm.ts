@@ -23,6 +23,10 @@ const MODELS = {
 };
 export type Role = keyof typeof MODELS;
 
+let limitAt = 0;
+/** Whether Gemini has refused for its free limit since this moment (ms). */
+export const limitedSince = (t: number) => limitAt >= t;
+
 async function gemini(system: string, user: string, role: Role): Promise<string> {
   const tried: string[] = [];
   for (const model of [...new Set(MODELS[role]())]) {
@@ -32,6 +36,7 @@ async function gemini(system: string, user: string, role: Role): Promise<string>
       tried.push(`${model} ${(e as Error).message}`);
     }
   }
+  if (tried.length && tried.every((t) => t.endsWith("Gemini 429"))) limitAt = Date.now();
   throw new Error(tried.join("; "));
 }
 

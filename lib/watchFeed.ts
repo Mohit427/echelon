@@ -23,7 +23,7 @@ export interface PictureCounts {
 }
 /** Uploads use the same line (docs/eval/ai-image-second-detector.md): under it says nothing, over it says "possibly", never more. */
 export const AI_LINE = (p: number) =>
-  p >= 0.65 ? `Possibly AI-made: our detector gives ${Math.round(p * 100)}%. It never decides alone, because it also gives 99% to one of our real photos.` : `Our AI-image detector does not flag it (${Math.round(p * 100)}%; it flags from 65%). It misses some.`;
+  p >= 0.65 ? `Possibly AI-made: the Community Forensics detector gives ${Math.round(p * 100)}%. It never decides alone, because it also gives 99% to one real photo we tested.` : `The Community Forensics detector does not flag it as AI-made (${Math.round(p * 100)}%; it flags from 65%). It misses some.`;
 
 export interface LiveStory {
   id: string;

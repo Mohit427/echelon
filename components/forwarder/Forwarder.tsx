@@ -119,7 +119,7 @@ export function Forwarder() {
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto grid max-w-[1180px] gap-8 px-6 py-6 lg:grid-cols-[1fr_340px_1fr]">
+      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_340px_1fr]">
         {/* Left: which message */}
         <section aria-labelledby="fw-pick-h" className="space-y-3">
           <h2 id="fw-pick-h" className="text-[13px] text-faint">
@@ -142,15 +142,15 @@ export function Forwarder() {
         </section>
 
         {/* Centre: the phone */}
-        <section aria-label="Relay, a fictional chat app" className="relative mx-auto h-[min(600px,calc(100dvh-150px))] min-h-[470px] w-[340px] overflow-hidden rounded-[38px] bg-[#0b0506] p-2.5 shadow-[0_30px_80px_-30px_var(--p-relay)] ring-1 ring-relay/40">
+        <section aria-label="Relay, a fictional chat app" className="relative mx-auto h-[min(600px,calc(100dvh-150px))] min-h-[470px] w-full max-w-[340px] overflow-hidden rounded-[38px] bg-[#0b0506] p-2.5 shadow-[0_30px_80px_-30px_var(--p-relay)] ring-1 ring-relay/40">
           <div className="flex h-full flex-col overflow-hidden rounded-[30px] bg-[#14090b]">
             <header className="flex items-center gap-2.5 bg-[#231014] px-4 pb-3 pt-5">
               <PlatformMark platform="relay" size={20} />
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-semibold text-white">{last ? last.group.name : "Kavi"}</p>
-                <p className="text-[11px] text-relay/80">{last ? `${last.group.members} members` : "online"}</p>
+                <p className="text-[12px] text-relay/80">{last ? `${last.group.members} members` : "online"}</p>
               </div>
-              {last && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 font-mono text-[11px] text-white/80">hop {last.hop}</span>}
+              {last && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 font-mono text-[12px] text-white/80">hop {last.hop}</span>}
             </header>
             <div className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
               <AnimatePresence mode="popLayout">
@@ -162,21 +162,21 @@ export function Forwarder() {
                   transition={{ type: "spring", stiffness: 260, damping: 26 }}
                   className={cn("max-w-[88%] rounded-2xl px-3 py-2 text-[14px] leading-snug text-white", last ? "ml-auto rounded-br-md bg-[#6b1f2a]" : "rounded-bl-md bg-[#2c1519]")}
                 >
-                  <p className="mb-1 flex items-center gap-1 text-[11px] italic text-white/55">
+                  <p className="mb-1 flex items-center gap-1 text-[12px] italic text-white/55">
                     <Forward className="size-3" aria-hidden />
                     {last ? "Forwarded by you" : "Forwarded many times"}
                   </p>
                   <p lang={/[ऀ-ॿ]/.test(textNow) ? "hi" : "en"}>{textNow}</p>
-                  {last?.change && <p className="mt-1.5 rounded bg-amber/15 px-1.5 py-0.5 text-[11px] text-amber">changed in transit: {last.change.labels.join(", ").replace("_", " ")}</p>}
+                  {last?.change && <p className="mt-1.5 rounded bg-amber/15 px-1.5 py-0.5 text-[12px] text-amber">changed in transit: {last.change.labels.join(", ").replace("_", " ")}</p>}
                 </motion.div>
               </AnimatePresence>
               {caughtNow && reason && (
                 <motion.div initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, type: "spring", stiffness: 200, damping: 22 }}>
-                  <p className="mb-1 text-[11px] text-white/60">Echelon · just now</p>
+                  <p className="mb-1 text-[12px] text-white/60">Echelon · just now</p>
                   <CounterCard ref={card} label={label} reason={lang === "en" ? reason.en : reason.hi} lang={lang} />
                 </motion.div>
               )}
-              {caughtBefore && <p className="text-center text-[11px] text-white/50">Echelon&apos;s card reached this chain at hop {catchHop}.</p>}
+              {caughtBefore && <p className="text-center text-[12px] text-white/50">Echelon&apos;s card reached this chain at hop {catchHop}.</p>}
             </div>
             <footer className="relative border-t border-white/10 bg-[#231014] p-3">
               {!finished ? (
@@ -220,7 +220,7 @@ export function Forwarder() {
                           <Users className="size-4" aria-hidden />
                         </span>
                         <span className="flex-1">{g.name}</span>
-                        <span className="font-mono text-[11px] text-white/50">{g.members}</span>
+                        <span className="font-mono text-[12px] text-white/50">{g.members}</span>
                       </button>
                     ))}
                     <button type="button" onClick={() => setPicking(false)} className="mt-1 w-full rounded-xl py-2 text-[13px] text-white/60 hover:text-white">
@@ -265,7 +265,7 @@ export function Forwarder() {
                   <p className="text-[14px] text-text">
                     {h.group.name} <span className="font-mono text-[12px] text-faint tabular">+{h.reach}</span>
                   </p>
-                  <p className="font-mono text-[11px] text-faint tabular">
+                  <p className="font-mono text-[12px] text-faint tabular">
                     {nf.format(h.totalReach)} reached so far
                     {h.change ? ` · changed: ${h.change.labels.join(", ").replace("_", " ")}` : ""}
                   </p>

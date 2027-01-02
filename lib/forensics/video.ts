@@ -27,7 +27,7 @@ function once(el: HTMLMediaElement, ok: string): Promise<void> {
     const fail = () => {
       el.removeEventListener(ok, done);
       el.removeEventListener("error", fail);
-      reject(new Error("the browser could not read this video"));
+      reject(new Error("This browser could not read the video."));
     };
     el.addEventListener(ok, done);
     el.addEventListener("error", fail);

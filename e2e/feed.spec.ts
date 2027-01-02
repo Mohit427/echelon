@@ -48,6 +48,6 @@ test("Watch a feed: pictures picked in a folder are read, and the untouched ones
   // The detector gives this real flood photo 99%, and it still looks real.
   await page.getByRole("button", { name: /Show 1 that looks real/ }).click();
   await queue.getByRole("button").filter({ hasText: "Lower Quay Street" }).click();
-  await expect(page.getByText(/Possibly AI-made: our detector gives 99%/)).toBeVisible();
+  await expect(page.getByText(/Possibly AI-made: the Community Forensics detector gives 99%/)).toBeVisible();
   expect(outside).toEqual([]);
 });

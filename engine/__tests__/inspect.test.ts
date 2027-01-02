@@ -93,6 +93,12 @@ describe("pasted text against the watched stories", () => {
     expect(r.line).toMatch(/unproven/);
     expect(JSON.stringify(r)).not.toMatch(/gemini|quota|api key/i);
   });
+  it("says so when the comparison stopped at a free limit, instead of asking to try again in a minute", () => {
+    const r = readReport(base({ text: { ...noWeb, note: "The reading service Echelon uses has reached its free limit, so the claim was not compared with Wikipedia." }, watched: { text: answer(null) } }));
+    expect(r.call).toBe("unverified");
+    expect(r.line).toMatch(/did not run, because a free limit is reached/);
+    expect(r.line).not.toMatch(/try again in a minute/);
+  });
   it("still lets a published fact-check decide when no watched story matches", () => {
     const factChecks = [{ claim: "X", publisher: "P", rating: "False", url: "u" }];
     expect(readReport(base({ text: { ...noWeb, factChecks }, watched: { text: answer(null) } })).call).toBe("false_claim");

@@ -64,7 +64,7 @@ function MediaThumb({ media, placeholder, tall }: { media: Media; placeholder: b
 
 function Meta({ post }: { post: Post }) {
   return (
-    <time dateTime={post.createdAt} className="font-mono text-[11px] text-faint tabular">
+    <time dateTime={post.createdAt} className="font-mono text-[12px] text-faint tabular">
       {clockIST(Date.parse(post.createdAt))}
     </time>
   );

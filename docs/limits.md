@@ -11,7 +11,9 @@ the steps the agent took (agent trace), what it could not check, and what would 
 - **AI-generated images.** The probe (CLIP features with a trained head) runs and its score is shown, but it is not
   counted as evidence: on held-out generators it calls about one real photo in four AI-made, and it scored
   several real camera photos high. See `docs/model-card-ai-image.md`. AI images are therefore left to a person.
-- **Synthetic voice, face swap, lip sync.** Not built yet (finale build). These items are marked not checked.
+- **Synthetic voice, face swap, lip sync** in a watched feed are not built: these items are marked not checked. On an upload,
+  face swaps are scored by Sightengine (a hosted service). Cloned voices are not something Echelon claims to detect.
+- **The second AI-image detector** on uploads and feed pictures is Community Forensics, an open model run on our server, not one we built.
 - **Video** is looked at through one keyframe and its transcript only.
 
 ## Where it is weak
@@ -29,4 +31,5 @@ the steps the agent took (agent trace), what it could not check, and what would 
   measure fakes of a kind the builders saw. `docs/eval/robustness.md` retrains the judge without each kind and scores
   that kind blind; the hand-written rules (denial wording, question cues, tool thresholds) are not tested by that.
 - The heldout feed, written by someone outside the build, is the only test of the whole system on unseen fakes.
-  It has not been scored yet.
+  This version has not been scored on it. An earlier version was, once, on 27 Dec 2026 (branch `main`, `docs/eval/heldout.md`):
+  49% of fake posts caught and 28% of real posts wrongly flagged, mostly real pictures that had been blurred or recompressed.

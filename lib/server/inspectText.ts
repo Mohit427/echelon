@@ -5,11 +5,15 @@
 import { wordingCues } from "@/lib/inspect/cues";
 import type { TextInspection } from "@/lib/inspect/types";
 import { hasFactCheck, searchFactChecks } from "./factcheck";
-import { hasGemini, hasGroq } from "./llm";
+import { hasGemini, hasGroq, limitedSince } from "./llm";
 import { rateChecks, sameClaim } from "./matchClaims";
 import { checkTrusted, planCheck } from "./trusted";
 
+/** lib/inspect/verdict.ts looks for "free limit" in it. */
+const LIMITED = "The reading service Echelon uses has reached its free limit, so the claim was not compared with Wikipedia. It can clear within a minute, or when the day's allowance resets.";
+
 export async function inspectText(text: string): Promise<TextInspection> {
+  const started = Date.now();
   const reader = hasGemini() || hasGroq();
   const plan = reader ? await planCheck(text).catch(() => null) : null;
   const [published, trusted] = await Promise.all([
@@ -25,7 +29,7 @@ export async function inspectText(text: string): Promise<TextInspection> {
   return {
     kind: "text",
     status: trusted ? "ok" : "not_checked",
-    note: trusted ? null : "The comparison with Wikipedia could not finish just now, so the claim was only compared with published fact-checks. Try again in a minute.",
+    note: trusted ? null : limitedSince(started) ? LIMITED : "The comparison with Wikipedia could not finish just now, so the claim was only compared with published fact-checks. Try again in a minute.",
     lang: null,
     claims: trusted?.claims ?? [],
     summary: null,

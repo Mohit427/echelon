@@ -27,7 +27,7 @@ export function rateLimit(req: Request): Response | null {
   const cookie = /(?:^|;\s*)ec_rl=(\d+)\.(\d+)/.exec(req.headers.get("cookie") ?? "");
   const cookieCount = cookie && now - Number(cookie[1]) < WINDOW_MS ? Number(cookie[2]) : 0;
   if (recent.length >= PER_WINDOW || cookieCount >= PER_WINDOW) {
-    return Response.json({ error: "Too many requests. Try again in a minute." }, { status: 429, headers: { "retry-after": "60" } });
+    return Response.json({ error: "Too many checks in the last minute. Wait a minute, then try again." }, { status: 429, headers: { "retry-after": "60" } });
   }
   recent.push(now);
   hits.set(ip, recent);

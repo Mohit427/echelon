@@ -1,6 +1,6 @@
 /**
  * Inspects one uploaded image: AI-generated or not, and face-swap deepfake, by Sightengine.
- * Our own AI-image detector also scores it, on this server.
+ * A second AI-image detector, Community Forensics, also scores it on this server.
  * The image goes to Sightengine for this check only (the page says so before upload).
  */
 import { Cache, json, rateLimit, sha256 } from "@/lib/server/guard";
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const key = sha256(new Uint8Array(await file.arrayBuffer()));
   const hit = cache.get(key);
   if (hit) return json(req, hit);
-  // Ours runs on this machine, so it answers even when Sightengine has no key or no quota left.
+  // The second detector runs on this machine, so it answers even when Sightengine has no key or no quota left.
   const own = await localAiImage(file);
   if (!hasSightengine()) return json(req, { ...off("The image check is not available on this server."), own });
   try {

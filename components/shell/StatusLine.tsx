@@ -54,7 +54,7 @@ export function StatusLine() {
           type="button"
           onClick={() => (playing ? pause() : play(analysis.simStart))}
           aria-label={playing ? "Pause the morning" : end ? "Replay the morning from 06:00" : "Play the morning"}
-          className="inline-flex h-6 items-center gap-1.5 rounded px-2 text-text ring-1 ring-line hover:bg-ink-800"
+          className="inline-flex h-8 items-center sm:h-6 gap-1.5 rounded px-2 text-text ring-1 ring-line hover:bg-ink-800"
         >
           {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
           {playing ? "Pause" : end ? "Replay the morning" : "Play"}
